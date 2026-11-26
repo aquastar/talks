@@ -6,7 +6,9 @@
 <style>@font-face{font-family:"et-book";src:url(figs/fonts/etbook-roman-lf.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"et-book";src:url(figs/fonts/etbook-bold-lf.woff) format("woff");font-weight:600 800;font-style:normal;font-display:swap}@font-face{font-family:"et-book";src:url(figs/fonts/etbook-italic.woff) format("woff");font-weight:400;font-style:italic;font-display:swap}
 html,body,.reveal-viewport{background:#FBFAF7 !important}
 .reveal{font-family:et-book,Georgia,serif;color:#1F1E1B}
-.reveal .controls,.reveal .progress,.reveal .slide-number{display:none !important}
+.reveal .controls,.reveal .progress{display:none !important}
+.reveal .slide-number{left:64px;right:auto;bottom:20px;background:none;color:#A39E93;font:400 15px/1 et-book,Georgia,serif;padding:0}
+.reveal .slide-number a{color:#A39E93}
 .reveal .slides{text-align:left}
 .reveal .slides section{padding:0 !important;height:720px;box-sizing:border-box}
 .reveal .slides>section,.reveal .slides>section>section{top:0 !important}
@@ -79,6 +81,6 @@ html,body,.reveal-viewport{background:#FBFAF7 !important}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/notes/notes.min.js"></script>
 <script src="demos.js"></script>
-<script>Reveal.initialize({hash:true,center:false,width:1280,height:720,margin:0.03,transition:'fade',transitionSpeed:'fast',backgroundTransition:'fade',plugins:[RevealNotes]}).then(function(){DEMOS.init();DEMOS.sync();});
+<script>Reveal.initialize({hash:true,center:false,width:1280,height:720,margin:0.03,transition:'fade',transitionSpeed:'fast',backgroundTransition:'fade',slideNumber:function(sl){var i=Reveal.getIndices(sl),n=Reveal.getHorizontalSlides().length;return i.v?['Backup '+(i.h+1)+'.'+i.v]:[(i.h+1)+' / '+n];},showSlideNumber:'all',plugins:[RevealNotes]}).then(function(){DEMOS.init();DEMOS.sync();});
 ['slidechanged','fragmentshown','fragmenthidden'].forEach(function(ev){Reveal.on(ev,function(){DEMOS.sync();});});</script>
 </body></html>
