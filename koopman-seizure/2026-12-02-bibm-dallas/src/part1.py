@@ -135,19 +135,18 @@ nodes = [('1931', [], ['B. O. Koopman', 'invents the operator,', 'theory only (P
          ('2010', ['peter-schmid'], ['Peter Schmid: DMD,', 'K from data with', 'one SVD']),
          ('2016', [], ['B. Brunton et al.:', 'DMD on human ECoG,', 'sleep spindle networks']),
          ('2018', ['nathan-kutz', 'steven-brunton'], ['Lusch, Kutz, Brunton:', 'a deep autoencoder', 'learns the lift']),
-         ('2021', ['adam-li'], ['Li et al.: DMD on iEEG', 'predicts 43 of 47', 'surgical failures']),
-         ('2026', [], ['KSNet (ours): learned', 'lift and spectrum to', 'predict seizures'])]
+         ('2021', ['adam-li'], ['Li et al.: DMD on iEEG', 'predicts 43 of 47', 'surgical failures'])]
 for k, (yr, ph, ls) in enumerate(nodes):
-    x = k * 162; ours = yr == '2026'
+    x = k * 190; ours = False
     tl += C(x + 5, 296, 5.5, ACC if ours else INK2) + T(x, 286, yr, 21, 600 if ours else 400, ACC_T)
     for j, p_ in enumerate(ph):
         tl += IMG(x + j * 50, 308, 46, 46, f'figs/people/{p_}.jpg', 3)
     tl += ''.join(T(x, 384 + j * 21, s_, 15.5, 600 if (ours or j == 0) else 400, ACC_T if ours else INK) for j, s_ in enumerate(ls))
-tl += T(162 * 5, 452, '76% accuracy, clinicians 48%', 14, 400, INK2)
+tl += T(190 * 5, 452, '76% accuracy, clinicians 48%', 14, 400, INK2)
 g += F(1, tl)
 slide('Koopman (1931): watch the right functions of a nonlinear system, and its dynamics become linear', SVG(g), mark='The idea',
       ref='Koopman, PNAS 1931 | Mezić, Nonlinear Dyn. 2005 | Schmid, J. Fluid Mech. 2010 | Brunton et al., J. Neurosci. Methods 2016 | Lusch, Kutz, Brunton, Nat. Commun. 2018 | Li et al., Nat. Neurosci. 2021 | Brunton et al., SIAM Rev. 2022',
-      notes=withbg('Here is the tool. The EEG is a nonlinear system, and nonlinear systems are hard to read. In 1931 the mathematician Bernard Koopman had an idea: do not follow the state itself, follow functions of the state. Choose those functions well, we call it lifting, and moving one step forward in time becomes a single matrix multiplication. z at t plus one equals K times z at t. Linear. And a linear K has eigenvalues, which, as you will see on the next slide, are rhythms we can read. Click. Steven Brunton and colleagues put it this way in their 2022 SIAM Review: a linear representation of nonlinear dynamics lets us use standard textbook methods. Click. How did it become practical? Koopman’s paper was pure theory. In 2005 Igor Mezić showed that the spectrum can be computed from data. In 2010 Peter Schmid gave us dynamic mode decomposition, DMD, which gets K from recorded data with a single singular value decomposition. In 2016 Bing Brunton and colleagues ran DMD on human brain recordings and found sleep spindle networks. In 2018 Lusch, Kutz and Brunton let a deep autoencoder learn the lift. And in 2021 Adam Li and colleagues used DMD on intracranial EEG to find where seizures start, predicting 43 of 47 surgical failures, 76 percent accuracy against 48 for clinicians. KSNet is the next step: a learned lift and its spectrum, used to predict seizures.', BG5))
+      notes=withbg('Here is the tool. The EEG is a nonlinear system, and nonlinear systems are hard to read. In 1931 the mathematician Bernard Koopman had an idea: do not follow the state itself, follow functions of the state. Choose those functions well, we call it lifting, and moving one step forward in time becomes a single matrix multiplication. z at t plus one equals K times z at t. Linear. And a linear K has eigenvalues, which, as you will see on the next slide, are rhythms we can read. Click. Steven Brunton and colleagues put it this way in their 2022 SIAM Review: a linear representation of nonlinear dynamics lets us use standard textbook methods. Click. How did it become practical? Koopman’s paper was pure theory. In 2005 Igor Mezić showed that the spectrum can be computed from data. In 2010 Peter Schmid gave us dynamic mode decomposition, DMD, which gets K from recorded data with a single singular value decomposition. In 2016 Bing Brunton and colleagues ran DMD on human brain recordings and found sleep spindle networks. In 2018 Lusch, Kutz and Brunton let a deep autoencoder learn the lift. And in 2021 Adam Li and colleagues used DMD on intracranial EEG to find where seizures start, predicting 43 of 47 surgical failures, 76 percent accuracy against 48 for clinicians. So the tool is mature, and it already works on brain recordings. What an eigenvalue means is the next slide.', BG5))
 
 # 6. what one eigenvalue means (demos.js REG.eig)
 g = T(0, 414, 'Every step, the mode is multiplied by r and turned by θ:  λ = r · e^(iθ).', 20, 400, INK)
