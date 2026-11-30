@@ -242,9 +242,9 @@ S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBF
   <aside class="notes">Open with sound, not with me. Go straight to the next slide. Cover art: the opening of Ode to Joy flows on a staff into the brain, and a brain signal comes out. Brain drawing: Gray, Anatomy of the Human Body, public domain, recolored.</aside>
 </section>''')
 
-S.append(sec(0, 'Many people with advanced dementia can still sing the hymns of their youth',
+S.append(sec(0, 'People with advanced dementia still sing the hymns of their youth',
     two(img('older_adults_choir.jpg', 520, 'Older adults singing together'),
-        line('Music reaches a brain that has lost almost everything else.', 26, INK, 0)
+        line('Music still reaches a brain that has lost so much else.', 26, INK, 0)
         + line('What if we could choose the song for one of them, and watch her brain answer?', 26, MUT, 26)),
     ref(a('Jacobsen et al., Brain 2015', 'https://doi.org/10.1093/brain/awv135') + ': the brain regions that hold long known music show relatively little Alzheimer\'s damage'),
     'Musical memory is among the last to go in Alzheimer disease, Jacobsen 2015 shows the regions that hold it are among the least affected. Pose the question and leave it open: what if we could choose the song, and watch her brain answer? We come back to her at the end. Photo: Peter van der Sluijs, Wikimedia Commons, CC BY-SA 4.0.'))
@@ -299,7 +299,7 @@ S.append(landmark(2, 'read', 'Part 2. Read: can we hear the music in the brain?'
 S.append(sec(2, 'Pink Floyd, played back from electrodes on the brains of 29 patients',
     two(img('bellier_spec_orig.png', 560, 'Spectrogram of the song as heard') + '<div style="height:8px"></div>' + img('bellier_spec_recon.png', 560, 'Spectrogram decoded from the brain'),
         btn('heard', 'bellier_original.mp3', 'pf_heard') + '<br>' + btn('decoded from the brain', 'bellier_nonlinear.mp3', 'pf_dec')
-        + line('Rhythm and melody contour survive. The decoder learned this one song.', 20, MUT, 18)),
+        + line('Rhythm and melody survive. The decoder learned only this one song.', 20, MUT, 18)),
     ref(a('Bellier et al., PLoS Biology 2023', 'https://doi.org/10.1371/journal.pbio.3002176')),
     'Play the heard clip, then the decoded one. Twenty nine epilepsy patients with electrodes on the brain heard Another Brick in the Wall, and a decoder turned their brain activity back into sound. Honest line: it was trained on this one song. So we can read music back out of the brain. Today is about the other direction: can music be set so that it plays the brain? Spectrograms from Bellier et al. 2023, CC BY.'))
 S.append(colk('The brain keeps enough of the music to rebuild it', 2))
@@ -307,7 +307,7 @@ S.append(oldk('From brain scans, an AI composer', 2))
 S.append(oldk('Your auditory cortex has a population', 2))
 _g1, _h1 = hbars([('EEG plus generator', 0.60, True, '0.60'), ('same generator, no EEG', 0.38, False, '0.38'), ('EEG, simple regression', 0.26, False, '0.26')], 0.8, w=300, lab_w=250, bh=34, gap=14, top=50, size=18)
 _g2, _h2 = hbars([('fMRI conditioned', 85.4, True, '85.4%'), ('shuffled within category', 73.6, False, '73.6%'), ('shuffled freely', 53.4, False, '53.4%')], 100, w=280, lab_w=250, bh=34, gap=14, top=50, chance=50, size=18)
-S.append(sec(2, 'Music decoded from the brain sounds right partly because the generator is good',
+S.append(sec(2, 'Decoded music sounds right partly because the generator is good',
     '<div style="display:flex;justify-content:center;gap:20px">'
     + svgfig(620, _h1, T(10, 26, 'EEG to music, CLAP similarity', 20, INK, 'start', 600) + _g1, 600)
     + f'<div class="fragment" data-fragment-index="1">{svgfig(620, _h2 + 10, T(10, 26, "7T fMRI to music, pairwise identification", 20, INK, "start", 600) + _g2, 600)}</div></div>'
@@ -399,7 +399,7 @@ S.append(sec(4, 'Part 4. Write: vision and language already write stimuli for a 
     svgfig(1080, 340, _w, 1040) + keybox('The missing step for music: ' + kw('write, then verify') + ' in new listeners.', 2, '.3em'),
     ref(a('Bashivan et al., Science 2019', 'https://doi.org/10.1126/science.aav9436'), a('Tuckute et al., Nat Hum Behav 2024', 'https://doi.org/10.1038/s41562-023-01783-7')),
     'Part Write, the dial on the map. In vision, Bashivan, Kar and DiCarlo 2019 used a model of area V4 to synthesize images that drove neural sites beyond natural images. In language, Tuckute and colleagues 2024 used a GPT based encoding model to pick sentences that drive or suppress the language network, confirmed in new participants. Click: in music, the last box is empty, we found no study through November 2026. (VERIFY both papers against the PDFs before the talk.)'))
-S.append(sec(4, 'Turn one dial: the same notes go from shuffled to almost a tune, then Beethoven',
+S.append(sec(4, 'One dial takes the same notes from shuffled to almost a tune',
     two(f'<iframe class="fe-frame" data-src="figs/fe-chain.html?autoplay=1" width="600" height="340" style="border:0;display:block" title="Für Elise Markov chain"></iframe>',
         btn('order 0, shuffled', 'fe_shuffled.mp3', 'fd0') + '<br>' + btn('order 1, walk the graph', 'fe_order1.mp3', 'fd1') + '<br>' + btn('Beethoven', 'fe_real.mp3', 'fd2')
         + line('Same notes and rhythm. Only the order moves.', 20, MUT, 16), lw=600),
@@ -414,14 +414,14 @@ S.append(sec(4, 'Turn one dial inside MusicGen: same seed, only the tempo words 
 S.append(oldk('A neural generator plays the same three melodies', 4))
 _g3, _h3 = hbars([('group EEG + model readout', 96, True, '96%'), ('one listener, median', 65, False, 'about 65%'), ('37 known note features', 51, False, '51%')], 100, w=420, lab_w=330, bh=36, gap=16, top=40, chance=50)
 _g4, _h4 = hbars([('FCz alone', 96, True, '96%'), ('headband positions', 52, False, '50 to 54%')], 100, w=230, lab_w=200, bh=36, gap=16, top=40, chance=50)
-S.append(sec(4, 'The brain can tell real Bach from a model\'s continuation. Note features cannot.',
+S.append(sec(4, 'EEG tells real Bach from a machine\'s version. Note features cannot.',
     '<div style="display:flex;justify-content:center;gap:10px">' + svgfig(820, _h3, T(330, 24, 'pick the real Bach, 80 notes, 93 new passages', 18, MUT) + _g3, 760)
     + f'<div class="fragment" data-fragment-index="1">{svgfig(520, _h4, T(200, 24, "which electrodes", 18, MUT) + _g4, 420)}</div></div>'
     + keybox('The brain is a ' + kw('judge') + ' a generator can be graded by.', 2, '.6em'),
     ref('Chen et al., music model and EEG, in progress. Data: Di Liberto et al., eLife 2020'),
     'The core result, in progress and preregistered. Take a Bach opening, let a music model write continuations, keep the one whose leaps best match the real piece. From the group EEG and the model readout, 80 notes later, we pick the real Bach 96 percent of the time on 93 new passages. One listener alone gets about 65, 19 of 20 above chance. The 37 standard note features do 51, chance. Click: one electrode at FCz is enough, the forehead and behind the ear positions of a consumer headband are at chance. Click: the brain can grade a generator.', st='In progress'))
 _g5, _h5 = hbars([('along the brain direction', 4.3, True, '+4.3 semitones'), ('replication, new seed', 4.5, True, '+4.5'), ('largest of 30 random directions', 3.7, False, '3.7')], 5.5, w=420, lab_w=330, bh=36, gap=16, top=40)
-S.append(sec(4, 'Push a music model along the brain\'s direction, and its melodies leap further',
+S.append(sec(4, 'Steered along the brain\'s direction, a music model writes bigger leaps',
     svgfig(1000, _h5, T(330, 24, 'change in mean melodic interval while composing', 18, MUT) + _g5, 900)
     + line('Honest limit: the push changes leap size only, and another model does not rate the result as more brain like.', 20, MUT, 10).replace('text-align:left', 'text-align:center')
     + keybox('A first ' + kw('dial') + ' found by the brain, not yet a dose.', 1, '.5em'),
@@ -462,9 +462,9 @@ def _ver(f): return hashlib.md5(open(os.path.join(DECK, 'figs', f), 'rb').read()
 S = [x.replace('data-src="figs/far-from-home-en.html"', 'data-src="figs/far-from-home-en.html?v=' + _ver('far-from-home-en.html') + '"').replace('data-src="figs/fe-chain.html?autoplay=1"', 'data-src="figs/fe-chain.html?autoplay=1&v=' + _ver('fe-chain.html') + '"') for x in S]
 body = '\n\n'.join(S)
 body = body.replace('<section data-ch="3">\n  <h2>Listeners do not hear which note it is.', '<section data-ch="3" data-background-color="#F4F0EA">\n  <h2>Listeners do not hear which note it is.', 1)
-body = body.replace('class="status progress"', 'class="status prog"').replace('#7D55C7', SLATE)
+body = body.replace('class="status progress"', 'class="status prog"').replace('Early layers fit primary auditory cortex. Late layers fit sites farther out', 'Early layers fit primary auditory cortex, late layers fit sites beyond it').replace('#7D55C7', SLATE)
 body = body.replace('<text x="220" y="50" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >A tiny classifier', '<text x="220" y="44" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >A tiny classifier').replace('<text x="220" y="68" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >reads music theory', '<text x="220" y="66" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >reads music theory')
-head = head.replace('</head>', '<style>.reveal .status.prog{background:#F76902}\n.reveal h1,.reveal h2,.reveal h3{text-wrap:balance}.reveal p,.reveal li,.reveal figcaption,.reveal .ref{text-wrap:pretty}\n' + '\n'.join(KSCSS) + '</style>\n</head>', 1)
+head = head.replace('</head>', '<style>.reveal .status.prog{background:#F76902}\n.reveal h2{max-width:none !important}\n' + '\n'.join(KSCSS) + '</style>\n</head>', 1)
 FFJS = '''<script>
 (function(){function post(k){var s=Reveal.getCurrentSlide(),f=s&&s.querySelector('iframe.ffh');if(f&&f.contentWindow)f.contentWindow.postMessage({ffstep:k},'*');}
 function pos(e){return Array.prototype.indexOf.call(Reveal.getCurrentSlide().querySelectorAll('.ffstep'),e.fragment)+1;}

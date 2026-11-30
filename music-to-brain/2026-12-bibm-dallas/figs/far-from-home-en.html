@@ -30,7 +30,6 @@ body.single .side{display:block}body.single .stmt{visibility:hidden}
 .nav{position:absolute;top:0;bottom:0;width:10%;display:flex;align-items:center;justify-content:center;font-size:64px;line-height:1;color:#F76902;opacity:0;transition:opacity .18s;cursor:pointer;z-index:3;user-select:none}
 #navL{left:0;background:linear-gradient(90deg,rgba(247,105,2,.10),rgba(247,105,2,0))}#navR{right:0;background:linear-gradient(270deg,rgba(247,105,2,.10),rgba(247,105,2,0))}
 .nav:hover{opacity:1}.nav.off{display:none}
-.side,.stmt{text-wrap:balance}
 .credit{font-size:.85rem;color:var(--mut)}
 body.emb{padding:0 !important}body.emb .side{position:absolute;left:54%;top:9%;width:40%;font-size:34px;line-height:1.3;color:#1F1E1B;border-left:7px solid #F76902;padding:6px 0 6px 22px;display:none}
 body.single .side{display:block}body.single .stmt{visibility:hidden}
@@ -214,7 +213,7 @@ function enterDuo(on){duo=on;document.getElementById('duoA').style.display=on?'f
 // ---------- steps: the presenter advances one module at a time ----------
 const STEPS=[[0,15.8,'Wrong?'],[15.9,23.5,'Right'],[24.0,47.9,'Home'],[48.0,67.9,'Three endings'],[68.0,87.7,'How far'],[87.8,105.9,'Stand and lean'],[106.0,134.4,'Find home'],[134.5,152.1,'Your turn']];
 var step=0,segEnd=null;
-const STMT=['Eight short scenes. Click to begin.','Both stop on a wrong note, si and fi. Nobody studied this, yet everyone hears it.','Same songs, one note changed. Both now land on do, and they sound finished.','The note a song returns to is its home. Years of listening taught the ear.','Same notes until the last one: si is one step short, sol is halfway, do is home.','Players by ear do not memorize notes. They hear how far each note is from home.','Do, mi and sol stand. Every other note leans toward one of them.','Hum to the last note, call it do, then match every note to it.','You always knew this note. Expectation is learned just by listening.'];
+const STMT=['Eight short scenes. Click to begin.','Both stop on a wrong note, si and fi. Nobody studied this, yet everyone hears it.','Same songs, one note changed. Both now land on do, and they sound finished.','A song\'s home is the note it returns to. Years of listening taught your ear where it is.','Only the last note changes: si is one step short, sol is halfway there, and do is home.','Players by ear do not memorize notes. They hear how far each note is from home.','Do, mi and sol stand. Every other note leans toward one of them.','Hum to the last note, call it do, then match every note to it.','You always knew this note. Listening alone taught you to expect it.'];
 const stepsEl=document.getElementById('steps');
 STEPS.forEach((st,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+st[2];b.onclick=()=>goStep(i+1);stepsEl.appendChild(b)});
 function goStep(k){k=Math.max(0,Math.min(STEPS.length,k));step=k;stepsEl.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k-1));
