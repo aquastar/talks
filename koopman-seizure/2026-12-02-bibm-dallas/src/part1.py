@@ -86,28 +86,27 @@ slide('The task: from EEG alone, tell the 30 minutes before a seizure from the r
 
 # 4. the field: two lessons
 g = ''
-cards = [('2003', 'figs/people/klaus-lehnertz.jpg', 'Andrzejak, ..., Lehnertz · Phys. Rev. E', 'Set the bar', ['A real predictor', 'must beat fake', 'seizure times']),
-         ('2007', 'figs/people/florian-mormann.jpg', 'Mormann et al. · Brain', 'Did not replicate', ['Most early', 'successes failed', 'stricter tests']),
-         ('2013', 'figs/people/mark-cook.jpg', 'Cook et al. · Lancet Neurol.', 'Can work, for some', ['Implanted device:', 'worked for 11 of 15,', 'needs brain surgery']),
-         ('2016', 'figs/people/levin-kuhlmann.jpg', 'Kuhlmann et al. · Brain 2018', 'Better, not solved', ['Kaggle, 478 teams:', 'best AUC 0.81, far', 'from a reliable alarm'])]
-g += T(0, 6, 'HARD: EARLY CLAIMS DID NOT HOLD UP', 14, 600, INK2, 'start', 'letter-spacing="1.5"') + L(0, 16, 560, 16, AXIS, 2)
-g += F(0, T(580, 6, 'SOME HOPE, BUT STILL HARD', 14, 600, ACC_T, 'start', 'letter-spacing="1.5"') + L(580, 16, 1150, 16, ACC, 2))
+cards = [('2003', 'figs/people/klaus-lehnertz.jpg', 'Andrzejak, ..., Lehnertz · Phys. Rev. E', 'Set the bar', ['Must beat fake', 'seizure times']),
+         ('2007', 'figs/people/florian-mormann.jpg', 'Mormann et al. · Brain', 'Did not replicate', ['Early wins failed', 'stricter tests']),
+         ('2013', 'figs/people/mark-cook.jpg', 'Cook et al. · Lancet Neurol.', 'Can work, for some', ['Implant worked', 'for 11 of 15,', 'needs surgery']),
+         ('2016', 'figs/people/levin-kuhlmann.jpg', 'Kuhlmann et al. · Brain 2018', 'Better, not solved', ['478 teams, best', 'AUC 0.81, not', 'yet reliable'])]
+g += T(0, 6, 'HARD: EARLY CLAIMS DID NOT HOLD UP', 16, 600, INK2, 'start', 'letter-spacing="1.5"') + L(0, 18, 560, 18, AXIS, 2)
+g += F(0, T(580, 6, 'SOME HOPE, BUT STILL HARD', 16, 600, ACC_T, 'start', 'letter-spacing="1.5"') + L(580, 18, 1150, 18, ACC, 2))
 for k, (yr, img, who, verdict, ls) in enumerate(cards):
     x = k * 290; hope = k >= 2
-    inner = T(x, 58, yr, 30, 400, ACC_T) + T(x + 82, 56, verdict, 19, 600, ACC_T if hope else INK)
-    inner += IMG(x, 74, 100, 100, img, 4)
-    inner += ''.join(T(x + 114, 98 + j * 24, s_, 17, 400, INK) for j, s_ in enumerate(ls))
-    inner += T(x, 194, who, 13.5, 400, INK2)
+    inner = T(x, 62, yr, 34, 400, ACC_T) + T(x + 92, 60, verdict, 22, 600, ACC_T if hope else INK)
+    inner += IMG(x, 80, 120, 120, img, 4)
+    inner += ''.join(T(x + 134, 112 + j * 28, s_, 20, 400, INK) for j, s_ in enumerate(ls))
+    inner += T(x, 224, who, 15, 400, INK2)
     g += inner if k < 2 else F(k - 2, inner)
-g += quote(28, 226, Q['mormann']['lines'], Q['mormann']['who'], 18)
-les = R(0, 334, 540, 132, GROUP) + R(0, 334, 6, 132, AXIS, 0)
-les += T(24, 360, 'LESSON 1 · THE TEST', 14, 600, INK2, 'start', 'letter-spacing="1.5"')
-les += T(24, 392, 'Prediction is easily fooled.', 22, 600, INK)
-les += T(24, 420, 'A model can learn sleep or the recording, not the seizure.', 16, 400, INK2) + T(24, 441, 'The check: it must beat fake seizure times.', 16, 400, INK2)
-les += R(580, 334, 540, 132, KEYBG) + R(580, 334, 6, 132, ACC, 0)
-les += T(604, 360, 'LESSON 2 · THE MODEL', 14, 600, ACC_T, 'start', 'letter-spacing="1.5"')
-les += ''.join(TI(604, 386 + j * 22, s_, 17.5) for j, s_ in enumerate(['“the system’s attractor gradually deforms from an', f'interictal to an ictal attractor … the seizure {kw("possibly")}', f'{kw("may be anticipated")} in its early, preclinical phases.”']))
-les += T(604, 456, 'Lopes da Silva et al., IEEE TBME 2003', 14, 400, INK2)
+les = R(0, 262, 540, 204, GROUP) + R(0, 262, 7, 204, AXIS, 0)
+les += T(28, 298, 'LESSON 1 · THE TEST', 16, 600, INK2, 'start', 'letter-spacing="1.5"')
+les += T(28, 350, 'Prediction is easily fooled.', 30, 600, INK)
+les += T(28, 396, 'Models can learn sleep, not seizures.', 21, 400, INK2) + T(28, 430, 'They must beat fake seizure times.', 21, 400, INK2)
+les += R(580, 262, 540, 204, KEYBG) + R(580, 262, 7, 204, ACC, 0)
+les += T(608, 298, 'LESSON 2 · THE MODEL', 16, 600, ACC_T, 'start', 'letter-spacing="1.5"')
+les += TI(608, 346, '“the attractor gradually deforms …', 24) + TI(608, 380, f'the seizure {kw("possibly may be anticipated")}”', 24)
+les += T(608, 430, 'Lopes da Silva et al., IEEE TBME 2003', 16, 400, INK2)
 g += F(2, les)
 slide('Twenty years of seizure prediction left two lessons: test against chance, and model the dynamics', SVG(g), mark='The field',
       ref='Andrzejak et al., Phys. Rev. E 2003 | Mormann et al., Brain 2007 | Cook et al., Lancet Neurol. 2013 | Kuhlmann et al., Brain 2018 | Lopes da Silva et al., TBME 2003',
