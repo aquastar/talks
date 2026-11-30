@@ -135,10 +135,10 @@
   REG.dmd = function (el) {
     var D = root.CHB01_T8P8, x = D.x, fs = D.fs, T = x.length / fs, onset = D.onset - D.t0;
     var c = canvasFor(el), g = c.g, W = c.w, H = c.h;
-    var tx0 = 10, tx1 = 650, ty = 40, th = H - 200, cx = W - 190, cy = 40 + (H - 90) / 2 - 10, R = Math.min(150, (H - 120) / 2);
+    var tx0 = 10, tx1 = 590, ty = 40, th = H - 200, R = 120, cx = 765, cy = 42 + R;
     var win = 4, m = 10, t = 0, playing = false, last = 0, raf = 0, trail = [], TRACK = [];
     for (var tt = 0; tt <= T - win; tt += 0.5) { var sg = x.slice(Math.round(tt * fs), Math.round(tt * fs) + win * fs), aa = DM.arfit(sg, m, 1e-2), pp = DM.roots(aa); TRACK.push([tt, DM.peak(aa, pp, fs, 0.5, 20).r]); }
-    var btn = document.createElement('button'); btn.className = 'demo-btn'; btn.textContent = 'Pause'; btn.style.cssText = 'position:absolute;left:' + tx0 + 'px;bottom:6px';
+    var btn = document.createElement('button'); btn.className = 'demo-btn'; btn.textContent = 'Pause'; btn.style.cssText = 'position:absolute;left:' + (tx1 - 64) + 'px;top:0px';
     el.appendChild(btn);
     btn.onclick = function () { playing = !playing; btn.textContent = playing ? 'Pause' : 'Play'; if (playing) { last = 0; raf = requestAnimationFrame(loop); } };
     c.cv.addEventListener('click', function (e) { var r = c.cv.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width); if (px >= tx0 && px <= tx1) { t = Math.max(0, Math.min(T - win, (px - tx0) / (tx1 - tx0) * T - win / 2)); trail = []; draw(); } });
@@ -154,7 +154,7 @@
       g.stroke();
       line(g, X(onset), ty - 12, X(onset), ty + th + 12, C.acc, 2);
       var yT = ty + th + 34, hT = 70;
-      line(g, tx0, yT + hT, tx1, yT + hT, C.axis, 1); txt(g, 'radius of the strongest rhythm, |λ|', tx0, yT - 6, 14, C.ink2);
+      line(g, tx0, yT + hT, tx1, yT + hT, C.axis, 1); txt(g, 'radius |λ| of the strongest rhythm, closer to 1 = more sustained', tx0, yT - 6, 15, C.ink2);
       [0.8, 1.0].forEach(function (v) { var yy = yT + hT - (v - 0.75) / 0.27 * hT; line(g, tx0, yy, tx1, yy, C.rule, 1, [3, 3]); txt(g, v.toFixed(1), tx1 + 6, yy + 4, 13, C.ink2); });
       g.beginPath(); g.strokeStyle = C.acc; g.lineWidth = 1.8; var first = true;
       TRACK.forEach(function (q) { if (q[0] > t) return; var xx = X(q[0] + win / 2), yy = yT + hT - (Math.max(0.75, q[1]) - 0.75) / 0.27 * hT; if (first) { g.moveTo(xx, yy); first = false; } else g.lineTo(xx, yy); }); g.stroke();
@@ -172,9 +172,14 @@
       poles.forEach(function (p, i) { dot(g, cx + p[0] * R, cy - p[1] * R, 5, C.ink2, 0.9); });
       var p = poles[pk.i]; dot(g, cx + p[0] * R, cy - p[1] * R, 8, C.acc); dot(g, cx + p[0] * R, cy + p[1] * R, 8, C.acc);
       var rel = t + win / 2 - onset;
-      txt(g, 'eigenvalues of the window’s linear operator', cx, 18, 15, C.ink2, 'center');
-      txt(g, (rel >= 0 ? '+' : '\u2212') + Math.abs(rel).toFixed(0) + ' s from onset', cx - R - 10, H - 34, 18, rel >= 0 ? C.accT : C.ink, 'left', 600);
-      txt(g, 'strongest rhythm ' + pk.f.toFixed(1) + ' Hz,  |λ| = ' + pk.r.toFixed(2), cx - R - 10, H - 12, 16, C.ink2);
+      txt(g, 'all 10 eigenvalues of this window’s K', cx, 18, 16, C.ink2, 'center');
+      var tx = 930, rows = poles.map(function (q, i) { return { i: i, f: Math.abs(Math.atan2(q[1], q[0])) * fs / (2 * Math.PI), r: Math.hypot(q[0], q[1]), im: q[1] }; }).filter(function (q) { return q.im >= -1e-9; }).sort(function (u, v) { return u.f - v.f; });
+      var pkf = Math.abs(Math.atan2(p[1], p[0])) * fs / (2 * Math.PI);
+      txt(g, 'its rhythms, one per pair', tx, 18, 16, C.ink2); txt(g, 'Hz', tx + 80, 46, 15, C.ink2, 'right'); txt(g, '|λ|', tx + 160, 46, 15, C.ink2, 'right');
+      rows.forEach(function (q, k) { var hi = Math.abs(q.f - pkf) < 1e-6; txt(g, q.f.toFixed(1), tx + 80, 76 + k * 30, 19, hi ? C.accT : C.ink, 'right', hi ? 600 : 400); txt(g, q.r.toFixed(2), tx + 160, 76 + k * 30, 19, hi ? C.accT : C.ink, 'right', hi ? 600 : 400); });
+      txt(g, 'orange: the strongest', tx, 76 + rows.length * 30 + 4, 15, C.accT); txt(g, 'rhythm (most power)', tx, 76 + rows.length * 30 + 22, 15, C.accT);
+      txt(g, (rel >= 0 ? '+' : '\u2212') + Math.abs(rel).toFixed(0) + ' s from onset', cx, cy + R + 50, 20, rel >= 0 ? C.accT : C.ink, 'center', 600);
+      
     }
     function loop(ts) {
       if (!playing) return;
@@ -292,6 +297,94 @@
     function loop() { if (!on) return; coup += (target - coup) * 0.06; draw(); raf = requestAnimationFrame(loop); }
     return { start: function () { on = true; loop(); }, stop: function () { on = false; cancelAnimationFrame(raf); },
       step: function (f) { target = f >= 0 ? 1.4 : 0; sl.value = target; }, draw: draw };
+  };
+
+  // ===== D0: cover, real EEG around a seizure drawn in delay coordinates, slowly turning =====
+  REG.attractor = function (el) {
+    var D = root.CHB01_T8P8, x = D.x, fs = D.fs, on = Math.round((D.onset - D.t0) * fs);
+    var c = canvasFor(el), g = c.g, W = c.w, H = c.h, tau = 5, raf = 0, live = false, ang = 0.6;
+    var xs = x.map(function (v, i) { var s = 0, w = 0; for (var j = -4; j <= 4; j++) { var k = i + j; if (k < 0 || k >= x.length) continue; var ww = 5 - Math.abs(j); s += ww * x[k]; w += ww; } return s / w; });
+    var sorted = xs.map(Math.abs).sort(function (a, b) { return a - b; }), sc = sorted[Math.floor(sorted.length * 0.995)] * 1.05;
+    var P = []; for (var i = 2 * tau; i < xs.length; i++) P.push([Math.tanh(1.3 * xs[i] / sc), Math.tanh(1.3 * xs[i - tau] / sc), Math.tanh(1.3 * xs[i - 2 * tau] / sc), i >= on]);
+    function proj(p, a) {
+      var ca = Math.cos(a), sa = Math.sin(a), X = p[0] * ca + p[2] * sa, Z = -p[0] * sa + p[2] * ca, Y = p[1];
+      var tilt = 0.35, Y2 = Y * Math.cos(tilt) - Z * Math.sin(tilt), Z2 = Y * Math.sin(tilt) + Z * Math.cos(tilt), s = 1 / (1 + 0.25 * Z2);
+      var R = Math.min(W, H) * 0.40; return [W / 2 + X * s * R, H / 2 - Y2 * s * R];
+    }
+    function draw(ts) {
+      ang = 0.6 + (ts || 0) / 1000 * 0.16;
+      var head = Math.floor(((ts || 0) / 1000 * fs * 1.2) % (P.length + fs * 2));
+      g.clearRect(0, 0, W, H); g.lineJoin = 'round';
+      [[true, C.acc, 0.35, 1.0], [false, C.ink2, 0.6, 0.8]].forEach(function (st) {
+        g.beginPath(); g.strokeStyle = st[1]; g.globalAlpha = st[2]; g.lineWidth = st[3]; var started = false;
+        for (var k = 0; k < P.length; k += 1) { if (P[k][3] !== st[0]) { started = false; continue; } var q = proj(P[k], ang); if (!started) { g.moveTo(q[0], q[1]); started = true; } else g.lineTo(q[0], q[1]); }
+        g.stroke();
+      });
+      g.globalAlpha = 1;
+      if (head < P.length) {
+        var k0 = Math.max(0, head - fs);
+        g.beginPath(); g.lineWidth = 2.4; g.strokeStyle = P[head][3] ? C.accT : C.ink;
+        for (var k2 = k0; k2 <= head; k2++) { var q2 = proj(P[k2], ang); if (k2 === k0) g.moveTo(q2[0], q2[1]); else g.lineTo(q2[0], q2[1]); }
+        g.stroke(); var qh = proj(P[head], ang); dot(g, qh[0], qh[1], 4.5, P[head][3] ? C.acc : C.ink);
+      }
+    }
+    function loop(ts) { if (!live) return; draw(ts); raf = requestAnimationFrame(loop); }
+    return { start: function () { if (!live) { live = true; raf = requestAnimationFrame(loop); } }, stop: function () { live = false; cancelAnimationFrame(raf); },
+      step: function () {}, draw: function () { draw(9000); } };
+  };
+
+  // ===== D5: what one eigenvalue means, drag it =====
+  REG.eig = function (el) {
+    var c = canvasFor(el), g = c.g, W = c.w, H = c.h, raf = 0, live = false;
+    var cx = 190, cy = H / 2 + 6, R = Math.min(150, H / 2 - 40), N = 60;
+    var lam = { r: 0.93, a: 0.35 }, goal = { r: 0.93, a: 0.35 }, many = 0, manyGoal = 0, drag = false, sweep = 0;
+    var EXTRA = [{ r: 0.97, a: 0.12, w: 0.8 }, { r: 0.80, a: 1.3, w: 0.5 }];
+    var PRESET = [{ r: 0.93, a: 0.35 }, { r: 1.0, a: 0.35 }, { r: 1.035, a: 0.35 }, { r: 0.93, a: 0.9 }, { r: 0.93, a: 0.35 }];
+    function pos(e) { var r = c.cv.getBoundingClientRect(); return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)]; }
+    function setFrom(p) { var dx = (p[0] - cx) / R, dy = (cy - p[1]) / R; goal.r = lam.r = Math.max(0.3, Math.min(1.12, Math.hypot(dx, dy))); goal.a = lam.a = Math.max(0.05, Math.min(Math.PI - 0.05, Math.abs(Math.atan2(dy, dx)))); }
+    c.cv.addEventListener('pointerdown', function (e) { var p = pos(e); if (Math.hypot(p[0] - cx, p[1] - cy) < R * 1.3) { drag = true; setFrom(p); c.cv.setPointerCapture(e.pointerId); } });
+    c.cv.addEventListener('pointermove', function (e) { if (drag) setFrom(pos(e)); });
+    c.cv.addEventListener('pointerup', function () { drag = false; });
+    c.cv.style.cursor = 'grab';
+    function sig(r, a, k) { return Math.pow(r, k) * Math.cos(a * k); }
+    function draw() {
+      g.clearRect(0, 0, W, H);
+      unitCircle(g, cx, cy, R);
+      var px = cx + lam.r * Math.cos(lam.a) * R, py = cy - lam.r * Math.sin(lam.a) * R;
+      line(g, cx, cy, px, py, C.acc, 2);
+      g.beginPath(); g.strokeStyle = C.slate; g.lineWidth = 2; g.arc(cx, cy, 42, -lam.a, 0); g.stroke();
+      txt(g, 'θ', cx + 52 * Math.cos(lam.a / 2) + 2, cy - 52 * Math.sin(lam.a / 2) + 8, 22, C.slate, 'left', 400, true);
+      txt(g, 'r', (cx + px) / 2 - 18, (cy + py) / 2 - 6, 22, C.accT, 'left', 600, true);
+      if (many > 0.02) EXTRA.forEach(function (e) { [1, -1].forEach(function (s) { dot(g, cx + e.r * Math.cos(e.a) * R, cy - s * e.r * Math.sin(e.a) * R, 6, C.slate, many); }); });
+      dot(g, px, cy + lam.r * Math.sin(lam.a) * R, 7, C.acc, 0.45); dot(g, px, py, 10, C.acc);
+      txt(g, 'drag the orange dot', cx, cy + R + 34, 15, C.ink2, 'center');
+      var rx = 410;
+      var fate = lam.r < 0.995 ? 'fades: ×' + lam.r.toFixed(2) + ' per step' : lam.r > 1.005 ? 'grows: ×' + lam.r.toFixed(2) + ' per step' : 'neither grows nor fades';
+      txt(g, 'radius r = ' + lam.r.toFixed(2), rx, 40, 22, C.accT, 'left', 600); txt(g, fate, rx + 200, 40, 21, C.ink);
+      txt(g, 'angle θ = ' + lam.a.toFixed(2), rx, 74, 22, C.slate, 'left', 600); txt(g, 'one cycle every ' + (2 * Math.PI / lam.a).toFixed(1) + ' steps', rx + 200, 74, 21, C.ink);
+      var x0 = rx, x1 = W - 20, yM = H / 2 + 50, amp = (H - 130) / 2 - 20;
+      line(g, x0, yM, x1, yM, C.rule, 1);
+      txt(g, many > 0.5 ? 'with several eigenvalues, the signal is the sum of their modes' : 'this mode over time: r to the power k, times cos(θk)', x0, yM - amp - 14, 17, C.ink2);
+      var kmax = Math.min(N, sweep);
+      function curve(f, col, w, alpha) {
+        g.beginPath(); g.strokeStyle = col; g.lineWidth = w; g.globalAlpha = alpha;
+        for (var k = 0; k <= kmax; k += 0.25) { var yy = yM - Math.max(-1.6, Math.min(1.6, f(k))) * amp / 1.6, xx = x0 + k / N * (x1 - x0); if (k) g.lineTo(xx, yy); else g.moveTo(xx, yy); }
+        g.stroke(); g.globalAlpha = 1;
+      }
+      curve(function (k) { return Math.pow(lam.r, k); }, C.axis, 1.2, 1); curve(function (k) { return -Math.pow(lam.r, k); }, C.axis, 1.2, 1);
+      curve(function (k) { return sig(lam.r, lam.a, k); }, C.acc, 2.5, 1 - 0.6 * many);
+      if (many > 0.02) curve(function (k) { var s = sig(lam.r, lam.a, k); EXTRA.forEach(function (e) { s += e.w * sig(e.r, e.a, k); }); return s / 1.6; }, C.slate, 2.5, many);
+      txt(g, 'step k', x1, yM + amp + 30, 15, C.ink2, 'right');
+    }
+    function loop() {
+      if (!live) return;
+      if (!drag) { lam.r += (goal.r - lam.r) * 0.08; lam.a += (goal.a - lam.a) * 0.08; }
+      many += (manyGoal - many) * 0.08; sweep = sweep >= N + 25 ? 0 : sweep + 0.5;
+      draw(); raf = requestAnimationFrame(loop);
+    }
+    return { start: function () { if (!live) { live = true; loop(); } }, stop: function () { live = false; cancelAnimationFrame(raf); },
+      step: function (f) { var p = PRESET[Math.min(PRESET.length - 1, f + 1)]; goal.r = p.r; goal.a = p.a; manyGoal = f >= 3 ? 1 : 0; },
+      draw: function () { sweep = N; draw(); } };
   };
 
   // ---------- wiring to Reveal ----------

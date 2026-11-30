@@ -142,139 +142,7 @@ def bslide(title, svg, ref='', notes='', status=''):
     return f'<section><span class="mark">Backup</span><h2>{title}</h2>{st}{svg}{rf}{nt}</section>'
 
 # =====================================================================
-# 1. cover
-cover_fig = ''
-cx, cy, r = 930, 300, 190
-cover_fig += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{RULE}" stroke-width="1.5"/>'
-cover_fig += L(cx - r - 30, cy, cx + r + 30, cy, RULE, 1) + L(cx, cy - r - 30, cx, cy + r + 30, RULE, 1)
-pts = [(0.97, 0.10), (0.93, 0.32), (0.84, 0.55), (0.62, 0.95), (0.70, 1.55), (0.45, 2.3), (0.88, 0.0)]
-for k, (m, a) in enumerate(pts):
-    for sgn in (1, -1):
-        x = cx + r * m * math.cos(a); y = cy - sgn * r * m * math.sin(a)
-        cover_fig += C(round(x, 1), round(y, 1), 7 if k == 0 else 5.5, ACC if k == 0 else INK2, f'class="eig" style="animation-delay:{k * 0.35:.2f}s"')
-cover_fig += T(cx + r + 10, cy + 26, 'Re', 14, 400, INK2) + T(cx + 10, cy - r - 12, 'Im', 14, 400, INK2)
-SLIDES.append(f'''<section class="cover">
-  <div class="cv-left">
-    <div class="cv-kicker">IEEE BIBM 2026 · Session S3, Biomedical Signal Analysis</div>
-    <h1><span class="cv-small">KSNet: Learning Interpretable</span><span class="cv-big">Koopman</span><span class="cv-small">Spectral Representations for EEG Seizure Prediction</span></h1>
-    <div class="cv-rule"></div>
-    <div class="cv-author"><b>Siji Chen, Yanshen Sun, Zhiqian Chen, Chang-Tien Lu</b><br>Virginia Tech · Rochester Institute of Technology<br>Presented by Zhiqian Chen</div>
-  </div>
-  <svg class="cv-fig" viewBox="700 60 480 480" width="480" height="480" font-family="{FONT}">{cover_fig}</svg>
-  <aside class="notes">Good morning. These dots are eigenvalues of a linear operator learned from EEG. The talk is about what such a spectrum can and cannot tell us before a seizure. Casey just showed prediction from wearables. I stay with EEG and ask a harder question: how do we know a predictor works?</aside>
-</section>''')
-
-# 2. the problem, on real data
-E = json.load(open(os.path.join(HERE, 'chb01_03_onset.json')))
-FILES = json.load(open(os.path.join(HERE, 'chb01_files.json')))
-g = ''
-tx0, tx1, y0, rowh = 70, 720, 22, 28
-chs = E['chs']; n = len(E['uV'][chs[0]])
-g += T(tx0, 6, 'Real scalp EEG, chb01 file 03, one minute around a seizure', 15, 400, INK2)
-for i, c in enumerate(chs):
-    yc = y0 + i * rowh + 14
-    g += T(tx0 - 8, yc + 4, c.replace('-0', '').replace('-', ' to '), 11.5, 400, INK2, 'end')
-    pts_ = ' '.join(f'{tx0 + j / (n - 1) * (tx1 - tx0):.1f},{yc - max(-240, min(240, v)) * 0.06:.1f}' for j, v in enumerate(E['uV'][c]))
-    g += f'<polyline points="{pts_}" fill="none" stroke="{INK2}" stroke-width="0.6"/>'
-xo = tx0 + 0.5 * (tx1 - tx0)
-g += L(xo, y0 - 2, xo, y0 + 8 * rowh + 4, ACC, 2) + T(xo + 6, y0 + 8 * rowh + 22, 'onset, marked by clinicians', 14, 600, ACC_T)
-g += T(tx0, y0 + 8 * rowh + 22, '−30 s', 14, 400, INK2) + T(tx1, y0 + 8 * rowh + 22, '+30 s', 14, 400, INK2, 'end')
-# real recording timeline
-H0 = FILES['t0']; span = FILES['span_h']
-def hx(h): return tx0 + h / span * (tx1 - tx0)
-ty = 330
-g += T(tx0, ty - 26, f'The whole stay: {FILES["rec_h"]:.1f} h recorded over {span:.1f} h, 7 seizures at their real times', 15, 400, INK2)
-for a, b in FILES['cov']:
-    g += R(round(hx(a), 1), ty, round(max(hx(b) - hx(a) - 0.6, 0.6), 1), 16, '#E2DDD5', 0)
-g += F(1, ''.join(R(round(hx(s - 0.5), 1), ty, round(hx(s) - hx(s - 0.5), 1), 16, ACC, 0) for s in FILES['sz']))
-for s in FILES['sz']:
-    g += L(round(hx(s), 1), ty - 8, round(hx(s), 1), ty + 24, INK, 1.6)
-for hh in range(0, 46, 6):
-    g += T(round(hx(hh), 1), ty + 40, f'{hh} h', 13.5, 400, INK2, 'middle')
-g += F(1, T(tx0, ty + 62, 'orange: the 30 min before each seizure, the only windows a predictor should flag', 15, 600, ACC_T))
-# right column: why it matters
-rx = 790
-g += bignum(rx, 40, Q['who']['num'], Q['who']['l1'], Q['who']['l2'])
-g += IMG(rx, 136, 64, 64, Q['burden']['img'], 4) + quote(rx + 16, 236, Q['burden']['lines'], Q['burden']['who'], 18)
-g += F(2, keybox(0, 410, 1120, f'Can a model tell the {kw("30 minutes before")} a seizure from the rest of the day?'))
-slide('A seizure is obvious once it starts. The hard part is the half hour before.', SVG(g), mark='Problem',
-      ref=Q['who']['ref'] + ' | ' + Q['burden']['ref'] + ' | Shoeb, PhD thesis, MIT 2009 | Goldberger et al., PhysioNet, Circulation 2000',
-      notes='This is real EEG from CHB-MIT, a child, patient chb01. The orange line is where clinicians marked the onset. After it, nobody needs a model. Below is the whole stay, every file, gaps included, and the seven seizures at their real times. Click: the orange slivers are the half hours before each seizure. That is the target, a few thin windows in two days. Why bother: for patients the worst part is often not the seizure but not knowing when. Click: so the question is whether a model can recognize those windows from the rest of the day.')
-
-# 3. the field: claims and tests
-g = ''
-cards = [('2003', 'figs/people/klaus-lehnertz.jpg', None, 'Andrzejak, ..., Lehnertz', 'Phys. Rev. E', ['Beat fake seizure', 'times before you', 'claim a warning']),
-         ('2007', 'figs/people/florian-mormann.jpg', None, 'Mormann et al.', 'Brain', ['Review: early', 'claims did not', 'replicate']),
-         ('2013', None, '11 of 15', 'Cook et al.', 'Lancet Neurol.', ['patients met the', 'criteria of an', 'implanted advisor']),
-         ('2016', None, '478', 'Kaggle contest', 'Kuhlmann et al., Brain 2018', ['teams, 10,000', 'algorithms, best', 'AUC 0.81'])]
-for k, (yr, img, big, who, where, ls) in enumerate(cards):
-    x = k * 285
-    inner = T(x, 26, yr, 30, 400, ACC_T) + T(x + 82, 12, who, 14.5, 600, INK) + T(x + 82, 31, where, 13.5, 400, INK2)
-    if img:
-        inner += IMG(x, 50, 120, 120, img, 4)
-    else:
-        inner += T(x, 118, big, 44 if len(big) < 5 else 30, 400, INK) + L(x, 130, x + 110, 130, ACC, 3)
-    inner += ''.join(T(x + 136, 82 + j * 22, s_, 16, 400, INK) for j, s_ in enumerate(ls))
-    g += inner if k < 2 else F(k - 1, inner)
-g += L(0, 200, 1120, 200, RULE, 1)
-g += F(3, quote(28, 270, Q['mormann']['lines'], Q['mormann']['who'], 21))
-slide('Seizure prediction kept making claims until the field learned to test them against chance', SVG(g), mark='The field',
-      ref='Andrzejak et al., Phys. Rev. E 2003 | Mormann et al., Brain 2007 | Cook et al., Lancet Neurol. 2013 | Kuhlmann et al., Brain 2018',
-      notes='Photos: Klaus Lehnertz, senior author of both Bonn papers, and Florian Mormann. A short history, because it is the backbone of this talk. In 2003 Andrzejak and colleagues proposed a simple discipline: before you claim a pre-seizure state, show that your method does worse on fake seizure times. In 2007 Mormann reviewed the field: many early claims did not hold up. Click: in 2013 Cook and colleagues implanted a seizure advisory device in 15 people, and in 11 it met its performance criteria. Click: in 2016 a Kaggle contest drew 478 teams and over 10,000 algorithms, best AUC 0.81 on long intracranial recordings. Click: the lesson Mormann drew. Keep it in mind, it returns in ten minutes.')
-
-# 4. Koopman 1931
-g = ''
-g += T(0, 40, '1931', 54, 400, ACC_T) + T(0, 72, 'B. O. Koopman, PNAS', 16, 600, INK) + T(0, 94, 'follow functions of the state,', 15, 400, INK2) + T(0, 113, 'not the state itself', 15, 400, INK2)
-g += person(0, 140, 60, 'figs/people/igor-mezic.jpg', 'Igor Mezić', '2005: Koopman for data')
-g += person(0, 214, 60, 'figs/people/peter-schmid.jpg', 'Peter Schmid', '2010: dynamic mode decomp.')
-ix = 330
-g += T(ix, 22, 'Nonlinear state', 17, 600, INK) + P(f'M{ix},120 C{ix + 40},40 {ix + 110},40 {ix + 130},100 S{ix + 190},170 {ix + 220},90', INK2, 2)
-g += arrow(ix + 236, 100, ix + 296, 100) + T(ix + 266, 88, 'lift', 15, 400, INK2, 'middle')
-g += T(ix + 312, 22, 'Linear in the lifted space', 17, 600, INK)
-for j, s_ in enumerate(['z', 'Kz', 'K²z']):
-    g += R(ix + 312 + j * 92, 76, 64, 48, GROUP) + T(ix + 344 + j * 92, 107, s_, 20, 400, INK, 'middle', 'font-style="italic"')
-    if j < 2:
-        g += arrow(ix + 378 + j * 92, 100, ix + 402 + j * 92, 100)
-g += F(1, C(ix + 70, 250, 58, 'none', f'stroke="{AXIS}" stroke-width="1.5"') + L(ix, 250, ix + 140, 250, RULE) + L(ix + 70, 180, ix + 70, 320, RULE)
-       + C(ix + 70 + 52 * math.cos(0.6), 250 - 52 * math.sin(0.6), 6, ACC) + C(ix + 70 + 52 * math.cos(0.6), 250 + 52 * math.sin(0.6), 6, ACC)
-       + T(ix + 160, 220, 'Each eigenvalue λ of K is one mode', 17, 600, INK)
-       + T(ix + 160, 246, 'angle: how fast it oscillates', 16, 400, INK2) + T(ix + 160, 270, 'radius: how fast it fades', 16, 400, INK2)
-       + T(ix + 160, 294, 'on the circle: it neither grows nor fades', 16, 400, INK2))
-bx = 930
-g += F(2, IMG(bx, 0, 90, 132, Q['books']['dmd'], 2) + IMG(bx + 100, 0, 90, 132, Q['books']['ddse'], 2)
-       + IMG(bx, 150, 60, 60, 'figs/people/steven-brunton.jpg', 4) + IMG(bx + 68, 150, 60, 60, 'figs/people/nathan-kutz.jpg', 4)
-       + T(bx, 232, 'Brunton and Kutz:', 14.5, 600, INK) + T(bx, 250, 'DMD and deep Koopman', 14.5, 400, INK2) + T(bx, 268, 'made it practical', 14.5, 400, INK2))
-g += F(3, quote(28, 372, Q['brunton']['lines'], Q['brunton']['who'], 20))
-slide('In 1931 Koopman traded a nonlinear system for a linear one you can read', SVG(g), mark='Idea',
-      ref='Koopman, PNAS 1931 | Mezić, Nonlinear Dyn. 2005 | Schmid, J. Fluid Mech. 2010 | ' + Q['brunton']['ref'] + ' | ' + Q['books']['ref'],
-      notes='Bernard Koopman, 1931, a short paper in PNAS. The trick: do not follow the state, follow functions of the state. Then the dynamics become linear, one operator K moves everything forward. Click: and a linear operator has a spectrum. Each eigenvalue is a mode: its angle is a frequency, its radius says how fast it fades. For decades this stayed theory. Mezić brought it to data in 2005, Schmid introduced dynamic mode decomposition in 2010. Click: Brunton and Kutz wrote the books and the deep Koopman networks that made it practical. Click: in their words, read the quote. This is why we picked it for EEG.')
-
-# 5. live demo on real EEG
-g = F(0, T(0, 452, 'The spectrum sees the seizure. Before onset it looks like any other minute. That is the hard part.', 18, 600, ACC_T))
-slide('Watch the operator’s eigenvalues on real EEG as a seizure begins', SVG(g), mark='Idea, live',
-      html_=demo('dmd', 0, 0, 1130, 420) + '',
-      ref='CHB-MIT chb01 file 03, channel T8 to P8, 4 s windows, delay embedded DMD of order 10 computed live in your browser',
-      notes='This runs live in the browser. Top left is one channel of the recording you just saw, 50 seconds before onset and 40 after. The orange window slides along. For every window we fit a linear operator by dynamic mode decomposition, and the right side shows its eigenvalues on the unit circle. The large orange pair is the strongest rhythm. Watch what happens at onset: the rhythm locks in and the eigenvalues move toward the circle. Click: but before onset, nothing special. The spectrum sees the seizure. The real question is the half hour before. I can click the trace to jump.')
-
-# 6. KSNet on the paper figure
-sc = 760 / 2514
-fx, fy = 0, 6
-g = IMG(fx, fy, 760, round(1050 * sc), 'figs/paper/flow_chart.png', 0, frame=False, fit='meet')
-def badge(x, y, k): return C(fx + x * sc, fy + y * sc, 15, ACC) + T(fx + x * sc, fy + y * sc + 6, str(k), 17, 700, '#fff', 'middle')
-call = [(450, 470, 'Encoder φ lifts a 10 s, 23 channel segment'), (1080, 600, 'One full matrix K, rolled out H = 3 steps,'),
-        (450, 905, 'Soft band over mode frequencies selects modes'), (1700, 1000, 'A ShallowConvNet style head classifies')]
-sub = ['to a latent state', 'decoder ψ checks every step', 'edges are learned', 'pre-ictal or inter-ictal']
-for k, (x, y, s) in enumerate(call):
-    inner = badge(x, y, k + 1) + C(800, 40 + k * 84, 13, ACC) + T(800, 46 + k * 84, str(k + 1), 15, 700, '#fff', 'middle') + T(824, 46 + k * 84, s if len(s) < 34 else s[:s.rfind(' ', 0, 34)], 16.5, 600, INK)
-    rest = s[s.rfind(' ', 0, 34) + 1:] if len(s) >= 34 else ''
-    inner += (T(824, 67 + k * 84, rest, 16.5, 600, INK) if rest else '') + T(824, (88 if rest else 67) + k * 84, sub[k], 15, 400, INK2)
-    g += inner if k == 0 else F(k, inner)
-g += IMG(0, 360, 64, 64, 'figs/people/steven-brunton.jpg', 4) + IMG(72, 360, 64, 64, 'figs/people/nathan-kutz.jpg', 4)
-g += T(152, 386, 'Builds on deep Koopman networks', 16, 600, INK) + T(152, 408, 'Lusch, Kutz and Brunton, Nature Communications 2018', 14.5, 400, INK2)
-g += F(3, keybox(560, 372, 560, f'Loss = reconstruction + {kw("multi step")} + classification', 19))
-slide('KSNet learns K from EEG, then classifies with the modes it keeps', SVG(g), mark='Method', status='pub',
-      ref='Chen, Sun, Chen, Lu, KSNet, IEEE BIBM 2026, Fig. 2 | Lusch, Kutz, Brunton, Nat. Commun. 2018',
-      notes='This is the figure from our paper. One: the encoder lifts a ten second, 23 channel segment into a latent state. Click two: one full real matrix K, not diagonal, so modes can couple. It must predict three steps ahead and the decoder checks each step. Click three: every eigenvalue has a frequency, and a soft band with learned edges keeps some modes. Click four: a small convolutional head classifies. All trained jointly. Siji Chen and Yanshen Sun built it, on the deep Koopman networks of Lusch, Kutz and Brunton.')
+exec(open(os.path.join(HERE, 'part1.py')).read())  # cover to KSNet overview, 8 slides
 
 # 7. results and spectra (one slide)
 g = ''
@@ -533,9 +401,9 @@ SLIDES[:] = [pg(x, f'{k + 1} / {NMAIN}') for k, x in enumerate(SLIDES)]
 def attach(idx, *bs):
     bs = [pg(b, f'Backup {idx + 1}.{j + 1}') for j, b in enumerate(bs)]
     SLIDES[idx] = '<section>' + SLIDES[idx] + ''.join(bs) + '</section>'
-attach(5, B_SPEC, B_MODES)  # KSNet method: paper figures below it
-attach(8, B_LADDER)
-attach(12, B_HUP)
+attach(7, B_SPEC, B_MODES)  # KSNet method: paper figures below it
+attach(10, B_LADDER)
+attach(14, B_HUP)
 
 # ---------------- page ----------------
 FONTS = ''.join(f'@font-face{{font-family:"et-book";src:url(figs/fonts/{f}) format("woff");font-weight:{w};font-style:{s};font-display:swap}}'
@@ -572,7 +440,9 @@ html,body,.reveal-viewport{{background:{BG} !important}}
 .reveal section.cover .cv-rule{{width:120px;height:3px;background:{ACC};margin:30px 0 22px}}
 .reveal section.cover .cv-author{{font:400 21px/1.45 {FONT};color:{INK2}}}
 .reveal section.cover .cv-author b{{color:{INK};font-weight:600}}
-.reveal section.cover .cv-fig{{position:absolute;right:30px;top:120px;width:480px;height:480px}}
+.reveal section.cover .cv-logos{{display:flex;align-items:center;gap:36px;margin-top:30px}}
+.reveal section.cover .cv-logos img{{margin:0;border:0;box-shadow:none;background:none}}
+.reveal section.cover .cv-cap{{position:absolute;left:800px;top:618px;width:440px;font:400 14px/1.4 {FONT};color:{INK2}}}
 .reveal section.cover.present .eig{{animation:eigp 3.2s ease-in-out infinite}}
 @keyframes eigp{{0%,100%{{opacity:.35}}50%{{opacity:1}}}}
 @media (prefers-reduced-motion:reduce){{.reveal section.cover .eig{{animation:none !important}}}}

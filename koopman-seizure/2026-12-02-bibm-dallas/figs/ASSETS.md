@@ -87,3 +87,10 @@ All copied verbatim from the fetched abstract or page. PubMed abstracts were fet
 Not verified, so dropped:
 - Schulze-Bonhage and Kühn 2008 book chapter: not indexed in PubMed and no fetchable text. Quotes 11, 21 and 22 cover the burden point instead.
 - Bernard Koopman in his own words: no Wikiquote entry and the 1931 PNAS scan could not be fetched.
+
+## Added 2026-11-30
+- logos/virginia-tech.svg: Wikimedia Commons File:Virginia_Tech_logo.svg, public domain (trademark of Virginia Tech, used to show affiliation).
+- logos/rit.svg: Wikimedia Commons File:RIT_2018_logo_full_rgb_hor_k.svg, public domain (trademark of RIT, used to show affiliation).
+- photos/eeg-recording-cap.jpg: "EEG Recording Cap" by Chris Hope, CC BY 2.0, https://commons.wikimedia.org/wiki/File:EEG_Recording_Cap.jpg (credit on slide).
+- Verified quotes and numbers added: WHO epilepsy fact sheet (7 Feb 2024): "The risk of premature death in people with epilepsy is up to three times higher than for the general population." Chen, Brodie, Liew, Kwan, JAMA Neurol 2018, doi 10.1001/jamaneurol.2017.3949: 1795 patients over 30 years, "More than one-third of patients experience epilepsy that remains uncontrolled." Lopes da Silva et al., IEEE TBME 2003, doi 10.1109/TBME.2003.810703: "the system's attractor gradually deforms from an interictal to an ictal attractor" and "the seizure possibly may be anticipated in its early, preclinical phases." Brunton, Johnson, Ojemann, Kutz, J Neurosci Methods 2016, doi 10.1016/j.jneumeth.2015.10.010: DMD adapted to human ECoG, sleep spindle networks. Lusch, Kutz, Brunton, Nat Commun 2018, doi 10.1038/s41467-018-07210-0.
+- src/chb01_3h.json: CHB-MIT chb01 files 01 to 03 (PhysioNet, ODC-By), 8 bipolar channels, 1 to 40 Hz, mean line length per 10 s, and two 10 s clips (file 01 at 1500 s, file 03 at 1796 s, 20 min before onset). Made by src/make_chb01_3h.py.
