@@ -26,7 +26,7 @@ svg.append(f'<text x="64" y="{y}" font-size="36" fill="{INK}">KSNet: Learning In
 y = 310
 svg.append(f'<text x="58" y="{y}" font-size="150" fill="{ACC}">Koopman</text>')
 y = 384
-for ln in wrap('Spectral Representations for EEG Seizure Prediction', 700):
+for ln in ['Spectral Representations for', 'EEG Seizure Prediction']:  # balanced, as text-wrap:balance does in the browser
     svg.append(f'<text x="64" y="{y}" font-size="36" fill="{INK}">{html.escape(ln)}</text>'); y += 43
 svg.append(f'<rect x="64" y="{y - 10}" width="120" height="3" fill="{ACC}"/>')
 y += 40
