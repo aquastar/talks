@@ -17,9 +17,9 @@ SLIDES.append(f'''<section class="cover">
 
 # 2. why it matters
 g = ''
-cols3 = [('50', 'million', ['people live', 'with epilepsy'], ['WHO, 2024']),
-         ('1 in 3', '', ['stay uncontrolled', 'despite medication'], ['1,795 patients followed 30 years', 'Chen et al., JAMA Neurol. 2018']),
-         ('3×', '', ['higher risk of', 'premature death'], ['WHO, 2024'])]
+cols3 = [('50', 'million', ['people in the world', 'live with epilepsy'], ['WHO, 2024']),
+         ('1 in 3', '', ['still have seizures after', 'trying drug after drug'], ['1,795 patients followed 30 years', 'Chen et al., JAMA Neurol. 2018']),
+         ('3×', '', ['up to 3 times the risk', 'of dying early'], ['WHO, 2024'])]
 for k, (num, unit, cap, src) in enumerate(cols3):
     x = k * 292
     g += T(x, 78, num, 84, 400, INK) + (T(x + 104, 78, unit, 26, 400, INK) if unit else '') + L(x, 96, x + 180, 96, ACC, 3)
@@ -32,7 +32,7 @@ g += F(0, IMG(0, 262, 84, 84, Q['burden']['img'], 4)
 g += F(1, keybox(0, 404, 1120, f'A {kw("30 minute warning")} means: stop driving, sit down, take a rescue drug. EEG is where it can come from.', 21))
 slide('Fifty million people have epilepsy, and the cruelest part is that seizures strike without warning', SVG(g), mark='Why it matters',
       ref='WHO, Epilepsy fact sheet 2024 | Chen, Brodie, Liew, Kwan, JAMA Neurol. 2018 | Kuhlmann et al., Nat. Rev. Neurol. 2018 | Photo: Chris Hope, CC BY 2.0',
-      notes='Start with why this matters. Fifty million people in the world live with epilepsy, according to the World Health Organization. Medication is the first line of treatment, but a Glasgow cohort that followed 1,795 patients for thirty years found that more than one in three stay uncontrolled, no matter how many drugs they try. And people with epilepsy carry up to three times the risk of dying early. Click. Ask patients what hurts most, and the answer is surprising. Not the seizure itself, but not knowing when it will come. You cannot plan to drive, to swim, to carry your baby down the stairs. Click. Now imagine a warning thirty minutes ahead. Pull over. Sit down. Take a fast acting drug. Call someone. The only signal that watches the brain directly, second by second, is EEG, electrodes on the scalp like in this photo. That is why we try to predict seizures from EEG.')
+      notes='Start with why this matters. Fifty million people in the world live with epilepsy, according to the World Health Organization. Medication is the first line of treatment, but a Glasgow cohort that followed 1,795 patients for thirty years found that more than one in three still have seizures, however many drugs they try. And people with epilepsy carry up to three times the risk of dying early compared with everyone else. Click. Ask patients what hurts most, and the answer is surprising. Not the seizure itself, but not knowing when it will come. You cannot plan to drive, to swim, to carry your baby down the stairs. Click. Now imagine a warning thirty minutes ahead. Pull over. Sit down. Take a fast acting drug. Call someone. The only signal that watches the brain directly, second by second, is EEG, electrodes on the scalp like in this photo. That is why we try to predict seizures from EEG.')
 
 # 3. the task, on real data
 D3 = json.load(open(os.path.join(HERE, 'chb01_3h.json')))

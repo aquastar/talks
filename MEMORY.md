@@ -33,6 +33,7 @@ Read this before doing anything in this repo. When Zhiqian gives a new rule abou
 - Push every deck change to main by default, without asking (his rule 2026-11-30): he reviews only on the live site, never locally or from text. Still ask before pushing anything that is not a deck under review (repo rules, other people's files).
 - Share the version link for an event and the topic link for a homepage or signature.
 - His homepage (repo aquastar/zhiqian-ai, src/pages/teach.astro, also research.astro and index.astro) links talks only through this repo: the topic link as "Slides (latest)", each event to its version link. Add the new event there whenever a version is added. Old links already given out at events stay as they were (2026-11-16).
+- Every talk listed on his homepage gets a cover screenshot thumbnail (his rule 2026-11-30): 640x360 WebP in zhiqian-ai/public/talks-thumbs/<topic>.webp, set as thumb in talks.astro. Without a browser, koopman-seizure/2026-12-02-bibm-dallas/src/make_thumb.py rebuilds the cover as SVG. Regenerate it when the cover changes.
 - A link that has been shared must keep working. If a folder is renamed after its link went out, leave a small redirect page at the old path.
 
 ## What a cloud session cannot do
