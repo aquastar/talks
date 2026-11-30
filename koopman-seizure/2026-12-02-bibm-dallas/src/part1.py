@@ -9,7 +9,7 @@ def withbg(script, items):
 BG1 = ['数据：CHB-MIT 患儿 chb01 的 03 号文件，只用 T8-P8 一个通道（右侧颞部），降采样到 64 Hz、滤到 1 到 25 Hz，取发作开始前 10 秒到后 10 秒，播放速度 2.5 倍，一轮约 8 秒，循环。', '三根轴：x(t)、x(t − 78 ms)、x(t − 156 ms)，即“现在的值”和“5 个、10 个采样点之前的值”。这叫延迟嵌入（Takens 1981）：只用一个通道的现在和过去，就能重建系统动力学的形状。', '灰色小团：发作前，信号不规则、幅度小。橙色大环：发作时约 3 Hz 的强节律，轨迹被拉成近似重复的大环（极限环）。黑线和圆点是“当前时刻”，底部时间线的播放头与它同步，右上角显示离发作开始的秒数。', '为了画面清楚，信号做了轻度平滑，极端值用 tanh 压缩过，所以这是示意图，不做定量解读。旋转只是为了看出三维。', '和方法的关系：用信号的过去值做坐标，就是最简单的 lift。第 7 页的实时演示正是在这种延迟坐标上拟合 K、读特征值。', '可能被问“为什么 78 ms”：5 个采样点，约为 3 Hz 节律周期的四分之一，这样环能张开。选别的延迟形状会变，但“正常是一团、发作是大环”的对比不变。']
 BG2 = ['50 million：WHO 癫痫事实清单（2024 年 2 月 7 日）原话 “Around 50 million people worldwide have epilepsy”。近 80% 的病人在中低收入国家。', '1 in 3：Chen, Brodie, Liew, Kwan, JAMA Neurology 2018。格拉斯哥一家癫痫中心，1795 名 1982 到 2012 年开始用药的病人，至少随访 2 年。研究结束时 63.7% 已一年以上无发作，其余三分之一以上仍在发作。第一种药控制住 50.5%，第二种再加 11.6%，第三种再加 4.4%，之后所有药合计只加约 2%。作者结论：二十年来十几种新药没有改善总体结果。', '3×：WHO 原话是 “up to three times higher than for the general population”，是“最高可达 3 倍”，讲的时候不要说成“就是 3 倍”。', '引语：Kuhlmann 等，Nature Reviews Neurology 2018 综述原话，照片是 Levin Kuhlmann。照片里戴脑电帽的人来自 Wikimedia Commons（Chris Hope，CC BY 2.0）。', '橙框里的急救药：一般指起效快的苯二氮䓬类（如鼻喷咪达唑仑），属于临床常识，报告里没有引文献，被追问时如实说。', '可能被问“病人真想要预警吗”：Schulze-Bonhage 等 2010 年问卷（德国、葡萄牙门诊难治病人）：兴趣很高，更看重别漏报，喜欢短的预警窗口，但很少人愿意长期戴脑电电极。这一点可以顺势接上 Casey 的可穿戴。']
 BG3 = ['上面的曲线不是单一通道：8 个双极通道（FP1-F7、F7-T7、T7-P7、P7-O1、FP2-F8、F8-T8、T8-P8、P8-O2），滤到 1 到 40 Hz，每 10 秒算一次 line length（相邻采样差的绝对值平均，代表信号抖得多厉害），再把 8 个通道取平均，画成一个点。', '时间：chb01 的 01、02、03 三个文件接起来约 3 小时（11:42 开始），发作在 03 号文件第 2996 秒，约 14:33。最右边高高的竖线就是发作。', '阶段定义沿用论文，也就是 Shoeb 2009 和 CHB-MIT 的惯例：发作前期是发作前 30 分钟。发作间期要离任何发作至少 30 分钟、离下一次发作至少 1 小时。发作前 1 小时到 30 分钟这段两边都不算（“not used”）。', '30 分钟只是惯例，不是生理规律。业界几种看法：几秒（闭环电刺激打断发作）、几分钟到半小时（停下、坐下、吃药）、几小时（Litt 等 2001 年 Neuron，5 个病人发作前 7 小时、2 小时、50 分钟就有变化）、几天（Baud 等 2018 年多日节律，Proix 等 2021 年 Lancet Neurology 预报明天发作概率，验证组 157 人中 66% 优于随机水平）。', '阶段划分没有定论：发作前期 10 到 60 分钟都有人用，发作间期有人要求离发作 1 小时、有人 4 小时。定义不同，分数就没法直接比，这也是第二部分要讲评估方式的原因之一。', 'A：01 号文件第 1500 秒起的 10 秒，离发作 2 小时 25 分钟。B：03 号文件第 1796 秒起的 10 秒，离发作 20 分钟。都是同样 8 个通道的原始波形。我特意挑了幅度接近的两段（最大约 95 和 118 微伏），免得观众靠“哪个波大”来猜。', '“肉眼看不出”是对这两段的观察，不是统计结论。讲的时候先问“哪段是发作前 20 分钟”，停两三秒再点击揭晓。']
-BG4 = ['2003，Andrzejak、…、Lehnertz，Phys. Rev. E：提出“替代发作时间”检验。把真实发作时间换成随机或平移过的假时间，好的预测方法在假时间上必须明显更差，否则它可能只是碰巧。照片是 Klaus Lehnertz，波恩小组的资深作者。', '2007，Mormann、Andrzejak、Elger、Lehnertz，Brain 综述。引语原文：1990 年代和千禧年前后的研究大多结果乐观，但后来更严格的评估重复不出来。', '2013，Cook 等，Lancet Neurology：NeuroVista 植入式预警设备，15 名病人中 11 人达到预设的性能标准。这是第一次在人身上长期前瞻验证（其他细节未核对，被追问时说回去查）。', '2016，墨尔本大学牵头的 Kaggle 预测比赛（Kuhlmann 等 Brain 2018 总结）：478 支队伍、一万多个算法，用长时程颅内脑电，最佳 AUC 0.81。说明预测并非不可能，但离临床还远。', '两个教训：一是检验，任何声称都要打败假发作时间，第二部分的严格检验就是照这个做的。二是建模，Lopes da Silva 等 2003 年 IEEE TBME 原话：吸引子从发作间期的形状逐渐变形为发作期的形状，这种情况下发作“可能可以”在早期被预见。注意原文是 “possibly may”，语气很谨慎。', '这一页的作用是承上启下：教训 2 解释为什么要用动力学模型，于是下一页出现 Koopman。教训 1 埋下伏笔，结果之后再回收。']
+BG4 = ['2003 卡片，Andrzejak、…、Lehnertz（Phys. Rev. E）：提出“替代发作时间”检验（surrogate seizure times），后来也叫假发作时间检验。照片是 Klaus Lehnertz，波恩小组的资深作者。', '这个检验怎么做，用中间的小图讲：模型会在某些时刻报警（橙色小竖条）。先对照真实发作（黑色竖线）打分：5 次发作里有 4 次前面有报警。再把发作时间换成假的：同样那几天，整体平移几个小时（灰色虚线），报警一个不动，重新打分，只有 1 次碰上。', '判断标准：真实发作上的成绩必须明显好于假发作时间上的成绩。如果两者差不多，说明报警和发作本身无关，模型抓到的是别的规律，比如每天固定时间报警，而病人恰好多在夜里发作。论文里的做法是生成很多组假时间，看真实成绩是否超过绝大多数假成绩，相当于统计检验里的零假设。', '为什么重要：原文那句 “In none of these works, however, the performance of the seizure prediction statistics is tested against a null hypothesis, an otherwise ubiquitous concept in science.”，意思是当时的预测论文都没有和“碰巧”做比较。', '小图里的数字（4 of 5、1 of 5）是示意，不是真实数据，讲的时候可以说 “for example”。', '2007 卡片，Mormann、Andrzejak、Elger、Lehnertz（Brain）综述：1990 年代和千禧年前后的研究大多结果乐观，但后来更严格的评估重复不出来。原文：“While most of the studies published in the 1990s and around the turn of the millennium yielded rather promising results, more recent evaluations could not reproduce these optimistic findings.”', '2013 卡片，Cook 等（Lancet Neurology），照片是 Mark Cook（墨尔本，St Vincent’s 医院神经科主任）：NeuroVista 植入式预警设备，颅内电极长期记录，15 名病人中 11 人达到预设的性能标准，是第一次在人身上长期前瞻验证。其他细节没有核对，被追问时说回去查。', '2016 卡片，Kuhlmann 等（Brain 2018 总结），照片是 Levin Kuhlmann（比赛牵头人）：墨尔本大学牵头的 Kaggle 预测比赛，478 支队伍、一万多个算法，用长时程颅内脑电，最佳 AUC 0.81。说明能做，但离临床还远。', '教训 1：任何“能预测”的说法都要打败假发作时间。第二部分的严格检验照此执行，结果会推翻很多看起来很好的分数，包括我们自己的。', '教训 2：Lopes da Silva 等 2003 年 IEEE TBME 原话：吸引子从发作间期的形状逐渐变形为发作期的形状，这种情况下发作“可能可以”在早期被预见。原文是 “possibly may be anticipated”，语气很谨慎，不要讲成“一定能”。吸引子就是封面那张图里轨迹绕着走的形状，灰团和橙环就是两个吸引子。', '这一页的作用：教训 2 解释为什么要用动力学模型，下一页 Koopman 出场。教训 1 是伏笔，结果之后回收。']
 # 1. cover: real EEG around a seizure in delay coordinates, turning slowly (demos.js REG.attractor)
 SLIDES.append(f'''<section class="cover">
   <div class="cv-left">
@@ -86,32 +86,47 @@ slide('The task: from EEG alone, tell the 30 minutes before a seizure from the r
 
 # 4. the field: two lessons
 g = ''
-cards = [('2003', 'figs/people/klaus-lehnertz.jpg', None, 'Andrzejak, ..., Lehnertz', 'Phys. Rev. E', ['Beat fake seizure', 'times before you', 'claim a warning']),
-         ('2007', 'figs/people/florian-mormann.jpg', None, 'Mormann et al.', 'Brain', ['Review: early', 'claims did not', 'replicate']),
-         ('2013', None, '11 of 15', 'Cook et al.', 'Lancet Neurol.', ['patients met the', 'criteria of an', 'implanted advisor']),
-         ('2016', None, '478', 'Kaggle contest', 'Kuhlmann et al., Brain 2018', ['teams, 10,000', 'algorithms, best', 'AUC 0.81'])]
-for k, (yr, img, big, who, where, ls) in enumerate(cards):
-    x = k * 285
+cards = [('2003', 'figs/people/klaus-lehnertz.jpg', 'Andrzejak, ..., Lehnertz', 'Phys. Rev. E', ['Proposed the test:', 'a real predictor must', 'beat fake seizure', 'times']),
+         ('2007', 'figs/people/florian-mormann.jpg', 'Mormann et al.', 'Brain', ['Review: most early', 'successes did not', 'hold up under', 'stricter tests']),
+         ('2013', 'figs/people/mark-cook.jpg', 'Cook et al.', 'Lancet Neurol.', ['Implanted warning', 'device in 15 people,', 'it worked for 11']),
+         ('2016', 'figs/people/levin-kuhlmann.jpg', 'Kuhlmann et al.', 'Brain 2018', ['Kaggle contest: 478', 'teams, 10,000 models,', 'best AUC 0.81'])]
+for k, (yr, img, who, where, ls) in enumerate(cards):
+    x = k * 290
     inner = T(x, 26, yr, 30, 400, ACC_T) + T(x + 82, 12, who, 15, 600, INK) + T(x + 82, 31, where, 14, 400, INK2)
-    if img:
-        inner += IMG(x, 50, 112, 112, img, 4)
-    else:
-        inner += T(x, 116, big, 44 if len(big) < 5 else 32, 400, INK) + L(x, 128, x + 110, 128, ACC, 3)
-    inner += ''.join(T(x + 128, 82 + j * 25, s_, 18, 400, INK) for j, s_ in enumerate(ls))
+    inner += IMG(x, 46, 100, 100, img, 4)
+    inner += ''.join(T(x + 114, 66 + j * 24, s_, 17, 400, INK) for j, s_ in enumerate(ls))
     g += inner if k < 2 else F(k - 1, inner)
-g += quote(28, 212, Q['mormann']['lines'], Q['mormann']['who'], 18.5)
-les = R(0, 318, 520, 146, GROUP) + R(0, 318, 6, 146, AXIS, 0)
-les += T(24, 346, 'LESSON 1 · THE TEST', 14, 600, INK2, 'start', 'letter-spacing="1.5"')
-les += T(24, 382, 'A predictor must beat', 23, 600, INK) + T(24, 410, f'fake seizure times.', 23, 600, INK)
-les += T(24, 444, 'We come back to this after our results.', 16, 400, INK2)
-les += R(560, 318, 560, 146, KEYBG) + R(560, 318, 6, 146, ACC, 0)
-les += T(584, 346, 'LESSON 2 · THE MODEL', 14, 600, ACC_T, 'start', 'letter-spacing="1.5"')
-les += ''.join(TI(584, 374 + j * 23, s_, 18.5) for j, s_ in enumerate(['“the system’s attractor gradually deforms from an', f'interictal to an ictal attractor … the seizure {kw("possibly")}', f'{kw("may be anticipated")} in its early, preclinical phases.”']))
-les += T(584, 450, 'Lopes da Silva et al., IEEE TBME 2003', 14.5, 400, INK2)
-g += F(2, les)
+# how the fake seizure time test works
+d = T(0, 186, 'How the 2003 test works: score the same alarms against the real seizures and against fake, shifted ones.', 16, 400, INK2)
+X0, X1 = 250, 880
+def DX(f): return X0 + f * (X1 - X0)
+real = [0.12, 0.33, 0.52, 0.71, 0.90]
+fake = [0.23, 0.44, 0.63, 0.82, 0.04]
+alarms = [0.09, 0.30, 0.62, 0.68, 0.87]
+for row, (lab, sub_, sz, dash, score, col) in enumerate([('Real seizures', '', real, False, 'caught 4 of 5', ACC_T),
+                                                         ('Fake seizure times', 'same days, shifted', fake, True, 'caught 1 of 5', INK2)]):
+    y = 228 + row * 50
+    d += T(0, y + 5, lab, 17, 600, INK if row == 0 else INK2) + (T(0, y + 24, sub_, 13.5, 400, INK2) if sub_ else '')
+    d += L(X0, y, X1, y, RULE, 1.5)
+    for a in alarms:
+        d += R(round(DX(a) - 3, 1), y - 16, 6, 12, ACC, 1)
+    for f in sz:
+        d += L(round(DX(f), 1), y - 18, round(DX(f), 1), y + 10, INK if not dash else AXIS, 2.5, 'stroke-dasharray="4 3"' if dash else '')
+    d += T(X1 + 24, y + 6, score, 19, 600, col)
+d += R(X0, 308, 6, 12, ACC, 1) + T(X0 + 12, 318, 'the model’s alarms', 13.5, 400, INK2) + L(X0 + 150, 306, X0 + 150, 322, INK, 2.5) + T(X0 + 160, 318, 'seizures', 13.5, 400, INK2)
+g += F(0, d)
+les = R(0, 334, 540, 132, GROUP) + R(0, 334, 6, 132, AXIS, 0)
+les += T(24, 360, 'LESSON 1 · THE TEST', 14, 600, INK2, 'start', 'letter-spacing="1.5"')
+les += T(24, 392, 'A predictor must beat fake seizure times.', 21, 600, INK)
+les += T(24, 420, 'If it scores as well on fake times, it follows something', 16, 400, INK2) + T(24, 441, 'else, such as the clock. More after our results.', 16, 400, INK2)
+les += R(580, 334, 540, 132, KEYBG) + R(580, 334, 6, 132, ACC, 0)
+les += T(604, 360, 'LESSON 2 · THE MODEL', 14, 600, ACC_T, 'start', 'letter-spacing="1.5"')
+les += ''.join(TI(604, 386 + j * 22, s_, 17.5) for j, s_ in enumerate(['“the system’s attractor gradually deforms from an', f'interictal to an ictal attractor … the seizure {kw("possibly")}', f'{kw("may be anticipated")} in its early, preclinical phases.”']))
+les += T(604, 456, 'Lopes da Silva et al., IEEE TBME 2003', 14, 400, INK2)
+g += F(3, les)
 slide('Twenty years of seizure prediction left two lessons: test against chance, and model the dynamics', SVG(g), mark='The field',
-      ref='Andrzejak et al., Phys. Rev. E 2003 | Mormann et al., Brain 2007 | Cook et al., Lancet Neurol. 2013 | Kuhlmann et al., Brain 2018 | Lopes da Silva et al., IEEE TBME 2003',
-      notes=withbg('People have tried this for a long time, so a short history. In 2003 Andrzejak, Lehnertz and colleagues in Bonn proposed a simple discipline: before you claim a warning, show that your method does worse on fake seizure times. In 2007 Florian Mormann reviewed the field. In his words: the early studies looked promising, but later evaluations could not reproduce them. Click. Yet the problem is not hopeless. In 2013 Cook and colleagues implanted electrodes in 15 people with an advisory device, and in 11 of them it met its performance criteria. Click. In 2016 a Kaggle competition drew 478 teams and more than ten thousand algorithms on long intracranial recordings. The best AUC was 0.81. Click. Two lessons came out of these twenty years, and they shape our whole talk. Lesson one is about testing: beat the fake seizure times. We will use it after our results. Lesson two is about modeling. Fernando Lopes da Silva described a seizure as a transition of a nonlinear system: the brain’s attractor slowly deforms from the normal one into the seizure one, and when that happens gradually, the seizure may be anticipated. So we need a model of the dynamics that we can actually read. That is where Koopman comes in.', BG4))
+      ref='Andrzejak et al., Phys. Rev. E 2003 | Mormann et al., Brain 2007 | Cook et al., Lancet Neurol. 2013 | Kuhlmann et al., Brain 2018 | Lopes da Silva et al., TBME 2003',
+      notes=withbg('People have tried this for a long time, so a short history in four steps. In 2003 Andrzejak, Lehnertz and colleagues in Bonn proposed a simple test. Click. Here is how it works. A model raises alarms, the orange ticks. Score them against the real seizures, the black bars: four of five seizures had an alarm just before them. Now keep the same alarms, but move the seizures to fake times, the same days, shifted by some hours. Score again: one of five. A real predictor must do clearly better on the real seizures than on the fake ones. If it scores just as well on fake times, it was never reading the seizure. It was following something else, for example the time of day. In 2007 Florian Mormann, from the same circle, reviewed the field with this lens, and most early successes did not hold up. Click. Yet the problem is not hopeless. In 2013 Mark Cook and colleagues in Melbourne implanted a warning device in 15 people, and for 11 of them it met its performance criteria. Click. In 2016 Levin Kuhlmann and colleagues ran a Kaggle contest: 478 teams, more than ten thousand models, long intracranial recordings, best AUC 0.81. Click. Two lessons came out of these twenty years, and they shape our whole talk. Lesson one, the test: beat the fake seizure times. We will use it after our results. Lesson two, the model. Fernando Lopes da Silva described a seizure as a transition of a nonlinear system: the brain’s attractor slowly deforms from the normal one into the seizure one, and when that happens gradually, the seizure may be anticipated. So we need a model of the dynamics that we can actually read. That is where Koopman comes in.', BG4))
 
 # 5. Koopman: why and how practical
 g = ''
