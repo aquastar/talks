@@ -192,26 +192,61 @@ def landmark(ch, step, h, question, notes):
 
 # ---------- the slides ----------
 S = []
-S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBFAF7">
-  <div style="display:flex;align-items:center;margin:100px 60px 0">
-  <div style="flex:1 1 auto;text-align:left">
-    <p style="font:600 15px Fira Sans,sans-serif;letter-spacing:.12em;color:{MUT};text-transform:uppercase;margin:0">Keynote · AI4BioSig Workshop · IEEE BIBM 2026 · Dallas</p>
-    <h1 style="font-family:et-book,Georgia,serif;font-weight:400;font-size:86px;line-height:1.05;color:{INK};margin:26px 0 0;text-transform:none">The Music That<br>Plays the <span style="color:#F76902">Brain</span></h1>
-    <div style="width:120px;height:3px;background:#F76902;margin:34px 0 26px"></div>
-    <p style="font-family:et-book,Georgia,serif;font-size:26px;color:{INK};margin:0">Zhiqian Chen</p>
-    <p style="font-family:et-book,Georgia,serif;font-size:20px;color:{MUT};margin:4px 0 0">Department of Computer Science, Rochester Institute of Technology</p>
-  </div>
-  <div style="flex:0 0 440px">{svgfig(420, 330, f'<g transform="translate(30,30) scale(.38)">{BRAIN}</g>', 420)}</div>
-  </div>
-  <aside class="notes">Open with sound, not with me. Go straight to the next slide. Brain drawing: Gray, Anatomy of the Human Body, public domain, recolored.</aside>
-</section>''')
+def cover_art():
+    import math, random
+    def bez(t, P):
+        (x0, y0), (x1, y1), (x2, y2), (x3, y3) = P
+        u = 1 - t
+        return (u**3*x0 + 3*u*u*t*x1 + 3*u*t*t*x2 + t**3*x3, u**3*y0 + 3*u*u*t*y1 + 3*u*t*t*y2 + t**3*y3)
+    P = [(0, 360), (150, 370), (260, 270), (372, 268)]
+    g = f'<g transform="translate(190,70) scale(.40)">{BRAIN}</g>'
+    for k in range(5):
+        dy = (k - 2) * 10
+        pts = [bez(t / 60, P) for t in range(61)]
+        d = 'M' + ' L'.join(f'{x:.1f},{y + dy:.1f}' for x, y in pts)
+        g += f'<path d="{d}" fill="none" stroke="#ACA39A" stroke-width="1.4" stroke-opacity="{.9 - k * .05:.2f}"/>'
+    g += '<text x="4" y="372" font-size="62" fill="#5F5D50" font-family="serif">&#119070;</text>'
+    pos = [0, 0, 1, 2, 2, 1, 0, -1, -2, -2, -1, 0, 0, -1, -1]
+    for n, ps in enumerate(pos):
+        t = .14 + n * .056
+        x, y = bez(t, P)
+        y += 20 - ps * 5
+        op = max(.35, 1 - n * .045)
+        col = '#F76902' if n == len(pos) - 1 else '#1F1E1B'
+        g += f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="7" ry="5" transform="rotate(-22 {x:.1f} {y:.1f})" fill="{col}" fill-opacity="{op:.2f}"/>'
+        g += f'<line x1="{x + 6.3:.1f}" y1="{y - 1:.1f}" x2="{x + 6.3:.1f}" y2="{y - 34:.1f}" stroke="{col}" stroke-opacity="{op:.2f}" stroke-width="1.6"/>'
+        if ps <= -2:
+            g += f'<line x1="{x - 11:.1f}" y1="{y:.1f}" x2="{x + 11:.1f}" y2="{y:.1f}" stroke="#ACA39A" stroke-width="1.4"/>'
+    random.seed(7)
+    pts, x = [], 420
+    while x < 560:
+        a = 14 * math.exp(-((x - 470) / 40) ** 2) + 4
+        pts.append(f'{x:.1f},{70 + random.uniform(-a, a):.1f}')
+        x += 3.2
+    g += f'<polyline points="{" ".join(pts)}" fill="none" stroke="#4C5B66" stroke-width="1.8"/>'
+    g += '<path d="M392,120 C400,100 410,88 420,72" fill="none" stroke="#4C5B66" stroke-width="1.4" stroke-dasharray="3 4"/>'
+    return svgfig(570, 420, g, 520)
 
+S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBFAF7">
+  <div style="display:flex;align-items:center;gap:20px;margin:60px 40px 0 60px">
+  <div style="flex:1 1 auto;text-align:left">
+    <img src="figs/rit_logo_full.svg" alt="Rochester Institute of Technology" style="height:44px;display:block;margin:0 0 40px">
+    <p style="font:600 15px Fira Sans,sans-serif;letter-spacing:.1em;color:{MUT};text-transform:uppercase;margin:0;white-space:nowrap">Keynote · AI4BioSig Workshop · IEEE BIBM 2026 · Dallas</p>
+    <h1 style="font-family:et-book,Georgia,serif;font-weight:400;font-size:74px;line-height:1.05;color:{INK};margin:22px 0 0;text-transform:none;white-space:nowrap">The Music That<br>Plays the <span style="color:#F76902">Brain</span></h1>
+    <div style="width:120px;height:3px;background:#F76902;margin:30px 0 24px"></div>
+    <p style="font-family:et-book,Georgia,serif;font-size:26px;color:{INK};margin:0">Zhiqian Chen</p>
+    <p style="font-family:et-book,Georgia,serif;font-size:20px;color:{MUT};margin:4px 0 0">Department of Computer Science</p>
+  </div>
+  <div style="flex:0 0 520px">{cover_art()}</div>
+  </div>
+  <aside class="notes">Open with sound, not with me. Go straight to the next slide. Cover art: the opening of Ode to Joy flows on a staff into the brain, and a brain signal comes out. Brain drawing: Gray, Anatomy of the Human Body, public domain, recolored.</aside>
+</section>''')
 
 S.append(sec(0, 'Many people with advanced dementia can still sing the hymns of their youth',
     two(img('older_adults_choir.jpg', 520, 'Older adults singing together'),
         line('Music reaches a brain that has lost almost everything else.', 26, INK, 0)
         + line('What if we could choose the song for one of them, and watch her brain answer?', 26, MUT, 26)),
-    ref(a('Jacobsen et al., Brain 2015', 'https://doi.org/10.1093/brain/awv135')),
+    ref(a('Jacobsen et al., Brain 2015', 'https://doi.org/10.1093/brain/awv135') + ': the brain regions that hold long known music show relatively little Alzheimer\'s damage'),
     'Musical memory is among the last to go in Alzheimer disease, Jacobsen 2015 shows the regions that hold it are among the least affected. Pose the question and leave it open: what if we could choose the song, and watch her brain answer? We come back to her at the end. Photo: Peter van der Sluijs, Wikimedia Commons, CC BY-SA 4.0.'))
 
 S.append(oldk('Same notes, same sound', 0))
@@ -259,7 +294,7 @@ S.append(sec(1, 'What works sets the music from a body signal, in a closed loop'
 
 # Part 2. Read
 S.append(landmark(2, 'read', 'Part 2. Read: can we hear the music in the brain?',
-    'In every trial the music was fixed. Before we set it, can we even ' + kw('see') + ' it in the brain?',
+    'Few trials treat the music itself as a variable. Before we set it, can we even ' + kw('see') + ' it in the brain?',
     'Landmark. We are at Read, the bottom arrow: from brain activity back to the music. Start with the most famous example, then the state of the art and the one control everyone should show.'))
 S.append(sec(2, 'Pink Floyd, played back from electrodes on the brains of 29 patients',
     two(img('bellier_spec_orig.png', 560, 'Spectrogram of the song as heard') + '<div style="height:8px"></div>' + img('bellier_spec_recon.png', 560, 'Spectrogram decoded from the brain'),
@@ -429,7 +464,7 @@ body = '\n\n'.join(S)
 body = body.replace('<section data-ch="3">\n  <h2>Listeners do not hear which note it is.', '<section data-ch="3" data-background-color="#F4F0EA">\n  <h2>Listeners do not hear which note it is.', 1)
 body = body.replace('class="status progress"', 'class="status prog"').replace('#7D55C7', SLATE)
 body = body.replace('<text x="220" y="50" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >A tiny classifier', '<text x="220" y="44" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >A tiny classifier').replace('<text x="220" y="68" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >reads music theory', '<text x="220" y="66" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >reads music theory')
-head = head.replace('</head>', '<style>.reveal .status.prog{background:#F76902}\n' + '\n'.join(KSCSS) + '</style>\n</head>', 1)
+head = head.replace('</head>', '<style>.reveal .status.prog{background:#F76902}\n.reveal h1,.reveal h2,.reveal h3{text-wrap:balance}.reveal p,.reveal li,.reveal figcaption,.reveal .ref{text-wrap:pretty}\n' + '\n'.join(KSCSS) + '</style>\n</head>', 1)
 FFJS = '''<script>
 (function(){function post(k){var s=Reveal.getCurrentSlide(),f=s&&s.querySelector('iframe.ffh');if(f&&f.contentWindow)f.contentWindow.postMessage({ffstep:k},'*');}
 function pos(e){return Array.prototype.indexOf.call(Reveal.getCurrentSlide().querySelectorAll('.ffstep'),e.fragment)+1;}
@@ -438,6 +473,8 @@ Reveal.on('fragmenthidden',function(e){if(e.fragment.classList.contains('ffstep'
 </script>
 '''
 tail = tail.replace('</body>', FFJS + '</body>', 1)
+LOGO = '<img id="ritlogo" src="figs/rit_logo_full.svg" alt="RIT" style="position:fixed;top:14px;right:26px;height:20px;z-index:25;opacity:.9;pointer-events:none;transition:opacity .3s">\n<style>body.on-title #ritlogo,body.thumbs #ritlogo{opacity:0 !important}</style>\n'
+tail = tail.replace('<div id="footer">', LOGO + '<div id="footer">', 1)
 html = head + '\n\n' + body + '\n\n</div></div>\n' + tail
 _txt = re.sub(r'&[#a-z0-9]+;', '', re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)[^>]*>.*?</\1>', '', body, flags=re.S)))
 bad = [c for c in '—–;' if c in _txt]
