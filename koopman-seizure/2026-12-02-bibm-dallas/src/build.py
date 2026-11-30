@@ -525,9 +525,15 @@ B_HUP = bslide('Confirmation set: HUP Phase II on ieeg.org', SVG(
     T(0, 340, '42 patients with 2 or more lead seizures (4 h apart), 23 with 3 or more. Stimulation sessions are still to be excluded.', 17, 400, INK2)),
     ref='Our scan 2026-11-25, metadata only, prereg amendment pending', status='prog')
 
+NMAIN = len(SLIDES)
+def pg(sec, label):
+    i = sec.index('>') + 1
+    return sec[:i] + f'<span class="pg">{label}</span>' + sec[i:]
+SLIDES[:] = [pg(x, f'{k + 1} / {NMAIN}') for k, x in enumerate(SLIDES)]
 def attach(idx, *bs):
+    bs = [pg(b, f'Backup {idx + 1}.{j + 1}') for j, b in enumerate(bs)]
     SLIDES[idx] = '<section>' + SLIDES[idx] + ''.join(bs) + '</section>'
-attach(5, B_SPEC + B_MODES)  # KSNet method: paper figures below it
+attach(5, B_SPEC, B_MODES)  # KSNet method: paper figures below it
 attach(8, B_LADDER)
 attach(12, B_HUP)
 
@@ -538,8 +544,8 @@ CSS = FONTS + f'''
 html,body,.reveal-viewport{{background:{BG} !important}}
 .reveal{{font-family:{FONT};color:{INK}}}
 .reveal .controls,.reveal .progress{{display:none !important}}
-.reveal .slide-number{{left:64px;right:auto;bottom:20px;background:none;color:{REF};font:400 15px/1 {FONT};padding:0}}
-.reveal .slide-number a{{color:{REF}}}
+.reveal .slide-number{{display:none !important}}
+.reveal .pg{{position:absolute;left:64px;bottom:20px;font:400 17px/1 {FONT};color:{INK2};letter-spacing:.04em}}
 .reveal .slides{{text-align:left}}
 .reveal .slides section{{padding:0 !important;height:720px;box-sizing:border-box}}
 .reveal .slides>section,.reveal .slides>section>section{{top:0 !important}}
@@ -628,7 +634,7 @@ page = f'''<!doctype html>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/notes/notes.min.js"></script>
 <script src="demos.js"></script>
 <script src="overview.js"></script>
-<script>Reveal.initialize({{hash:true,overview:false,center:false,width:1280,height:720,margin:0.03,transition:'fade',transitionSpeed:'fast',backgroundTransition:'fade',slideNumber:function(sl){{var i=Reveal.getIndices(sl),n=Reveal.getHorizontalSlides().length;return i.v?['Backup '+(i.h+1)+'.'+i.v]:[(i.h+1)+' / '+n];}},showSlideNumber:'all',plugins:[RevealNotes]}}).then(function(){{DEMOS.init();DEMOS.sync();}});
+<script>Reveal.initialize({{hash:true,overview:false,center:false,width:1280,height:720,margin:0.03,transition:'fade',transitionSpeed:'fast',backgroundTransition:'fade',plugins:[RevealNotes]}}).then(function(){{DEMOS.init();DEMOS.sync();}});
 ['slidechanged','fragmentshown','fragmenthidden'].forEach(function(ev){{Reveal.on(ev,function(){{DEMOS.sync();}});}});</script>
 </body></html>
 '''
