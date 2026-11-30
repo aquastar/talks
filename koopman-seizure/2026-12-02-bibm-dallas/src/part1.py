@@ -11,8 +11,8 @@ SLIDES.append(f'''<section class="cover">
     <div class="cv-logos"><img src="figs/logos/virginia-tech.svg" alt="Virginia Tech" style="height:46px"><img src="figs/logos/rit.svg" alt="Rochester Institute of Technology" style="height:40px"></div>
   </div>
   <div class="demo" data-demo="attractor" style="left:750px;top:56px;width:510px;height:580px"></div>
-  <div class="cv-cap">Real EEG, the minute around a seizure, plotted against its own past.<br>Gray: the brain before onset. Orange: the seizure takes over.</div>
-  <aside class="notes">Good morning. The shape on the right is real. It is one minute of scalp EEG from a child, and each point is the signal plotted against its own recent past. The gray tangle is the brain before the seizure. The large orange loops are the seizure. Same brain, same electrode, a completely different dynamical regime. Our paper asks whether a model of these dynamics can tell, half an hour ahead, that the brain is on its way from gray to orange. Casey just showed prediction from wearables. I stay with EEG.</aside>
+  <div class="cv-cap">Real EEG, 10 s before to 10 s after onset, plotted against its own past.<br>Gray: the brain before onset. Orange: the seizure takes over.</div>
+  <aside class="notes">Good morning. The shape on the right is real. It is twenty seconds of scalp EEG from a child, ten before the seizure and ten after, sped up, and each point is the signal plotted against its own recent past. The gray tangle is the brain before the seizure. The large orange loops are the seizure. Same brain, same electrode, a completely different dynamical regime. Our paper asks whether a model of these dynamics can tell, half an hour ahead, that the brain is on its way from gray to orange. Casey just showed prediction from wearables. I stay with EEG.</aside>
 </section>''')
 
 # 2. why it matters

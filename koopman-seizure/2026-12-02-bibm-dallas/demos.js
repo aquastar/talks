@@ -301,7 +301,8 @@
 
   // ===== D0: cover, real EEG around a seizure drawn in delay coordinates, slowly turning =====
   REG.attractor = function (el) {
-    var D = root.CHB01_T8P8, x = D.x, fs = D.fs, on = Math.round((D.onset - D.t0) * fs);
+    var D = root.CHB01_T8P8, fs = D.fs, on0 = Math.round((D.onset - D.t0) * fs), PRE = 10, POST = 10, SPEED = 2.5;
+    var x = D.x.slice(on0 - PRE * fs, on0 + POST * fs), on = PRE * fs;  // 10 s before to 10 s after onset, played at 2.5x: one pass in 8 s
     var c = canvasFor(el), g = c.g, W = c.w, H = c.h, tau = 5, raf = 0, live = false, ang = 0.6;
     var xs = x.map(function (v, i) { var s = 0, w = 0; for (var j = -4; j <= 4; j++) { var k = i + j; if (k < 0 || k >= x.length) continue; var ww = 5 - Math.abs(j); s += ww * x[k]; w += ww; } return s / w; });
     var sorted = xs.map(Math.abs).sort(function (a, b) { return a - b; }), sc = sorted[Math.floor(sorted.length * 0.995)] * 1.05;
@@ -309,7 +310,7 @@
     function proj(p, a) {
       var ca = Math.cos(a), sa = Math.sin(a), X = p[0] * ca + p[2] * sa, Z = -p[0] * sa + p[2] * ca, Y = p[1];
       var tilt = 0.35, Y2 = Y * Math.cos(tilt) - Z * Math.sin(tilt), Z2 = Y * Math.sin(tilt) + Z * Math.cos(tilt), s = 1 / (1 + 0.25 * Z2);
-      var R = Math.min(W, HA) * 0.31; return [W / 2, HA / 2 + 14].map(function (o, j) { return j ? o - Y2 * s * R : o + X * s * R; });
+      var R = Math.min(W, HA) * 0.30; return [W / 2, HA / 2 + 14].map(function (o, j) { return j ? o - Y2 * s * R : o + X * s * R; });
     }
     var HA = H - 104, tl0 = 30, tl1 = W - 18, tlY = H - 52, tlH = 26, T = x.length / fs, onS = on / fs;
     function TX(t) { return tl0 + t / T * (tl1 - tl0); }
@@ -317,7 +318,7 @@
     function axes(a) {
       var labs = ['x(t)', 'x(t \u2212 78 ms)', 'x(t \u2212 156 ms)'], E = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], o = proj([0, 0, 0], a);
       E.forEach(function (e, j) {
-        var n = proj(e.map(function (v) { return -1.15 * v; }), a), p = proj(e.map(function (v) { return 1.15 * v; }), a);
+        var n = proj(e.map(function (v) { return -1.0 * v; }), a), p = proj(e.map(function (v) { return 1.0 * v; }), a);
         line(g, n[0], n[1], p[0], p[1], C.axis, 1);
         var dx = p[0] - o[0], dy = p[1] - o[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
         g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0] - 9 * ux - 4 * uy, p[1] - 9 * uy + 4 * ux); g.lineTo(p[0] - 9 * ux + 4 * uy, p[1] - 9 * uy - 4 * ux); g.closePath(); g.fillStyle = C.axis; g.fill();
@@ -328,22 +329,26 @@
     }
     function timeline(head) {
       var mid = tlY;
-      MM.forEach(function (m, k) { line(g, tl0 + k, mid - Math.tanh(1.3 * m[1] / sc) * tlH, tl0 + k, mid - Math.tanh(1.3 * m[0] / sc) * tlH, m[2] ? C.acc : C.ink2, 1); });
+      [[false, C.ink2], [true, C.acc]].forEach(function (st) {
+        g.beginPath(); g.strokeStyle = st[1]; g.lineWidth = 1; var first = true;
+        for (var k = 0; k < xs.length; k++) { if ((k >= on) !== st[0]) continue; var xx = TX(k / fs), yy = mid - Math.tanh(1.3 * xs[k] / sc) * tlH; if (first) { g.moveTo(xx, yy); first = false; } else g.lineTo(xx, yy); }
+        g.stroke();
+      });
       line(g, TX(onS), mid - tlH - 8, TX(onS), mid + tlH + 4, C.ink, 1.5);
       txt(g, 'onset', TX(onS) + 5, mid - tlH - 2, 14, C.ink, 'left', 600);
-      [-50, -25, 0, 25].forEach(function (s_) { var xx = TX(onS + s_); if (xx < tl0 - 1 || xx > tl1 + 1) return; line(g, xx, mid + tlH + 4, xx, mid + tlH + 9, C.axis, 1); txt(g, s_ === 0 ? '0 s' : (s_ > 0 ? '+' : '\u2212') + Math.abs(s_) + ' s', xx, mid + tlH + 24, 13, C.ink2, 'center'); });
-      txt(g, '+40 s', tl1, mid + tlH + 24, 13, C.ink2, 'right');
+      [-10, -5, 0, 5].forEach(function (s_) { var xx = TX(onS + s_); if (xx < tl0 - 1 || xx > tl1 + 1) return; line(g, xx, mid + tlH + 4, xx, mid + tlH + 9, C.axis, 1); txt(g, s_ === 0 ? '0 s' : (s_ > 0 ? '+' : '\u2212') + Math.abs(s_) + ' s', xx, mid + tlH + 24, 13, C.ink2, 'center'); });
+      txt(g, '+10 s', tl1, mid + tlH + 24, 13, C.ink2, 'right');
       if (head < P.length) {
         var t = (head + 2 * tau) / fs, xx = TX(t), rel = t - onS;
-        g.globalAlpha = 0.18; g.fillStyle = C.acc; g.fillRect(TX(Math.max(0, t - 1)), mid - tlH - 4, xx - TX(Math.max(0, t - 1)), 2 * tlH + 8); g.globalAlpha = 1;
+        g.globalAlpha = 0.18; g.fillStyle = C.acc; g.fillRect(TX(Math.max(0, t - 0.6)), mid - tlH - 4, xx - TX(Math.max(0, t - 0.6)), 2 * tlH + 8); g.globalAlpha = 1;
         line(g, xx, mid - tlH - 6, xx, mid + tlH + 6, rel >= 0 ? C.accT : C.ink, 2);
         txt(g, (rel >= 0 ? '+' : '\u2212') + Math.abs(rel).toFixed(0) + ' s', W - 18, 22, 22, rel >= 0 ? C.accT : C.ink, 'right', 600);
         txt(g, rel >= 0 ? 'into the seizure' : 'before onset', W - 18, 42, 14, C.ink2, 'right');
       }
     }
     function draw(ts) {
-      ang = 0.6 + (ts || 0) / 1000 * 0.16;
-      var head = Math.floor(((ts || 0) / 1000 * fs * 1.2) % (P.length + fs * 2));
+      ang = 0.6 + (ts || 0) / 1000 * 0.35;
+      var head = Math.floor(((ts || 0) / 1000 * fs * SPEED) % (P.length + fs));
       g.clearRect(0, 0, W, H); g.lineJoin = 'round';
       axes(ang);
       [[true, C.acc, 0.35, 1.0], [false, C.ink2, 0.6, 0.8]].forEach(function (st) {
@@ -353,7 +358,7 @@
       });
       g.globalAlpha = 1;
       if (head < P.length) {
-        var k0 = Math.max(0, head - fs);
+        var k0 = Math.max(0, head - Math.round(fs * 0.6));
         g.beginPath(); g.lineWidth = 2.4; g.strokeStyle = P[head][3] ? C.accT : C.ink;
         for (var k2 = k0; k2 <= head; k2++) { var q2 = proj(P[k2], ang); if (k2 === k0) g.moveTo(q2[0], q2[1]); else g.lineTo(q2[0], q2[1]); }
         g.stroke(); var qh = proj(P[head], ang); dot(g, qh[0], qh[1], 4.5, P[head][3] ? C.acc : C.ink);
