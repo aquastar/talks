@@ -38,13 +38,14 @@ slide('Fifty million people have epilepsy, and the cruelest part is that seizure
 D3 = json.load(open(os.path.join(HERE, 'chb01_3h.json')))
 ons = D3['onset']; tEnd = D3['strip'][-1][0] + 5
 g = ''
-sx0, sx1, sy0, sh = 0, 1120, 30, 100
+sx0, sx1, sy0, sh = 0, 1120, 52, 80
 def SX(t): return sx0 + t / tEnd * (sx1 - sx0)
 g += R(SX(0), sy0, SX(ons - 3600) - SX(0), sh, SLATE, 0, 'fill-opacity="0.09"')
 g += R(SX(ons - 1800), sy0, SX(ons) - SX(ons - 1800), sh, ACC, 0, 'fill-opacity="0.16"')
 g += T(SX(0) + 8, sy0 - 10, 'inter-ictal: more than 1 h before', 17, 600, SLATE)
 g += T((SX(ons - 3600) + SX(ons - 1800)) / 2, sy0 - 10, 'not used', 15, 400, INK2, 'middle')
 g += T(SX(ons) - 6, sy0 - 10, 'pre-ictal: the last 30 min', 17, 600, ACC_T, 'end')
+g += T(0, 6, f'Why 30 min: the {kw("convention of CHB-MIT studies")} (Shoeb 2009). Others warn seconds ahead to trigger stimulation, or forecast risk days ahead (Proix et al. 2021).', 15.5, 400, INK2)
 pts_ = ' '.join(f'{SX(t):.1f},{sy0 + sh - min(v, 12) / 12 * (sh - 6):.1f}' for t, v in D3['strip'])
 g += f'<polyline points="{pts_}" fill="none" stroke="{INK2}" stroke-width="1"/>'
 g += L(SX(ons), sy0 - 4, SX(ons), sy0 + sh + 4, INK, 2) + T(SX(ons) + 6, sy0 + 16, 'seizure', 16, 600, INK)
@@ -64,14 +65,14 @@ def clip_svg(x0, w, y0, clip):
     return out
 pan = T(0, 205, 'Which 10 seconds come 20 minutes before the seizure?', 22, 600, INK)
 for lab, x0, tt, clip in (('A', 0, tA, ca), ('B', 600, tB, cb)):
-    pan += C(SX(tt), sy0 + sh, 5, INK) + T(SX(tt), 178, lab, 18, 600, INK, 'middle')
+    pan += C(SX(tt), sy0 + sh, 5, INK) + T(SX(tt), 180, lab, 18, 600, INK, 'middle')
     pan += T(x0, 256, lab, 30, 600, INK) + clip_svg(x0 + 40, 480, 228, clip)
 g += F(0, pan)
 g += F(1, T(40, 444, 'inter-ictal, 2 h 25 min before', 19, 600, SLATE) + T(640, 444, 'pre-ictal, 20 min before', 19, 600, ACC_T)
        + T(0, 470, 'Hard to call by eye. KSNet must answer this question for every 10 s segment of the recording.', 18, 400, INK))
 slide('The task: from EEG alone, tell the 30 minutes before a seizure from the rest of the day', SVG(g), mark='The task',
-      ref='CHB-MIT chb01 files 01 to 03, real recording, 8 channels, line length per 10 s | Shoeb, PhD thesis, MIT 2009 | Goldberger et al., PhysioNet, Circulation 2000',
-      notes='What does predicting mean in practice? This is three real hours from one patient in the CHB-MIT database, a child recorded at Boston Children’s Hospital. The gray line is how active the EEG is, one value every ten seconds. On the right is the seizure, the tall spike. By convention, the last thirty minutes before it, in orange, are called pre-ictal. Anything more than an hour away is inter-ictal, the normal background. The half hour in between is left out, because it is ambiguous. Notice that the activity line gives no visible warning in the orange zone. Click. Here are two ten second pieces, eight channels each. One is from two and a half hours before the seizure, the other from twenty minutes before. Which is which? Take a second. Click. B is the pre-ictal one. You could not tell, and neither can I. That is the task: a model has to answer this question for every ten second segment, from EEG alone.')
+      ref='CHB-MIT chb01, files 01 to 03 | Shoeb, PhD thesis, MIT 2009 | Proix et al., Lancet Neurol. 2021 | Goldberger et al., PhysioNet, Circulation 2000',
+      notes='What does predicting mean in practice? This is three real hours from one patient in the CHB-MIT database, a child recorded at Boston Children’s Hospital. The gray line is how active the EEG is, one value every ten seconds. On the right is the seizure, the tall spike. By convention, the last thirty minutes before it, in orange, are called pre-ictal. Anything more than an hour away is inter-ictal, the normal background. The half hour in between is left out, because it is ambiguous. Why thirty minutes? It is not a law of the brain. It is the convention of studies on this database, going back to Shoeb in 2009, and it matches what a patient can do with a warning: stop, sit down, take a drug. Other groups aim much shorter, a few seconds, to trigger a brain stimulator, or much longer, like Proix and colleagues in 2021, who forecast tomorrow’s seizure risk from multi-day cycles, like a weather forecast. Notice that the activity line gives no visible warning in the orange zone. Click. Here are two ten second pieces, eight channels each. One is from two and a half hours before the seizure, the other from twenty minutes before. Which is which? Take a second. Click. B is the pre-ictal one. You could not tell, and neither can I. That is the task: a model has to answer this question for every ten second segment, from EEG alone.')
 
 # 4. the field: two lessons
 g = ''
