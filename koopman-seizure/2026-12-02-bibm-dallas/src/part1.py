@@ -125,9 +125,17 @@ for j, s_ in enumerate(['z(t)', 'z(t+1)', 'z(t+2)']):
         g += arrow(356 + j * 104, 89, 384 + j * 104, 89) + T(370 + j * 104, 80, 'K', 16, 600, ACC_T, 'middle')
 g += T(282, 150, 'one step forward is one matrix:', 17, 400, INK) + TI(282, 174, 'z(t+1) = K z(t)', 19, ACC_T)
 g += T(0, 214, 'Linear: the same K at every step, so its eigenvalues describe it all.', 19, 600, INK)
-bq = R(640, 0, 480, 226, '#FFFFFF', 3, f'stroke="{RULE}"') + IMG(652, 12, 112, 145, 'figs/papers/brunton2022-p1.png', 2, align='xMidYMin')
-bq += ''.join(TI(784, 36 + j * 25, s_, 18) for j, s_ in enumerate([f'This {kw("linear representation")} of', f'{kw("nonlinear dynamics")} has tremendous', 'potential to enable the prediction,', 'estimation, and control of nonlinear', f'systems with {kw("standard textbook")}', f'{kw("methods")}.']))
-bq += T(652, 186, 'Brunton, Budišić, Kaiser, Kutz, Modern Koopman', 14.5, 400, INK2) + T(652, 205, 'Theory for Dynamical Systems, SIAM Review 2022', 14.5, 400, INK2)
+bq = R(640, 0, 480, 226, KEYBG, 3) + R(640, 0, 7, 226, ACC, 0)
+bq += T(664, 32, 'WORKED EXAMPLE', 15, 600, ACC_T, 'start', 'letter-spacing="1.5"')
+NX = [690, 800, 910, 1040]
+for row, (vals, col, lab, verdict) in enumerate([(['2', '4', '16', '256'], INK, 'x(t+1) = x(t)²', 'nonlinear: squares'),
+                                                 (['1', '2', '4', '8'], ACC_T, 'z = log x (base 2):  z(t+1) = 2 z(t)', 'linear: ×2')]):
+    y = 86 + row * 86
+    for k, v in enumerate(vals):
+        bq += T(NX[k], y, v, 30, 600 if row else 400, col, 'middle')
+        if k < 3:
+            bq += arrow(NX[k] + 26, y - 10, NX[k + 1] - 30, y - 10, ACC if row else INK2)
+    bq += T(664, y + 30, lab, 18, 400, INK2 if not row else ACC_T, 'start', 'xml:space="preserve"') + T(1100, y + 30, verdict, 18, 600, INK if not row else ACC_T, 'end')
 g += F(0, bq)
 tl = T(0, 260, 'From theory to practice', 17, 600, INK2) + L(0, 296, 1120, 296, RULE, 1.5)
 nodes = [('1931', [], ['B. O. Koopman', 'invents the operator,', 'theory only (PNAS)']),
@@ -145,8 +153,8 @@ for k, (yr, ph, ls) in enumerate(nodes):
 tl += T(190 * 5, 452, '76% accuracy, clinicians 48%', 14, 400, INK2)
 g += F(1, tl)
 slide('Koopman (1931): watch the right functions of a nonlinear system, and its dynamics become linear', SVG(g), mark='The idea',
-      ref='Koopman, PNAS 1931 | Mezić, Nonlinear Dyn. 2005 | Schmid, J. Fluid Mech. 2010 | Brunton et al., J. Neurosci. Methods 2016 | Lusch, Kutz, Brunton, Nat. Commun. 2018 | Li et al., Nat. Neurosci. 2021 | Brunton et al., SIAM Rev. 2022',
-      notes=withbg('Here is the tool. The EEG is a nonlinear system, and nonlinear systems are hard to read. In 1931 the mathematician Bernard Koopman had an idea: do not follow the state itself, follow functions of the state. Choose those functions well, we call it lifting, and moving one step forward in time becomes a single matrix multiplication. z at t plus one equals K times z at t. Linear. And a linear K has eigenvalues, which, as you will see on the next slide, are rhythms we can read. Click. Steven Brunton and colleagues put it this way in their 2022 SIAM Review: a linear representation of nonlinear dynamics lets us use standard textbook methods. Click. How did it become practical? Koopman’s paper was pure theory. In 2005 Igor Mezić showed that the spectrum can be computed from data. In 2010 Peter Schmid gave us dynamic mode decomposition, DMD, which gets K from recorded data with a single singular value decomposition. In 2016 Bing Brunton and colleagues ran DMD on human brain recordings and found sleep spindle networks. In 2018 Lusch, Kutz and Brunton let a deep autoencoder learn the lift. And in 2021 Adam Li and colleagues used DMD on intracranial EEG to find where seizures start, predicting 43 of 47 surgical failures, 76 percent accuracy against 48 for clinicians. So the tool is mature, and it already works on brain recordings. What an eigenvalue means is the next slide.', BG5))
+      ref='Koopman, PNAS 1931 | Mezić, Nonlinear Dyn. 2005 | Schmid, J. Fluid Mech. 2010 | Brunton et al., J. Neurosci. Methods 2016 | Lusch, Kutz, Brunton, Nat. Commun. 2018 | Li et al., Nat. Neurosci. 2021',
+      notes=withbg('Here is the tool. The EEG is a nonlinear system, and nonlinear systems are hard to read. In 1931 the mathematician Bernard Koopman had an idea: do not follow the state itself, follow functions of the state. Choose those functions well, we call it lifting, and moving one step forward in time becomes a single matrix multiplication. z at t plus one equals K times z at t. Linear. And a linear K has eigenvalues, which, as you will see on the next slide, are rhythms we can read. Click. A tiny example. Take a system that squares its value every step: 2, 4, 16, 256. That is nonlinear. Now look at it through a different function, the logarithm base two: 1, 2, 4, 8. In these coordinates every step is just times two. The system did not change, only how we look at it. Koopman showed that such coordinates always exist, though we may need many of them. Once the rule is a single multiplication, everything is easy: predict any number of steps ahead, and read off its eigenvalues. Click. How did it become practical? Koopman’s paper was pure theory. In 2005 Igor Mezić showed that the spectrum can be computed from data. In 2010 Peter Schmid gave us dynamic mode decomposition, DMD, which gets K from recorded data with a single singular value decomposition. In 2016 Bing Brunton and colleagues ran DMD on human brain recordings and found sleep spindle networks. In 2018 Lusch, Kutz and Brunton let a deep autoencoder learn the lift. And in 2021 Adam Li and colleagues used DMD on intracranial EEG to find where seizures start, predicting 43 of 47 surgical failures, 76 percent accuracy against 48 for clinicians. So the tool is mature, and it already works on brain recordings. What an eigenvalue means is the next slide.', BG5))
 
 # 6. what one eigenvalue means (demos.js REG.eig)
 g = T(0, 414, 'Every step, the mode is multiplied by r and turned by θ:  λ = r · e^(iθ).', 20, 400, INK)
