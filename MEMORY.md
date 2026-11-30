@@ -30,8 +30,10 @@ Read this before doing anything in this repo. When Zhiqian gives a new rule abou
 
 ## Publishing and links
 - GitHub Pages deploys from `main`, root folder. Live site: https://aquastar.github.io/talks/
+- Push every deck change to main by default, without asking (his rule 2026-11-30): he reviews only on the live site, never locally or from text. Still ask before pushing anything that is not a deck under review (repo rules, other people's files).
 - Share the version link for an event and the topic link for a homepage or signature.
 - His homepage (repo aquastar/zhiqian-ai, src/pages/teach.astro, also research.astro and index.astro) links talks only through this repo: the topic link as "Slides (latest)", each event to its version link. Add the new event there whenever a version is added. Old links already given out at events stay as they were (2026-11-16).
+- Every talk listed on his homepage gets a cover screenshot thumbnail (his rule 2026-11-30): 640x360 WebP in zhiqian-ai/public/talks-thumbs/<topic>.webp, set as thumb in talks.astro. Without a browser, koopman-seizure/2026-12-02-bibm-dallas/src/make_thumb.py rebuilds the cover as SVG. Regenerate it when the cover changes.
 - A link that has been shared must keep working. If a folder is renamed after its link went out, leave a small redirect page at the old path.
 
 ## What a cloud session cannot do
@@ -59,6 +61,9 @@ Read this before doing anything in this repo. When Zhiqian gives a new rule abou
 - No cropped paper titles or paper figures on slides (his rule 2026-11-18): plots in papers are drawn by code, so redraw them in the deck palette from the paper's numbers, and put the citation in the ref line. A title crop is redundant. Photos, book covers and illustrations that cannot be redrawn stay.
 - Results as counts people can see (his note 2026-11-18): a row of small cards (caught vs checked for nothing) beat bars plus a figure crop.
 - Our own work is always marked (his rule 2026-11-19): one loud orange tag at the top right, "Our work · Published, SDM 2026", "Our work · In progress" and so on, the same on every slide that shows our papers.
+- Slide numbers on every deck by default (his rule 2026-11-30): small, light gray, bottom left, "7 / 17" on main slides and "Backup 7.1" under the down arrow. Drawn inside each slide (span.pg added at build time), not the reveal.js slide-number widget, which he did not see. See koopman-seizure/2026-12-02-bibm-dallas/src/build.py.
+- Esc and O open a flat grid of all slides, never the reveal.js default overview (his rule 2026-11-30): main slides 6 per row fitted to the screen, backups in their own row, all fragments shown, click or arrows plus Enter to jump. Reusable code: koopman-seizure/2026-12-02-bibm-dallas/overview.js (live clones, no thumbs needed), set overview:false.
+- Our own paper talk centers on the paper (his note 2026-11-30): its key techniques, figures and results get most of the slides. Use the paper's drawn diagrams (architecture, task illustration) as they are, redraw its bar charts and curves in the deck palette.
 - Speaker hints stay in the notes (his note 2026-11-19): never write "(down arrow)" or other navigation hints on a slide, the audience cannot use them.
 
 ## Log
