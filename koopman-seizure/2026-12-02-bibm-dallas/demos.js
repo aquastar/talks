@@ -399,13 +399,22 @@
       var fate = lam.r < 0.995 ? 'fades: ×' + lam.r.toFixed(2) + ' per step' : lam.r > 1.005 ? 'grows: ×' + lam.r.toFixed(2) + ' per step' : 'neither grows nor fades';
       txt(g, 'radius r = ' + lam.r.toFixed(2), rx, 40, 22, C.accT, 'left', 600); txt(g, fate, rx + 200, 40, 21, C.ink);
       txt(g, 'angle θ = ' + lam.a.toFixed(2), rx, 74, 22, C.slate, 'left', 600); txt(g, 'one cycle every ' + (2 * Math.PI / lam.a).toFixed(1) + ' steps', rx + 200, 74, 21, C.ink);
+      // the matrix behind it: a 2 by 2 rotation and scaling whose eigenvalues are r e^(+-i theta)
+      var ka = lam.r * Math.cos(lam.a), kb = lam.r * Math.sin(lam.a), mx0 = 950, mx1 = W - 24;
+      txt(g, 'K =', mx0 - 12, 62, 20, C.ink, 'right', 400, true);
+      [[mx0, 1], [mx1, -1]].forEach(function (bk) { line(g, bk[0], 26, bk[0], 88, C.ink, 1.5); line(g, bk[0], 26, bk[0] + 7 * bk[1], 26, C.ink, 1.5); line(g, bk[0], 88, bk[0] + 7 * bk[1], 88, C.ink, 1.5); });
+      var cA = mx0 + (mx1 - mx0) * 0.3, cB = mx0 + (mx1 - mx0) * 0.72;
+      txt(g, ka.toFixed(2), cA, 50, 19, C.ink, 'center'); txt(g, (-kb).toFixed(2).replace('-', '\u2212'), cB, 50, 19, C.ink, 'center');
+      txt(g, kb.toFixed(2), cA, 80, 19, C.ink, 'center'); txt(g, ka.toFixed(2), cB, 80, 19, C.ink, 'center');
+      txt(g, many > 0.5 ? 'here K is 6 by 6: 6 eigenvalues' : 'eigenvalues ' + ka.toFixed(2) + ' \u00b1 ' + kb.toFixed(2) + 'i', mx1, 112, 16, C.accT, 'right');
       var x0 = rx, x1 = W - 20, yM = H / 2 + 50, amp = (H - 130) / 2 - 20;
       line(g, x0, yM, x1, yM, C.rule, 1);
-      txt(g, many > 0.5 ? 'with several eigenvalues, the signal is the sum of their modes' : 'this mode over time: r to the power k, times cos(θk)', x0, yM - amp - 14, 17, C.ink2);
+      txt(g, many > 0.5 ? 'several eigenvalues: the signal is the sum of their modes' : 'this mode over time: r to the power k, times cos(θk)', x0, yM - amp - 4, 17, C.ink2);
       var kmax = Math.min(N, sweep);
       function curve(f, col, w, alpha) {
         g.beginPath(); g.strokeStyle = col; g.lineWidth = w; g.globalAlpha = alpha;
-        for (var k = 0; k <= kmax; k += 0.25) { var yy = yM - Math.max(-1.6, Math.min(1.6, f(k))) * amp / 1.6, xx = x0 + k / N * (x1 - x0); if (k) g.lineTo(xx, yy); else g.moveTo(xx, yy); }
+        var top = Math.max(1.6, Math.pow(lam.r, N) * 1.05);
+        for (var k = 0; k <= kmax; k += 0.25) { var yy = yM - Math.max(-top, Math.min(top, f(k))) * amp / top, xx = x0 + k / N * (x1 - x0); if (k) g.lineTo(xx, yy); else g.moveTo(xx, yy); }
         g.stroke(); g.globalAlpha = 1;
       }
       curve(function (k) { return Math.pow(lam.r, k); }, C.axis, 1.2, 1); curve(function (k) { return -Math.pow(lam.r, k); }, C.axis, 1.2, 1);
