@@ -35,8 +35,8 @@ svg.append(f'<text x="64" y="{y + 30}" font-size="21" fill="{INK2}">Presented by
 ly = y + 62
 svg.append(f'<image x="64" y="{ly}" width="236" height="46" xlink:href="file://{DECK}/figs/logos/virginia-tech.svg" preserveAspectRatio="xMinYMid meet"/>')
 svg.append(f'<image x="336" y="{ly + 3}" width="289" height="40" xlink:href="file://{DECK}/figs/logos/rit.svg" preserveAspectRatio="xMinYMid meet"/>')
-for k, ln in enumerate(['One minute of real scalp EEG around a seizure,', 'each sample plotted against its own past.', 'Gray: before onset. Orange: the seizure.']):
-    svg.append(f'<text x="800" y="{632 + k * 20}" font-size="14" fill="{INK2}">{ln}</text>')
+for k, ln in enumerate(['Real EEG, the minute around a seizure, plotted against its own past.', 'Gray: the brain before onset. Orange: the seizure takes over.']):
+    svg.append(f'<text x="770" y="{628 + k * 22}" font-size="15" fill="{INK2}">{ln}</text>')
 svg.append('</svg>')
 png = cairosvg.svg2png(bytestring='\n'.join(svg).encode(), unsafe=True)
 im = Image.open(io.BytesIO(png)).convert('RGBA')

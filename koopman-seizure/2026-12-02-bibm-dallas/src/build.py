@@ -418,7 +418,7 @@ html,body,.reveal-viewport{{background:{BG} !important}}
 .reveal .slides section{{padding:0 !important;height:720px;box-sizing:border-box}}
 .reveal .slides>section,.reveal .slides>section>section{{top:0 !important}}
 .reveal h2{{position:absolute;top:46px;left:64px;right:250px;margin:0 !important;font-family:{FONT} !important;font-weight:400 !important;font-size:40px !important;
-  line-height:1.12;color:{INK} !important;text-transform:none !important;letter-spacing:0 !important}}
+  line-height:1.12;color:{INK} !important;text-transform:none !important;letter-spacing:0 !important;text-wrap:balance}}
 .reveal .mark{{position:absolute;top:18px;left:66px;font:400 13px/1 {FONT};color:{INK2};text-transform:uppercase;letter-spacing:.14em}}
 .reveal .status{{position:absolute;top:14px;right:44px;background:{ACC};color:#fff;border-radius:4px;padding:6px 12px;font:700 14px/1 {FONT};text-transform:uppercase;letter-spacing:.1em}}
 .reveal svg.fig{{position:absolute;top:168px;left:50px;width:1180px;height:470px;overflow:visible}}
@@ -434,7 +434,7 @@ html,body,.reveal-viewport{{background:{BG} !important}}
 .reveal .demo-range{{accent-color:{ACC}}}
 .reveal section.cover .cv-left{{position:absolute;top:96px;left:64px;width:700px}}
 .reveal section.cover .cv-kicker{{font:400 14px/1 {FONT};color:{INK2};text-transform:uppercase;letter-spacing:.16em;margin-bottom:28px}}
-.reveal section.cover h1{{font-family:{FONT};font-weight:400;margin:0;text-transform:none;color:{INK};text-align:left;letter-spacing:0}}
+.reveal section.cover h1{{text-wrap:balance;font-family:{FONT};font-weight:400;margin:0;text-transform:none;color:{INK};text-align:left;letter-spacing:0}}
 .reveal section.cover .cv-small{{display:block;font-size:36px;line-height:1.2;color:{INK}}}
 .reveal section.cover .cv-big{{display:block;font-size:150px;line-height:1;color:{ACC};margin:6px 0 10px -6px}}
 .reveal section.cover .cv-rule{{width:120px;height:3px;background:{ACC};margin:30px 0 22px}}
@@ -442,7 +442,8 @@ html,body,.reveal-viewport{{background:{BG} !important}}
 .reveal section.cover .cv-author b{{color:{INK};font-weight:600}}
 .reveal section.cover .cv-logos{{display:flex;align-items:center;gap:36px;margin-top:30px}}
 .reveal section.cover .cv-logos img{{margin:0;border:0;box-shadow:none;background:none}}
-.reveal section.cover .cv-cap{{position:absolute;left:800px;top:618px;width:440px;font:400 14px/1.4 {FONT};color:{INK2}}}
+.reveal section.cover .cv-cap{{position:absolute;left:770px;top:614px;width:480px;white-space:nowrap;font:400 15px/1.45 {FONT};color:{INK2}}}
+.reveal .slides section p,.reveal .slides section li{{text-wrap:pretty}}
 .reveal section.cover.present .eig{{animation:eigp 3.2s ease-in-out infinite}}
 @keyframes eigp{{0%,100%{{opacity:.35}}50%{{opacity:1}}}}
 @media (prefers-reduced-motion:reduce){{.reveal section.cover .eig{{animation:none !important}}}}
