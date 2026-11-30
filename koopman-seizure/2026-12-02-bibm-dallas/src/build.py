@@ -442,7 +442,7 @@ html,body,.reveal-viewport{{background:{BG} !important}}
 .reveal section.cover .cv-author b{{color:{INK};font-weight:600}}
 .reveal section.cover .cv-logos{{display:flex;align-items:center;gap:36px;margin-top:30px}}
 .reveal section.cover .cv-logos img{{margin:0;border:0;box-shadow:none;background:none}}
-.reveal section.cover .cv-cap{{position:absolute;left:770px;top:614px;width:480px;white-space:nowrap;font:400 15px/1.45 {FONT};color:{INK2}}}
+.reveal section.cover .cv-cap{{position:absolute;left:770px;top:640px;width:480px;white-space:nowrap;font:400 15px/1.45 {FONT};color:{INK2}}}
 .reveal .slides section p,.reveal .slides section li{{text-wrap:pretty}}
 .reveal section.cover.present .eig{{animation:eigp 3.2s ease-in-out infinite}}
 @keyframes eigp{{0%,100%{{opacity:.35}}50%{{opacity:1}}}}
