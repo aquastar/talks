@@ -91,7 +91,7 @@ cards = [('2003', 'figs/people/klaus-lehnertz.jpg', 'Andrzejak, ..., Lehnertz ·
          ('2013', 'figs/people/mark-cook.jpg', 'Cook et al. · Lancet Neurol.', 'Can work, for some', ['Implant worked', 'for 11 of 15,', 'needs surgery']),
          ('2016', 'figs/people/levin-kuhlmann.jpg', 'Kuhlmann et al. · Brain 2018', 'Better, not solved', ['478 teams, best', 'AUC 0.81, not', 'yet reliable'])]
 g += T(0, 6, 'HARD: EARLY CLAIMS DID NOT HOLD UP', 16, 600, INK2, 'start', 'letter-spacing="1.5"') + L(0, 18, 560, 18, AXIS, 2)
-g += F(0, T(580, 6, 'SOME HOPE, BUT STILL HARD', 16, 600, ACC_T, 'start', 'letter-spacing="1.5"') + L(580, 18, 1150, 18, ACC, 2))
+g += F(0, T(580, 6, 'SOME HOPE, BUT NOT RELIABLE YET', 16, 600, ACC_T, 'start', 'letter-spacing="1.5"') + L(580, 18, 1150, 18, ACC, 2))
 for k, (yr, img, who, verdict, ls) in enumerate(cards):
     x = k * 290; hope = k >= 2
     inner = T(x, 62, yr, 34, 400, ACC_T) + T(x + 92, 60, verdict, 22, 600, ACC_T if hope else INK)
@@ -100,17 +100,17 @@ for k, (yr, img, who, verdict, ls) in enumerate(cards):
     inner += T(x, 224, who, 15, 400, INK2)
     g += inner if k < 2 else F(k - 2, inner)
 les = R(0, 262, 540, 204, GROUP) + R(0, 262, 7, 204, AXIS, 0)
-les += T(28, 298, 'LESSON 1 · THE TEST', 16, 600, INK2, 'start', 'letter-spacing="1.5"')
+les += T(28, 298, 'WHAT IT TAUGHT 1 · THE TEST', 16, 600, INK2, 'start', 'letter-spacing="1.5"')
 les += T(28, 350, 'Prediction is easily fooled.', 30, 600, INK)
 les += T(28, 396, 'Models can learn sleep, not seizures.', 21, 400, INK2) + T(28, 430, 'They must beat fake seizure times.', 21, 400, INK2)
 les += R(580, 262, 540, 204, KEYBG) + R(580, 262, 7, 204, ACC, 0)
-les += T(608, 298, 'LESSON 2 · THE MODEL', 16, 600, ACC_T, 'start', 'letter-spacing="1.5"')
+les += T(608, 298, 'WHAT IT TAUGHT 2 · THE MODEL', 16, 600, ACC_T, 'start', 'letter-spacing="1.5"')
 les += TI(608, 346, '“the attractor gradually deforms …', 24) + TI(608, 380, f'the seizure {kw("possibly may be anticipated")}”', 24)
 les += T(608, 430, 'Lopes da Silva et al., IEEE TBME 2003', 16, 400, INK2)
 g += F(2, les)
-slide('Twenty years of seizure prediction left two lessons: test against chance, and model the dynamics', SVG(g), mark='The field',
+slide('Can anyone flag the 30 minutes before a seizure? Twenty years of attempts say: not reliably, not yet', SVG(g), mark='The field',
       ref='Andrzejak et al., Phys. Rev. E 2003 | Mormann et al., Brain 2007 | Cook et al., Lancet Neurol. 2013 | Kuhlmann et al., Brain 2018 | Lopes da Silva et al., TBME 2003',
-      notes=withbg('People have tried this for a long time, so a short history in two halves. The first half says it is hard. In 2003 Andrzejak, Lehnertz and colleagues in Bonn proposed a simple check: a real predictor must do better on the true seizure times than on fake ones. That set the bar. In 2007 Florian Mormann reviewed the field, and in his words, the early optimistic results could not be reproduced. So the first lesson from history: many claims did not survive. Click. The second half gives some hope, but it is still hard. In 2013 Mark Cook and colleagues in Melbourne implanted a warning device in 15 people. For 11 of them the warnings met the criteria. So prediction is possible, but only for some patients, and only with electrodes inside the head. Click. In 2016 Levin Kuhlmann and colleagues ran a Kaggle contest: 478 teams, more than ten thousand models. The best AUC was 0.81. Good progress, but an AUC of 0.81 is still far from an alarm a patient can rely on. Click. Two lessons came out of these twenty years. First, prediction is easily fooled. A model can learn whether the patient is asleep, or which recording it is looking at, and score well without seeing any seizure coming. So it must beat fake seizure times. Second, the model. Fernando Lopes da Silva described a seizure as a transition of a nonlinear system: the brain’s attractor slowly deforms from the normal one into the seizure one, and when that happens gradually, the seizure may be anticipated. So we need a model of the dynamics that we can actually read. That is where Koopman comes in.', BG4))
+      notes=withbg('So, can anyone do this, flag the half hour before a seizure? People have tried for twenty years. The short answer: not reliably, not yet. The history comes in two halves. The first half says it is hard. In 2003 Andrzejak, Lehnertz and colleagues in Bonn proposed a simple check: a real predictor must do better on the true seizure times than on fake ones. That set the bar. In 2007 Florian Mormann reviewed the field, and in his words, the early optimistic results could not be reproduced. So the first lesson from history: many claims did not survive. Click. The second half gives some hope, but it is still hard. In 2013 Mark Cook and colleagues in Melbourne implanted a warning device in 15 people. For 11 of them the warnings met the criteria. So prediction is possible, but only for some patients, and only with electrodes inside the head. Click. In 2016 Levin Kuhlmann and colleagues ran a Kaggle contest: 478 teams, more than ten thousand models. The best AUC was 0.81. Good progress, but an AUC of 0.81 is still far from an alarm a patient can rely on. So back to our question: after twenty years, nobody can yet flag the half hour reliably. Click. But the attempts taught two lessons. First, prediction is easily fooled. A model can learn whether the patient is asleep, or which recording it is looking at, and score well without seeing any seizure coming. So it must beat fake seizure times. Second, the model. Fernando Lopes da Silva described a seizure as a transition of a nonlinear system: the brain’s attractor slowly deforms from the normal one into the seizure one, and when that happens gradually, the seizure may be anticipated. So we need a model of the dynamics that we can actually read. That is where Koopman comes in.', BG4))
 
 # 5. Koopman: why and how practical
 g = ''
