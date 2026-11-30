@@ -573,6 +573,19 @@ html,body,.reveal-viewport{{background:{BG} !important}}
 .reveal section.close .qr{{position:absolute;right:50px;top:190px;width:230px;text-align:center}}
 .reveal section.close .qr svg{{width:210px;height:210px}}
 .reveal section.close .qr-cap{{font:400 17px/1.3 {FONT};color:{INK2};margin-top:8px}}
+.reveal .ov-grid{{position:fixed;inset:0;z-index:50;background:{BG};display:none;overflow:auto;padding:24px;box-sizing:border-box}}
+.reveal .ov-grid.on{{display:block}}
+.reveal .ov-g{{display:grid;grid-template-columns:repeat(6,var(--tw));gap:14px;justify-content:center}}
+.reveal .ov-h{{font:400 13px/1 {FONT};color:{INK2};text-transform:uppercase;letter-spacing:.14em;text-align:center;margin:18px 0 10px}}
+.reveal .ov-t{{cursor:pointer}}
+.reveal .ov-s{{position:relative;width:var(--tw);height:calc(var(--tw)*0.5625);overflow:hidden;background:{BG};outline:1px solid {RULE};border-radius:2px}}
+.reveal .ov-s>section{{position:absolute;left:0;top:0;width:1280px;height:720px;transform:scale(var(--k));transform-origin:0 0;display:block;pointer-events:none;text-align:left}}
+.reveal .ov-t:hover .ov-s{{outline:2px solid {AXIS}}}
+.reveal .ov-t.ov-sel .ov-s{{outline:3px solid {ACC}}}
+.reveal .ov-cap{{font:400 14px/22px {FONT};color:{INK2};text-align:center}}
+.reveal .ov-t.ov-sel .ov-cap{{color:{ACC_T};font-weight:600}}
+.reveal .ov-demo{{background:{GROUP};border-radius:3px}}
+.reveal .ov-demo-lab{{position:absolute;right:12px;bottom:10px;font:400 26px/1 {FONT};color:{INK2};text-transform:uppercase;letter-spacing:.14em}}
 '''
 
 def linkify(ref):
@@ -614,7 +627,8 @@ page = f'''<!doctype html>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/notes/notes.min.js"></script>
 <script src="demos.js"></script>
-<script>Reveal.initialize({{hash:true,center:false,width:1280,height:720,margin:0.03,transition:'fade',transitionSpeed:'fast',backgroundTransition:'fade',slideNumber:function(sl){{var i=Reveal.getIndices(sl),n=Reveal.getHorizontalSlides().length;return i.v?['Backup '+(i.h+1)+'.'+i.v]:[(i.h+1)+' / '+n];}},showSlideNumber:'all',plugins:[RevealNotes]}}).then(function(){{DEMOS.init();DEMOS.sync();}});
+<script src="overview.js"></script>
+<script>Reveal.initialize({{hash:true,overview:false,center:false,width:1280,height:720,margin:0.03,transition:'fade',transitionSpeed:'fast',backgroundTransition:'fade',slideNumber:function(sl){{var i=Reveal.getIndices(sl),n=Reveal.getHorizontalSlides().length;return i.v?['Backup '+(i.h+1)+'.'+i.v]:[(i.h+1)+' / '+n];}},showSlideNumber:'all',plugins:[RevealNotes]}}).then(function(){{DEMOS.init();DEMOS.sync();}});
 ['slidechanged','fragmentshown','fragmenthidden'].forEach(function(ev){{Reveal.on(ev,function(){{DEMOS.sync();}});}});</script>
 </body></html>
 '''
