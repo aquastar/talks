@@ -483,6 +483,14 @@ def _setch(x, ch):
 def _retitle(x, old, new):
     assert old in x, old
     return x.replace(old, new, 1)
+def _photo(x, src, alt, credit, w=300):
+    """put a photo on the left of a slide, the slide's own content shrunk on the right"""
+    i = x.index('</h2>') + 5
+    j = min(k for k in (x.find('<div class="ref">', i), x.find('<aside', i)) if k > 0)
+    body = x[i:j]
+    x = x[:i] + (f'<div style="display:flex;gap:22px;align-items:flex-start;margin-top:6px"><img src="figs/{src}" alt="{alt}" style="width:{w}px;height:430px;object-fit:cover;border-radius:4px;flex:0 0 {w}px">'
+                 f'<div style="flex:1 1 auto;zoom:.74">{body}</div></div>') + x[j:]
+    return x.replace('</aside>', ' Photo: ' + credit + '</aside>', 1)
 def _backups(main, *bs):
     bs = [re.sub(r'<section([^>]*)>', lambda m: '<section' + (m.group(1).replace('class="', 'class="backup ') if 'class="' in m.group(1) else m.group(1) + ' class="backup"') + '>', b, count=1) for b in bs]
     if main.count('<section') > 1:
@@ -492,8 +500,8 @@ def _backups(main, *bs):
 OPEN = ['__cover__', 'People with advanced dementia', 'Listeners do not hear which note', 'Change one chord', 'Imagine a march',
         'A music generator is a language model', 'Do music generation models encode music theory?']
 new = [_setch(_find(t), 0) for t in OPEN]
-new.append(_setch(_retitle(_find('Part 1. Hearing loss'), 'Part 1. Hearing loss', 'Hearing loss'), 0))
-new.append(_setch(_backups(_find('Music already acts on the brain, as medicine'), _find('The biggest, best controlled trials'), _find('What works sets the music')), 0))
+new.append(_setch(_photo(_retitle(_find('Part 1. Hearing loss'), 'Part 1. Hearing loss', 'Hearing loss'), 'photo_hearing_aid.jpg', 'An older veteran wearing a hearing aid', 'DoD photo by Navy Chief Petty Officer Carlos M. Vazquez II, via Wikimedia Commons, CC BY 2.0.'), 0))
+new.append(_setch(_backups(_photo(_find('Music already acts on the brain, as medicine'), 'photo_music_therapy.jpg', 'A music therapist and a child on a hospital bed', 'Stiftung Universitaetsmedizin Essen, via Wikimedia Commons, CC BY-SA 4.0.', w=360), _find('The biggest, best controlled trials'), _find('What works sets the music')), 0))
 new.append(_setch(_find('From here to music as medicine'), 0))
 new.append(_retitle(_find('Part 2. Read'), 'Part 2. Read', 'Part 1. Read'))
 new += [_find('Pink Floyd'), _find('From fMRI'),
