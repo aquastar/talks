@@ -411,6 +411,11 @@ try:
     qr_svg = segno.make(URL, error='m').svg_inline(scale=5, dark=INK, light=BG, border=2)
 except Exception:
     qr_svg = f'<div style="width:190px;height:190px;border:1px dashed {AXIS}"></div>'
+MUSIC_URL = 'https://aquastar.github.io/talks/music-to-brain/2026-12-bibm-dallas/'
+try:
+    qr2_svg = segno.make(MUSIC_URL, error='m').svg_inline(scale=3, dark=INK, light=GROUP, border=1)
+except Exception:
+    qr2_svg = ''
 g = ''
 cols = [('What this talk showed', ['KSNet learns a readable spectrum of EEG', 'tested patient by patient, every method falls near chance', 'a Koopman feature still adds 2.3% as a plug-in']),
         ('Open, and where we want partners', ['confirm on new intracranial patients', 'features that see transient growth, not only eigenvalues', 'spectra read online in closed loop devices'])]
@@ -422,11 +427,16 @@ for k, (h, items) in enumerate(cols):
         g += C(x + 6, 72 + j * 62, 4.5, ACC if k == 1 else AXIS) + T(x + 22, 78 + j * 62, it[:cut], 17, 400, INK)
         if cut < len(it):
             g += T(x + 22, 100 + j * 62, it[cut + 1:], 17, 400, INK)
+g += R(0, 300, 1120, 118, GROUP, 3) + R(0, 300, 6, 118, ACC, 0)
+g += T(28, 332, 'ALSO AT BIBM, A KEYNOTE', 13, 600, ACC_T, 'start', 'letter-spacing="2"')
+g += T(28, 368, 'The Music That Plays the Brain', 28, 400, INK)
+g += T(28, 400, 'How music moves brain rhythms, and how EEG can steer the music. AI4BioSig workshop, Reunion E to F', 16, 400, INK2)
 SLIDES.append(f'''<section class="close"><span class="mark">Close</span>
   <h2>Koopman helps, if the test is honest</h2>
   {SVG(g)}
   <div class="qr">{qr_svg}<div class="qr-cap">Slides</div></div>
-  <aside class="notes">Three things. KSNet learns a readable spectrum of EEG. Tested patient by patient, on their own past, every method falls near chance, ours included. And a simple Koopman feature still adds as a plug-in. If you have long intracranial recordings or run forecasting trials, I would love to talk. The QR code has the slides. Thank you.</aside>
+  <div class="qr2">{qr2_svg}</div>
+  <aside class="notes">Three things. KSNet learns a readable spectrum of EEG. Tested patient by patient, on their own past, every method falls near chance, ours included. And a simple Koopman feature still adds as a plug-in. If you have long intracranial recordings or run forecasting trials, I would love to talk. The QR code has the slides. And if you like music, I also give a keynote at the AI4BioSig workshop, on how music moves brain rhythms and how EEG can steer the music. Thank you.</aside>
 </section>''')
 
 # ---------------- backups ----------------
@@ -507,6 +517,8 @@ html,body,.reveal-viewport{{background:{BG} !important}}
 @media (prefers-reduced-motion:reduce){{.reveal section.cover .eig{{animation:none !important}}}}
 .reveal section.close .qr{{position:absolute;right:50px;top:190px;width:230px;text-align:center}}
 .reveal section.close .qr svg{{width:210px;height:210px}}
+.reveal section.close .qr2{{position:absolute;right:120px;top:478px;line-height:0}}
+.reveal section.close .qr2 svg{{width:98px;height:98px}}
 .reveal section.close .qr-cap{{font:400 17px/1.3 {FONT};color:{INK2};margin-top:8px}}
 .reveal .ov-grid{{position:fixed;inset:0;z-index:50;background:{BG};display:none;overflow:auto;padding:24px;box-sizing:border-box}}
 .reveal .ov-grid.on{{display:block}}
