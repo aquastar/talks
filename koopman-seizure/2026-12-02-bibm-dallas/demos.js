@@ -399,14 +399,20 @@
       var fate = lam.r < 0.995 ? 'fades: ×' + lam.r.toFixed(2) + ' per step' : lam.r > 1.005 ? 'grows: ×' + lam.r.toFixed(2) + ' per step' : 'neither grows nor fades';
       txt(g, 'radius r = ' + lam.r.toFixed(2), rx, 40, 22, C.accT, 'left', 600); txt(g, fate, rx + 200, 40, 21, C.ink);
       txt(g, 'angle θ = ' + lam.a.toFixed(2), rx, 74, 22, C.slate, 'left', 600); txt(g, 'one cycle every ' + (2 * Math.PI / lam.a).toFixed(1) + ' steps', rx + 200, 74, 21, C.ink);
-      // the matrix behind it: a 2 by 2 rotation and scaling whose eigenvalues are r e^(+-i theta)
+      // the matrix behind it: a generic 2 by 2 K (a rotation and scaling seen in skewed coordinates), so its entries do not show the eigenvalue directly
       var ka = lam.r * Math.cos(lam.a), kb = lam.r * Math.sin(lam.a), mx0 = 950, mx1 = W - 24;
+      var S = [[1, 0.6], [0.2, 1]], dS = 0.88, Si = [[1 / dS, -0.6 / dS], [-0.2 / dS, 1 / dS]], M = [[ka, -kb], [kb, ka]];
+      function mul(X, Y) { return [[X[0][0] * Y[0][0] + X[0][1] * Y[1][0], X[0][0] * Y[0][1] + X[0][1] * Y[1][1]], [X[1][0] * Y[0][0] + X[1][1] * Y[1][0], X[1][0] * Y[0][1] + X[1][1] * Y[1][1]]]; }
+      var KK = mul(mul(S, M), Si);
+      function f2(v) { return v.toFixed(2).replace('-', '−'); }
+      if (many < 0.5) {
       txt(g, 'K =', mx0 - 12, 62, 20, C.ink, 'right', 400, true);
       [[mx0, 1], [mx1, -1]].forEach(function (bk) { line(g, bk[0], 26, bk[0], 88, C.ink, 1.5); line(g, bk[0], 26, bk[0] + 7 * bk[1], 26, C.ink, 1.5); line(g, bk[0], 88, bk[0] + 7 * bk[1], 88, C.ink, 1.5); });
       var cA = mx0 + (mx1 - mx0) * 0.3, cB = mx0 + (mx1 - mx0) * 0.72;
-      txt(g, ka.toFixed(2), cA, 50, 19, C.ink, 'center'); txt(g, (-kb).toFixed(2).replace('-', '\u2212'), cB, 50, 19, C.ink, 'center');
-      txt(g, kb.toFixed(2), cA, 80, 19, C.ink, 'center'); txt(g, ka.toFixed(2), cB, 80, 19, C.ink, 'center');
-      txt(g, many > 0.5 ? 'here K is 6 by 6: 6 eigenvalues' : 'eigenvalues ' + ka.toFixed(2) + ' \u00b1 ' + kb.toFixed(2) + 'i', mx1, 112, 16, C.accT, 'right');
+      txt(g, f2(KK[0][0]), cA, 50, 19, C.ink, 'center'); txt(g, f2(KK[0][1]), cB, 50, 19, C.ink, 'center');
+      txt(g, f2(KK[1][0]), cA, 80, 19, C.ink, 'center'); txt(g, f2(KK[1][1]), cB, 80, 19, C.ink, 'center');
+      }
+      txt(g, many > 0.5 ? 'here K is 6 by 6: 6 eigenvalues' : 'eig(K) = ' + ka.toFixed(2) + ' ± ' + kb.toFixed(2) + 'i', mx1, 112, 16, C.accT, 'right');
       var x0 = rx, x1 = W - 20, yM = H / 2 + 50, amp = (H - 130) / 2 - 20;
       line(g, x0, yM, x1, yM, C.rule, 1);
       txt(g, many > 0.5 ? 'several eigenvalues: the signal is the sum of their modes' : 'this mode over time: r to the power k, times cos(θk)', x0, yM - amp - 4, 17, C.ink2);
@@ -437,13 +443,17 @@
   REG.move3 = function (el) {
     var E = root.CHB01_3CH, fs = E.fs, c = canvasFor(el), g = c.g, W = c.w, H = c.h, raf = 0, live = false;
     function order(l) { return [l.filter(function (z) { return Math.abs(z[1]) < 1e-6; })[0], l.filter(function (z) { return z[1] > 1e-6; })[0], l.filter(function (z) { return z[1] < -1e-6; })[0]]; }
-    var A = order(E.win.before.lam), B = order(E.win.seizure.lam);
+    function pol(z) { return [Math.hypot(z[0], z[1]), Math.atan2(z[1], z[0])]; }
+    var A = order(E.win.before.lam).map(pol), B = order(E.win.seizure.lam).map(pol);
     var vx0 = 30, vx1 = 430, vy0 = 6, vy1 = H - 6, ox = (vx0 + vx1) / 2, oy = (vy0 + vy1) / 2;
-    var FULL = { cr: 0, ci: 0, s: (vy1 - vy0) / 2.4 }, ZOOM = { cr: 0.84, ci: 0, s: (vx1 - vx0) / 0.36 };
-    var view = { cr: 0, ci: 0, s: FULL.s }, goalV = FULL, mix = 0, goalMix = 0, shown = 0, goalShown = 0, step = -1;
+    var FULL = { cr: 0, ci: 0, s: (vy1 - vy0) / 2.4 }, ZOOM = { cr: 0.83, ci: 0, s: (vx1 - vx0) / 0.40 };
+    var view = { cr: 0, ci: 0, s: FULL.s }, goalV = FULL, mR = 0, gR = 0, mT = 0, gT = 0, shown = 0, goalShown = 0, step = -1;
     function P(z) { return [ox + (z[0] - view.cr) * view.s, oy - (z[1] - view.ci) * view.s]; }
-    function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
-    function rf(z) { return [Math.hypot(z[0], z[1]), Math.abs(Math.atan2(z[1], z[0])) * fs / (2 * Math.PI)]; }
+    function cart(r, t) { return [r * Math.cos(t), r * Math.sin(t)]; }
+    function cur(k) { return [A[k][0] + (B[k][0] - A[k][0]) * mR, A[k][1] + (B[k][1] - A[k][1]) * mT]; }
+    function deg(t) { return (Math.abs(t) * 180 / Math.PI).toFixed(1) + '°'; }
+    function hz(t) { return (Math.abs(t) * fs / (2 * Math.PI)).toFixed(1) + ' Hz'; }
+    function arcPts(r, t0, t1, first) { for (var i = 0; i <= 24; i++) { var p = P(cart(r, t0 + (t1 - t0) * i / 24)); if (i || !first) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); } }
     var NAMES = ['λ1', 'λ2', 'λ3'];
     function draw() {
       g.clearRect(0, 0, W, H);
@@ -452,37 +462,48 @@
       var o = P([0, 0]); line(g, vx0, o[1], vx1, o[1], C.rule, 1); line(g, o[0], vy0, o[0], vy1, C.rule, 1);
       g.beginPath(); g.arc(o[0], o[1], view.s, 0, 2 * Math.PI); g.strokeStyle = C.axis; g.lineWidth = 2; g.stroke();
       if (shown > 0.02) {
-        if (mix > 0.02) A.forEach(function (z, k) { var p = P(z), q = P(lerp(A[k], B[k], mix)); dot(g, p[0], p[1], 5, C.axis, shown); if (k) { g.globalAlpha = mix; line(g, p[0], p[1], q[0], q[1], C.acc, 1.5, [4, 3]); g.globalAlpha = 1; } });
+        var z2 = cur(1), far = P(cart(1.3, z2[1]));
+        // the wedge the angle opens by (shown once it turns)
+        if (mT > 0.02) {
+          var o2 = P([0, 0]); g.beginPath(); g.moveTo(o2[0], o2[1]); arcPts(1.3, A[1][1], z2[1], false); g.closePath();
+          g.fillStyle = C.tint; g.globalAlpha = 0.75 * mT; g.fill(); g.globalAlpha = 1;
+          var fa = P(cart(1.3, A[1][1])); line(g, o2[0], o2[1], fa[0], fa[1], C.axis, 1.2, [4, 3]);
+        }
+        // ray to lambda2: its length is r, its angle is theta
+        g.globalAlpha = shown; line(g, o[0], o[1], far[0], far[1], mT > 0.5 ? C.acc : C.slate, 1.5);
+        g.beginPath(); arcPts(0.70, 0, z2[1], true); g.strokeStyle = mT > 0.5 ? C.acc : C.slate; g.lineWidth = 2.5; g.stroke();
+        var lt = P(cart(0.70, z2[1] / 2)); txt(g, 'θ', lt[0] + 8, lt[1] + 6, 18, mT > 0.5 ? C.accT : C.slate, 'left', 600, true);
+        g.globalAlpha = 1;
+        // ghosts of the before positions
+        if (mR > 0.02) A.forEach(function (z, k) { var p = P(cart(z[0], z[1])); dot(g, p[0], p[1], 5, C.axis, shown); });
         A.forEach(function (z, k) {
-          var q = P(lerp(A[k], B[k], mix)), col = k ? (mix > 0.5 ? C.acc : C.slate) : C.ink2;
+          var w = cur(k), q = P(cart(w[0], w[1])), col = k ? (mR > 0.5 ? C.acc : C.slate) : C.ink2;
           dot(g, q[0], q[1], 7, col, shown);
-          g.globalAlpha = shown; txt(g, NAMES[k], q[0] - 10, q[1] + (k === 2 ? 20 : -10), 16, col, 'right', 600); g.globalAlpha = 1;
+          g.globalAlpha = shown; txt(g, NAMES[k], q[0] + (k ? 12 : -2), q[1] + (k === 2 ? 22 : k ? -10 : 26), 16, col, k ? 'left' : 'center', 600); g.globalAlpha = 1;
         });
       }
       g.restore();
       g.strokeStyle = C.rule; g.lineWidth = 1; g.strokeRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-      txt(g, view.s > 300 ? 'zoomed in near 1, the circle is the arc' : 'the unit circle', vx0 + 8, vy1 - 10, 13, C.ink2);
-      var tx = 470, y = 28;
-      txt(g, 'How to read the circle', tx, y, 18, C.ink, 'left', 600);
-      txt(g, 'farther from the center: the rhythm lasts longer', tx, y + 28, 17, C.ink2);
-      txt(g, 'larger angle: the rhythm is faster', tx, y + 52, 17, C.ink2);
-      if (step >= 0) txt(g, mix > 0.5 ? 'Gray dots: before onset. Orange: in the seizure.' : 'Before onset', tx, y + 94, 17, mix > 0.5 ? C.accT : C.ink, 'left', 600);
-      if (step >= 2 && mix > 0.6) {
-        var ra = rf(A[1])[0], rb = rf(B[1])[0], la = Math.log(0.5) / Math.log(ra), lb = Math.log(0.5) / Math.log(rb);
-        txt(g, 'λ2, λ3 move outward, ' + ra.toFixed(2) + ' to ' + rb.toFixed(2) + ': the rhythm rings ' + (lb / la).toFixed(1) + '× longer', tx, y + 124, 17, C.accT, 'left', 600);
-        txt(g, 'and turn a little: ' + rf(A[1])[1].toFixed(1) + ' to ' + rf(B[1])[1].toFixed(1) + ' Hz, a bit faster', tx, y + 150, 17, C.accT);
-        txt(g, 'λ1 barely moves: the slow, non oscillating part stays', tx, y + 176, 17, C.ink2);
+      txt(g, view.s > 300 ? 'zoomed in near 1' : 'the unit circle', vx0 + 8, vy1 - 10, 13, C.ink2);
+      var tx = 480, y = 40;
+      txt(g, 'r', tx, y, 22, C.ink, 'left', 600, true); txt(g, 'distance from center: how long the rhythm lasts', tx + 26, y, 19, C.ink2);
+      txt(g, 'θ', tx, y + 34, 22, C.ink, 'left', 600, true); txt(g, 'angle: how fast it oscillates', tx + 26, y + 34, 19, C.ink2);
+      if (step >= 2) {
+        var la = Math.log(0.5) / Math.log(A[1][0]), lb = Math.log(0.5) / Math.log(B[1][0]);
+        txt(g, 'In the seizure', tx, y + 96, 19, C.accT, 'left', 600);
+        txt(g, '1. moves out: r ' + A[1][0].toFixed(2) + ' to ' + B[1][0].toFixed(2) + ', lasts ' + (lb / la).toFixed(1) + '× longer', tx, y + 130, 19, mR > 0.5 ? C.accT : C.ink2, 'left', 600);
       }
+      if (step >= 3) txt(g, '2. turns: θ ' + deg(A[1][1]) + ' to ' + deg(B[1][1]) + ', ' + hz(A[1][1]) + ' to ' + hz(B[1][1]), tx, y + 164, 19, mT > 0.5 ? C.accT : C.ink2, 'left', 600);
     }
     function loop() {
       if (!live) return;
       view.cr += (goalV.cr - view.cr) * 0.08; view.ci += (goalV.ci - view.ci) * 0.08; view.s += (goalV.s - view.s) * 0.08;
-      mix += (goalMix - mix) * 0.05; shown += (goalShown - shown) * 0.1;
+      mR += (gR - mR) * 0.05; mT += (gT - mT) * 0.05; shown += (goalShown - shown) * 0.1;
       draw(); raf = requestAnimationFrame(loop);
     }
     return { start: function () { if (!live) { live = true; loop(); } }, stop: function () { live = false; cancelAnimationFrame(raf); },
-      step: function (f) { step = f; goalShown = f >= 0 ? 1 : 0; goalV = f >= 1 ? ZOOM : FULL; goalMix = f >= 2 ? 1 : 0; },
-      draw: function () { step = 2; shown = 1; mix = 1; view = { cr: ZOOM.cr, ci: ZOOM.ci, s: ZOOM.s }; draw(); } };
+      step: function (f) { step = f; goalShown = f >= 0 ? 1 : 0; goalV = f >= 1 ? ZOOM : FULL; gR = f >= 2 ? 1 : 0; gT = f >= 3 ? 1 : 0; },
+      draw: function () { step = 3; shown = 1; mR = 1; mT = 1; view = { cr: ZOOM.cr, ci: ZOOM.ci, s: ZOOM.s }; draw(); } };
   };
 
   // ---------- wiring to Reveal ----------
