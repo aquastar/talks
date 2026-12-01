@@ -135,14 +135,31 @@
   REG.dmd = function (el) {
     var D = root.CHB01_T8P8, x = D.x, fs = D.fs, T = x.length / fs, onset = D.onset - D.t0;
     var c = canvasFor(el), g = c.g, W = c.w, H = c.h;
-    var tx0 = 10, tx1 = 590, ty = 40, th = H - 200, R = 120, cx = 765, cy = 42 + R;
+    var tx0 = 10, tx1 = 590, ty = 36, th = 110, R = 112, cx = 850, cy = 32 + R;
+    var yA = 178, hA = 58, yB = 268, hB = 68;
     var win = 4, m = 10, t = 0, playing = false, last = 0, raf = 0, trail = [], TRACK = [];
-    for (var tt = 0; tt <= T - win; tt += 0.5) { var sg = x.slice(Math.round(tt * fs), Math.round(tt * fs) + win * fs), aa = DM.arfit(sg, m, 1e-2), pp = DM.roots(aa); TRACK.push([tt, DM.peak(aa, pp, fs, 0.5, 20).r]); }
+    function rhythms(poles) { return poles.filter(function (q) { return q[1] >= -1e-9; }).map(function (q) { return { f: Math.abs(Math.atan2(q[1], q[0])) * fs / (2 * Math.PI), r: Math.hypot(q[0], q[1]) }; }); }
+    for (var tt = 0; tt <= T - win; tt += 0.5) {
+      var sg = x.slice(Math.round(tt * fs), Math.round(tt * fs) + win * fs), aa = DM.arfit(sg, m, 1e-2), pp = DM.roots(aa), pk0 = DM.peak(aa, pp, fs, 0.5, 20), q0 = pp[pk0.i];
+      TRACK.push({ t: tt, r: pk0.r, f: Math.abs(Math.atan2(q0[1], q0[0])) * fs / (2 * Math.PI), all: rhythms(pp) });
+    }
     var btn = document.createElement('button'); btn.className = 'demo-btn'; btn.textContent = 'Pause'; btn.style.cssText = 'position:absolute;left:' + (tx1 - 64) + 'px;top:0px';
     el.appendChild(btn);
     btn.onclick = function () { playing = !playing; btn.textContent = playing ? 'Pause' : 'Play'; if (playing) { last = 0; raf = requestAnimationFrame(loop); } };
     c.cv.addEventListener('click', function (e) { var r = c.cv.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width); if (px >= tx0 && px <= tx1) { t = Math.max(0, Math.min(T - win, (px - tx0) / (tx1 - tx0) * T - win / 2)); trail = []; draw(); } });
     function X(s) { return tx0 + s / T * (tx1 - tx0); }
+    function YA(r) { return yA + hA - (Math.max(0.5, Math.min(1.0, r)) - 0.5) / 0.5 * hA; }
+    var LF0 = Math.log(0.5), LF1 = Math.log(32);
+    function YB(f) { return yB + hB - (Math.log(Math.max(0.5, Math.min(32, f))) - LF0) / (LF1 - LF0) * hB; }
+    function chart(y0, h, ticks, Y, label, unit, key) {
+      g.fillStyle = C.group; g.globalAlpha = 0.6; g.fillRect(X(onset), y0, tx1 - X(onset), h); g.globalAlpha = 1;
+      line(g, tx0, y0 + h, tx1, y0 + h, C.axis, 1); txt(g, label, tx0, y0 - 6, 15, C.ink2);
+      ticks.forEach(function (v) { var yy = Y(v); line(g, tx0, yy, tx1, yy, C.rule, 1, [3, 3]); txt(g, v + unit, tx1 + 6, yy + 4, 13, C.ink2); });
+      TRACK.forEach(function (q) { if (q.t > t) return; var xx = X(q.t + win / 2); q.all.forEach(function (z) { if (key === 'f' && z.f < 0.5) return; dot(g, xx, Y(z[key]), 1.6, C.ink2, 0.28); }); });
+      g.beginPath(); g.strokeStyle = C.acc; g.lineWidth = 2; var first = true;
+      TRACK.forEach(function (q) { if (q.t > t) return; var xx = X(q.t + win / 2), yy = Y(q[key]); if (first) { g.moveTo(xx, yy); first = false; } else g.lineTo(xx, yy); }); g.stroke();
+      var hx = X(t + win / 2); line(g, hx, y0, hx, y0 + h, C.acc, 1, [2, 2]);
+    }
     function draw() {
       g.clearRect(0, 0, W, H);
       // trace
@@ -152,34 +169,27 @@
       g.beginPath(); g.strokeStyle = C.ink2; g.lineWidth = 0.8;
       for (var i = 0; i < x.length; i++) { var px = X(i / fs), py = mid - Math.max(-260, Math.min(260, x[i])) * sc; if (i) g.lineTo(px, py); else g.moveTo(px, py); }
       g.stroke();
-      line(g, X(onset), ty - 12, X(onset), ty + th + 12, C.acc, 2);
-      var yT = ty + th + 34, hT = 70;
-      line(g, tx0, yT + hT, tx1, yT + hT, C.axis, 1); txt(g, 'radius |λ| of the strongest rhythm, closer to 1 = more sustained', tx0, yT - 6, 15, C.ink2);
-      [0.8, 1.0].forEach(function (v) { var yy = yT + hT - (v - 0.75) / 0.27 * hT; line(g, tx0, yy, tx1, yy, C.rule, 1, [3, 3]); txt(g, v.toFixed(1), tx1 + 6, yy + 4, 13, C.ink2); });
-      g.beginPath(); g.strokeStyle = C.acc; g.lineWidth = 1.8; var first = true;
-      TRACK.forEach(function (q) { if (q[0] > t) return; var xx = X(q[0] + win / 2), yy = yT + hT - (Math.max(0.75, q[1]) - 0.75) / 0.27 * hT; if (first) { g.moveTo(xx, yy); first = false; } else g.lineTo(xx, yy); }); g.stroke();
-      for (var s = -50; s <= 40; s += 10) { var xx = X(s + onset); line(g, xx, yT + hT, xx, yT + hT + 5, C.axis, 1); txt(g, (s > 0 ? '+' : s < 0 ? '\u2212' : '') + Math.abs(s) + ' s', xx, yT + hT + 21, 14, C.ink2, 'center'); }
+      line(g, X(onset), ty - 12, X(onset), yB + hB, C.acc, 1.5);
       txt(g, 'chb01, file 03, channel T8 to P8, real recording', tx0, 18, 15, C.ink2);
-      // window
       g.globalAlpha = 0.22; g.fillStyle = C.acc; g.fillRect(X(t), ty - 4, X(t + win) - X(t), th + 8); g.globalAlpha = 1;
       g.strokeStyle = C.acc; g.lineWidth = 1.5; g.strokeRect(X(t), ty - 4, X(t + win) - X(t), th + 8);
-      // dmd
+      // the two tracks: radius and frequency of every rhythm over time, the strongest in orange
+      chart(yA, hA, [0.6, 0.8, 1.0], YA, 'radius |λ|: closer to 1, the rhythm lasts longer', '', 'r');
+      chart(yB, hB, [1, 3, 10, 30], YB, 'frequency of each rhythm', ' Hz', 'f');
+      for (var s2 = -50; s2 <= 40; s2 += 10) { var xx = X(s2 + onset); line(g, xx, yB + hB, xx, yB + hB + 5, C.axis, 1); txt(g, (s2 > 0 ? '+' : s2 < 0 ? '−' : '') + Math.abs(s2) + ' s', xx, yB + hB + 21, 14, C.ink2, 'center'); }
+      // dmd on the current window
       var a0 = Math.round(t * fs), seg = x.slice(a0, a0 + win * fs);
       var a = DM.arfit(seg, m, 1e-2), poles = DM.roots(a), pk = DM.peak(a, poles, fs, 0.5, 20);
       trail.push(poles); if (trail.length > 10) trail.shift();
       unitCircle(g, cx, cy, R);
       trail.forEach(function (ps, k) { if (k < trail.length - 1) ps.forEach(function (p) { dot(g, cx + p[0] * R, cy - p[1] * R, 3, C.ink2, 0.08 + 0.03 * k); }); });
-      poles.forEach(function (p, i) { dot(g, cx + p[0] * R, cy - p[1] * R, 5, C.ink2, 0.9); });
+      poles.forEach(function (p) { dot(g, cx + p[0] * R, cy - p[1] * R, 5, C.ink2, 0.9); });
       var p = poles[pk.i]; dot(g, cx + p[0] * R, cy - p[1] * R, 8, C.acc); dot(g, cx + p[0] * R, cy + p[1] * R, 8, C.acc);
-      var rel = t + win / 2 - onset;
+      var rel = t + win / 2 - onset, pf = Math.abs(Math.atan2(p[1], p[0])) * fs / (2 * Math.PI);
       txt(g, 'all 10 eigenvalues of this window’s K', cx, 18, 16, C.ink2, 'center');
-      var tx = 930, rows = poles.map(function (q, i) { return { i: i, f: Math.abs(Math.atan2(q[1], q[0])) * fs / (2 * Math.PI), r: Math.hypot(q[0], q[1]), im: q[1] }; }).filter(function (q) { return q.im >= -1e-9; }).sort(function (u, v) { return u.f - v.f; });
-      var pkf = Math.abs(Math.atan2(p[1], p[0])) * fs / (2 * Math.PI);
-      txt(g, 'its rhythms, one per pair', tx, 18, 16, C.ink2); txt(g, 'Hz', tx + 80, 46, 15, C.ink2, 'right'); txt(g, '|λ|', tx + 160, 46, 15, C.ink2, 'right');
-      rows.forEach(function (q, k) { var hi = Math.abs(q.f - pkf) < 1e-6; txt(g, q.f.toFixed(1), tx + 80, 76 + k * 30, 19, hi ? C.accT : C.ink, 'right', hi ? 600 : 400); txt(g, q.r.toFixed(2), tx + 160, 76 + k * 30, 19, hi ? C.accT : C.ink, 'right', hi ? 600 : 400); });
-      txt(g, 'orange: the strongest', tx, 76 + rows.length * 30 + 4, 15, C.accT); txt(g, 'rhythm (most power)', tx, 76 + rows.length * 30 + 22, 15, C.accT);
-      txt(g, (rel >= 0 ? '+' : '\u2212') + Math.abs(rel).toFixed(0) + ' s from onset', cx, cy + R + 50, 20, rel >= 0 ? C.accT : C.ink, 'center', 600);
-      
+      txt(g, (rel >= 0 ? '+' : '−') + Math.abs(rel).toFixed(0) + ' s from onset', cx, cy + R + 34, 20, rel >= 0 ? C.accT : C.ink, 'center', 600);
+      txt(g, 'strongest rhythm: ' + pf.toFixed(1) + ' Hz, |λ| ' + pk.r.toFixed(2), cx, cy + R + 58, 16, C.accT, 'center');
+      txt(g, 'orange: the strongest rhythm (most power), gray: the others', cx, cy + R + 82, 14, C.ink2, 'center');
     }
     function loop(ts) {
       if (!playing) return;
