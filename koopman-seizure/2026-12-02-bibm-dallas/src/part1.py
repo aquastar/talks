@@ -42,7 +42,7 @@ g += T(800, 274, 'Scalp EEG reads the brain’s electrical', 16, 400, INK2) + T(
 g += F(0, IMG(0, 262, 84, 84, Q['burden']['img'], 4)
        + quote(118, 290, ['An overwhelming majority of people with epilepsy regard', f'the {kw("unpredictability of seizures")} as a major issue.'], Q['burden']['who'], 23))
 g += F(1, keybox(0, 404, 1120, f'A {kw("30 minute warning")} means: stop driving, sit down, take a rescue drug. EEG is where it can come from.', 21))
-slide('Fifty million people have epilepsy, and the cruelest part is that seizures strike without warning', SVG(g), mark='Why it matters',
+slide('Seizures strike without warning | Fifty million people live with epilepsy, and for most the worst part is not knowing when', SVG(g), mark='Why it matters',
       ref='WHO, Epilepsy fact sheet 2024 | Chen, Brodie, Liew, Kwan, JAMA Neurol. 2018 | Kuhlmann et al., Nat. Rev. Neurol. 2018 | Photo: Chris Hope, CC BY 2.0',
       notes=withbg('Start with why this matters. Fifty million people in the world live with epilepsy, according to the World Health Organization. Medication is the first line of treatment, but a Glasgow cohort that followed 1,795 patients for thirty years found that more than one in three still have seizures, however many drugs they try. And people with epilepsy carry up to three times the risk of dying early compared with everyone else. Click. Ask patients what hurts most, and the answer is surprising. Not the seizure itself, but not knowing when it will come. You cannot plan to drive, to swim, to carry your baby down the stairs. Click. Now imagine a warning thirty minutes ahead. Pull over. Sit down. Take a fast acting drug. Call someone. The only signal that watches the brain directly, second by second, is EEG, electrodes on the scalp like in this photo. That is why we try to predict seizures from EEG.', BG2))
 
@@ -83,7 +83,7 @@ for lab, x0, tt, clip in (('A', 0, tA, ca), ('B', 600, tB, cb)):
 g += F(0, pan)
 g += F(1, T(40, 444, 'inter-ictal, 2 h 25 min before', 19, 600, SLATE) + T(640, 444, 'pre-ictal, 20 min before', 19, 600, ACC_T)
        + T(0, 470, 'Hard to call by eye. KSNet must answer this question for every 10 s segment of the recording.', 18, 400, INK))
-slide('The task: from EEG alone, tell the 30 minutes before a seizure from the rest of the day', SVG(g), mark='The task',
+slide('The task: flag the 30 minutes before a seizure | From EEG alone, tell those 30 minutes apart from the rest of the day', SVG(g), mark='The task',
       ref='CHB-MIT chb01, files 01 to 03 | Shoeb, PhD thesis, MIT 2009 | Proix et al., Lancet Neurol. 2021 | Goldberger et al., PhysioNet, Circulation 2000',
       notes=withbg('What does predicting mean in practice? This is three real hours from one patient in the CHB-MIT database, a child recorded at Boston Children’s Hospital. The gray line is how active the EEG is, one value every ten seconds. On the right is the seizure, the tall spike. By convention, the last thirty minutes before it, in orange, are called pre-ictal. Anything more than an hour away is inter-ictal, the normal background. The half hour in between is left out, because it is ambiguous. Why thirty minutes? It is not a law of the brain. It is the convention of studies on this database, going back to Shoeb in 2009, and it matches what a patient can do with a warning: stop, sit down, take a drug. Other groups aim much shorter, a few seconds, to trigger a brain stimulator, or much longer, like Proix and colleagues in 2021, who forecast tomorrow’s seizure risk from multi-day cycles, like a weather forecast. Notice that the activity line gives no visible warning in the orange zone. Click. Here are two ten second pieces, eight channels each. One is from two and a half hours before the seizure, the other from twenty minutes before. Which is which? Take a second. Click. B is the pre-ictal one. You could not tell, and neither can I. That is the task: a model has to answer this question for every ten second segment, from EEG alone.', BG3))
 
@@ -111,7 +111,7 @@ les += T(608, 298, 'WHAT IT TAUGHT 2 · THE MODEL', 16, 600, ACC_T, 'start', 'le
 les += TI(608, 346, '“the attractor gradually deforms …', 24) + TI(608, 380, f'the seizure {kw("possibly may be anticipated")}”', 24)
 les += T(608, 430, 'Lopes da Silva et al., IEEE TBME 2003', 16, 400, INK2)
 g += F(2, les)
-slide('Can anyone flag the 30 minutes before a seizure? Twenty years of attempts say: not reliably, not yet', SVG(g), mark='The field',
+slide('Can anyone do it? Not reliably, not yet | Twenty years of attempts to flag the 30 minutes before a seizure', SVG(g), mark='The field',
       ref='Andrzejak et al., Phys. Rev. E 2003 | Mormann et al., Brain 2007 | Cook et al., Lancet Neurol. 2013 | Kuhlmann et al., Brain 2018 | Lopes da Silva et al., TBME 2003',
       notes=withbg('So, can anyone do this, flag the half hour before a seizure? People have tried for twenty years. The short answer: not reliably, not yet. The history comes in two halves. The first half says it is hard. In 2003 Andrzejak, Lehnertz and colleagues in Bonn proposed a simple check: a real predictor must do better on the true seizure times than on fake ones. That set the bar. In 2007 Florian Mormann reviewed the field, and in his words, the early optimistic results could not be reproduced. So the first lesson from history: many claims did not survive. Click. The second half gives some hope, but it is still hard. In 2013 Mark Cook and colleagues in Melbourne implanted a warning device in 15 people. For 11 of them the warnings met the criteria. So prediction is possible, but only for some patients, and only with electrodes inside the head. Click. In 2016 Levin Kuhlmann and colleagues ran a Kaggle contest: 478 teams, more than ten thousand models. The best AUC was 0.81. Good progress, but an AUC of 0.81 is still far from an alarm a patient can rely on. So back to our question: after twenty years, nobody can yet flag the half hour reliably. Click. But the attempts taught two lessons. First, prediction is easily fooled. A model can learn whether the patient is asleep, or which recording it is looking at, and score well without seeing any seizure coming. So it must beat fake seizure times. Second, the model. Fernando Lopes da Silva described a seizure as a transition of a nonlinear system: the brain’s attractor slowly deforms from the normal one into the seizure one, and when that happens gradually, the seizure may be anticipated. So we need a model of the dynamics that we can actually read. That is where Koopman comes in.', BG4))
 
@@ -156,7 +156,7 @@ for k, (yr, ph, ls) in enumerate(nodes):
     tl += ''.join(T(x, 384 + j * 21, s_, 15.5, 600 if (ours or j == 0) else 400, ACC_T if ours else INK) for j, s_ in enumerate(ls))
 tl += T(190 * 5, 452, '76% accuracy, clinicians 48%', 14, 400, INK2)
 g += F(1, tl)
-slide('Koopman (1931): watch the right functions of a nonlinear system, and its dynamics become linear', SVG(g), mark='The idea',
+slide('Koopman (1931): the right view makes dynamics linear | Watch well chosen functions of a nonlinear system, and one step forward becomes one matrix', SVG(g), mark='The idea',
       ref='Koopman, PNAS 1931 | Mezić, Nonlinear Dyn. 2005 | Schmid, J. Fluid Mech. 2010 | Brunton et al., J. Neurosci. Methods 2016 | Lusch, Kutz, Brunton, Nat. Commun. 2018 | Li et al., Nat. Neurosci. 2021',
       notes=withbg('Here is the tool. The EEG is a nonlinear system, and nonlinear systems are hard to read. In 1931 the mathematician Bernard Koopman had an idea: do not follow the state itself, follow functions of the state. Choose those functions well, we call it lifting, and moving one step forward in time becomes a single matrix multiplication. z at t plus one equals K times z at t. Linear. And a linear K has eigenvalues, which, as you will see on the next slide, are rhythms we can read. Click. A tiny example. Take a system that squares its value every step: 2, 4, 16, 256. That is nonlinear. Now look at it through a different function, the logarithm base two: 1, 2, 4, 8. In these coordinates every step is just times two. The system did not change, only how we look at it. Koopman showed that such coordinates always exist, though we may need many of them. Once the rule is a single multiplication, everything is easy: predict any number of steps ahead, and read off its eigenvalues. Click. How did it become practical? Koopman’s paper was pure theory. In 2005 Igor Mezić showed that the spectrum can be computed from data. In 2010 Peter Schmid gave us dynamic mode decomposition, DMD, which gets K from recorded data with a single singular value decomposition. In 2016 Bing Brunton and colleagues ran DMD on human brain recordings and found sleep spindle networks. In 2018 Lusch, Kutz and Brunton let a deep autoencoder learn the lift. And in 2021 Adam Li and colleagues used DMD on intracranial EEG to find where seizures start, predicting 43 of 47 surgical failures, 76 percent accuracy against 48 for clinicians. So the tool is mature, and it already works on brain recordings. Next, what K and its eigenvalues look like on real EEG.', BG5))
 
@@ -184,41 +184,29 @@ def row3(win, y0, label, col):
             out += T(mx0 + 42 + j * 74, y0 + 86 + i * 30, f"{w['K'][i][j]:.2f}".replace('-', '−'), 19, 400, INK, 'middle')
     out += T(440, y0 + 180, 'least squares over all 255 pairs of steps', 14, 400, INK2)
     out += arrow(712, y0 + 100, 770, y0 + 100)
-    # zoomed piece of the complex plane near 1, same scale on both axes, so the unit circle is a gentle arc
-    zx0, zx1, zc = 790, 960, y0 + 106
-    sc_ = (zx1 - zx0) / 0.36
-    def ZX(re_): return zx0 + (re_ - 0.66) * sc_
-    def ZY(im_): return zc - im_ * sc_
-    out += R(zx0, zc - 74, zx1 - zx0, 148, '#FFFFFF', 3, f'stroke="{RULE}"')
-    out += L(zx0, zc, zx1, zc, RULE, 1)
-    arc = ' L'.join(f'{ZX(math.cos(a)):.1f},{ZY(math.sin(a)):.1f}' for a in [k * 0.01 - 0.15 for k in range(31)])
-    out += P('M' + arc, AXIS, 2) + T(ZX(1.0) - 8, zc + 68, 'unit circle', 12.5, 400, INK2, 'end')
-    out += T(zx0 + 4, zc + 68, 'zoomed in near 1', 12, 400, INK2)
     lam = sorted(w['lam'], key=lambda z: (abs(z[1]) < 1e-6, -z[1]))  # pair first (upper, lower), then the real one
     def nm(n, size): return f'λ<tspan baseline-shift="sub" font-size="{round(size * 0.68, 1)}">{n}</tspan>'
     lam = [z for z in w['lam'] if abs(z[1]) < 1e-6] + [z for z in w['lam'] if z[1] > 1e-6] + [z for z in w['lam'] if z[1] < -1e-6]
     for k, (re_, im_) in enumerate(lam):
         r = math.hypot(re_, im_); f = abs(math.atan2(im_, re_)) * E3['fs'] / (2 * math.pi)
         osc = abs(im_) > 1e-6; hot = osc and win == 'seizure'; col = ACC if hot else (SLATE if osc else INK2)
-        out += C(round(ZX(re_), 1), round(ZY(im_), 1), 6, col)
-        out += T(round(ZX(re_), 1) - 10, round(ZY(im_) + (5 if not osc else (-8 if im_ > 0 else 18)), 1), nm(k + 1, 14), 14, 600, col, 'end')
         sign = '+' if im_ >= 0 else '−'
         val = f'{re_:.2f}' if not osc else f'{re_:.2f} {sign} {abs(im_):.2f}i'
-        yy = y0 + 52 + k * 46
-        out += T(976, yy, f'{nm(k + 1, 16.5)} = {val}', 16.5, 600 if hot else 400, ACC_T if hot else INK)
-        out += T(976, yy + 19, f'r = {r:.2f}, ' + (f'{f:.1f} Hz' if osc else 'no rhythm'), 13.5, 400, ACC_T if hot else INK2)
+        yy = y0 + 62 + k * 44
+        out += T(800, yy, f'{nm(k + 1, 19)} = {val}', 19, 600 if hot else 400, ACC_T if hot else INK)
+        out += T(1000, yy, f'r = {r:.2f}, ' + (f'{f:.1f} Hz' if osc else 'no rhythm'), 15, 400, ACC_T if hot else INK2)
     return out
-g += row3('before', 30, 'Before onset, 4 s of EEG', INK2)
-g += F(0, L(0, 236, 1120, 236, RULE, 1) + row3('seizure', 246, 'In the seizure, 4 s of EEG', ACC_T))
-g += F(1, T(0, 466, 'Same recipe, different K: in the seizure the two oscillating eigenvalues move out from r = 0.74 to 0.92, toward the circle.', 18, 600, ACC_T))
-slide('On real EEG: 3 channels give a 3 × 3 matrix K, and K gives 3 eigenvalues', SVG(g), mark='The idea, worked',
+g += '<g class="fragment fade-out" data-fragment-index="2">' + row3('before', 24, 'Before onset, 4 s of EEG', INK2) + '</g>'
+g += F(2, row3('seizure', 24, 'In the seizure, 4 s of EEG', ACC_T))
+slide('On real EEG: data, then K, then eigenvalues | 3 channels give a 3 × 3 matrix K, and K gives 3 eigenvalues', SVG(g), mark='The idea, worked',
+      html_=demo('move3', 0, 222, 1130, 248) + steps(3),
       ref='CHB-MIT chb01 file 03, channels FP1-F7, FP2-F8, T8-P8, 1 to 25 Hz, 64 samples per second, DMD: K = X′ X⁺',
-      notes=withbg('Let me make this concrete with real EEG. Take three channels and a four second window. At every time point the three electrodes give three numbers, so the state is a vector of three numbers. Step two: find one three by three matrix K so that the next vector is approximately K times the current one, for all 255 pairs of neighboring time points. That is a least squares fit, and it is exactly what DMD does. Here are the nine numbers of K before the seizure. Step three: a three by three matrix has three eigenvalues, lambda one, two and three. Lambda one is a real number: no oscillation. Lambda two and three are complex and mirror each other, so they share a radius, 0.74, and a frequency. Together they make one rhythm, well inside the circle: it fades quickly. Click. Same recipe, four seconds inside the seizure. Different data, so a different K, and now lambda two and three have radius 0.92, close to the circle: a rhythm that lasts. Click. That is the whole pipeline: data, then K, then eigenvalues. Next, what one eigenvalue means.', BG5b))
+      notes=withbg('Let me make this concrete with real EEG. Take three channels and a four second window before the seizure. At every time point the three electrodes give three numbers, so the state is a vector of three numbers. Step two: find one three by three matrix K so that the next vector is approximately K times the current one, for all 255 pairs of neighboring time points. That is a least squares fit, and it is exactly what DMD does. Step three: a three by three matrix has three eigenvalues, lambda one, two and three. Click. Here they are on the unit circle. All three sit just inside, close to one. Distance from the center tells how long a rhythm lasts, the angle tells how fast it oscillates. Click. Let me zoom in near one. Lambda one sits on the axis: a real number, no oscillation, a slow drift. Lambda two and three are mirror images, one above and one below: together they are one rhythm, with radius 0.74. Click. Now the same recipe on four seconds inside the seizure. The numbers on top change, and on the circle, lambda two and three move outward to 0.92, and turn a little. Outward means the rhythm rings about three and a half times longer before it dies out. In the seizure, one rhythm takes over and keeps going. Lambda one barely moves.', BG5b))
 
 # 6. what one eigenvalue means (demos.js REG.eig)
 g = T(0, 414, 'Every step, the mode is multiplied by r and turned by θ:  λ = r · e^(iθ).', 20, 400, INK)
 g += T(0, 446, 'For EEG sampled 256 times a second, θ = 0.35 is a 14 Hz rhythm. r close to 1 means the rhythm lasts.', 18, 400, INK2)
-slide('Each eigenvalue λ of K is one rhythm: its angle θ sets the speed, its radius r how long it lasts', SVG(g), mark='The idea, live',
+slide('Each eigenvalue of K is one rhythm | Its angle θ sets how fast it oscillates, its radius r how long it lasts', SVG(g), mark='The idea, live',
       html_=demo('eig', 0, 0, 1130, 385) + steps(4),
       ref='Computed live in the browser',
       notes=withbg('What is an eigenvalue, concretely? Take one eigenvalue lambda of K and draw it on the complex plane, here the orange dot. It has two numbers. The radius r, its distance from the center, and the angle theta. Each time step, the corresponding mode is multiplied by r and rotated by theta. On the right is what that mode looks like over time. Right now r is 0.93, inside the circle: the oscillation fades, by seven percent per step. Click. Put r exactly on the circle: the rhythm neither grows nor fades, it goes on forever. Click. Push it outside: it grows, an unstable rhythm. Click. Now open the angle: the rhythm oscillates faster. The angle is the frequency. With EEG sampled 256 times a second, an angle of 0.35 is about a 14 hertz rhythm. Click. A real K has many eigenvalues, and the signal is the sum of their modes. That is all you need to read a Koopman spectrum: angle is frequency, radius is persistence. You can drag the dot yourself.', BG6))
@@ -226,7 +214,7 @@ slide('Each eigenvalue λ of K is one rhythm: its angle θ sets the speed, its r
 # 7. live on real EEG (demos.js REG.dmd)
 g = T(0, 410, 'How: take 4 s of EEG, fit the matrix K that best predicts each sample from the previous 10, plot its 10 eigenvalues.', 18, 400, INK2)
 g += F(0, T(0, 446, 'At onset the strongest rhythm locks in and moves to the circle. Before onset, nothing stands out. That is the hard part.', 19, 600, ACC_T))
-slide('Live on real EEG: refit K every half second and watch its eigenvalues as a seizure begins', SVG(g), mark='The idea, live',
+slide('Live on real EEG: the eigenvalues as a seizure begins | K is refit every half second on a 4 s window', SVG(g), mark='The idea, live',
       html_=demo('dmd', 0, 0, 1130, 385),
       ref='CHB-MIT chb01 file 03, channel T8 to P8, 4 s windows, delay embedded DMD of order 10, computed live in your browser from the real recording',
       notes='Now the same reading on real data, computed live in the browser from the actual recording. Top left is one EEG channel, 50 seconds before the seizure and 40 after. The orange box is a four second window that slides along. For each window we fit K, the matrix that best predicts each sample from the ten before it. That is a small version of DMD. K has ten eigenvalues, drawn on the circle, and since they come in mirror pairs, that is five rhythms, listed on the right with their frequency and radius. The big orange pair is the strongest rhythm, the one carrying the most power. Below the trace I track its radius over time. Watch the onset. The seizure rhythm takes over, around three hertz in this child, and its radius jumps toward one: a rhythm that persists. Click. But look before the onset. Nothing stands out. The spectrum clearly sees the seizure. Seeing it coming is the hard part, and that is why we learn the lift instead of fixing it by hand.')
@@ -248,6 +236,6 @@ g += T(0, 352, 'In plain words: 10 s of EEG in, probability of “30 minutes bef
 g += IMG(0, 380, 60, 60, 'figs/people/steven-brunton.jpg', 4) + IMG(68, 380, 60, 60, 'figs/people/nathan-kutz.jpg', 4)
 g += T(144, 404, 'Builds on deep Koopman networks', 17, 600, INK) + T(144, 428, 'Lusch, Kutz, Brunton, Nat. Commun. 2018', 15, 400, INK2)
 g += F(3, keybox(600, 386, 520, f'Loss = reconstruction + {kw("3 step prediction")} + class', 19))
-slide('KSNet learns the lift and K from EEG, keeps the useful rhythms, and classifies', SVG(g), mark='Our method', status='pub',
+slide('KSNet learns the lift and K from EEG | then keeps the useful rhythms and classifies', SVG(g), mark='Our method', status='pub',
       ref='Chen, Sun, Chen, Lu, KSNet, IEEE BIBM 2026, Fig. 2 | Lusch, Kutz, Brunton, Nat. Commun. 2018',
       notes='This is KSNet, the figure from our paper. In plain words: ten seconds of EEG go in, and out comes the probability that this segment lies in the thirty minutes before a seizure. Four parts. One: within the segment we slide a short window, and the encoder phi lifts each snapshot into the latent space, for all 23 channels. Click. Two: one full matrix K moves the latent state forward in time. It is a full matrix, not a diagonal one, so modes can couple and rotate. During training K must predict three steps ahead, and the decoder psi turns each prediction back into EEG and checks it against what really happened. Click. Three: every eigenvalue of K has a frequency, as we just saw. A soft band with learned edges decides which modes to keep. Click. Four: a small convolutional network reads the kept modes and classifies. Everything is trained together, with one loss: reconstruct the input, predict three steps ahead, and classify. Siji Chen and Yanshen Sun built it, on the deep Koopman networks of Lusch, Kutz and Brunton.')

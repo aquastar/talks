@@ -433,6 +433,58 @@
       draw: function () { sweep = N; draw(); } };
   };
 
+  // ===== D6: the three eigenvalues of the real 3x3 K, one circle, zoom in, then watch them move into the seizure =====
+  REG.move3 = function (el) {
+    var E = root.CHB01_3CH, fs = E.fs, c = canvasFor(el), g = c.g, W = c.w, H = c.h, raf = 0, live = false;
+    function order(l) { return [l.filter(function (z) { return Math.abs(z[1]) < 1e-6; })[0], l.filter(function (z) { return z[1] > 1e-6; })[0], l.filter(function (z) { return z[1] < -1e-6; })[0]]; }
+    var A = order(E.win.before.lam), B = order(E.win.seizure.lam);
+    var vx0 = 30, vx1 = 430, vy0 = 6, vy1 = H - 6, ox = (vx0 + vx1) / 2, oy = (vy0 + vy1) / 2;
+    var FULL = { cr: 0, ci: 0, s: (vy1 - vy0) / 2.4 }, ZOOM = { cr: 0.84, ci: 0, s: (vx1 - vx0) / 0.36 };
+    var view = { cr: 0, ci: 0, s: FULL.s }, goalV = FULL, mix = 0, goalMix = 0, shown = 0, goalShown = 0, step = -1;
+    function P(z) { return [ox + (z[0] - view.cr) * view.s, oy - (z[1] - view.ci) * view.s]; }
+    function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+    function rf(z) { return [Math.hypot(z[0], z[1]), Math.abs(Math.atan2(z[1], z[0])) * fs / (2 * Math.PI)]; }
+    var NAMES = ['λ1', 'λ2', 'λ3'];
+    function draw() {
+      g.clearRect(0, 0, W, H);
+      g.save(); g.beginPath(); g.rect(vx0, vy0, vx1 - vx0, vy1 - vy0); g.clip();
+      g.fillStyle = '#FFFFFF'; g.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
+      var o = P([0, 0]); line(g, vx0, o[1], vx1, o[1], C.rule, 1); line(g, o[0], vy0, o[0], vy1, C.rule, 1);
+      g.beginPath(); g.arc(o[0], o[1], view.s, 0, 2 * Math.PI); g.strokeStyle = C.axis; g.lineWidth = 2; g.stroke();
+      if (shown > 0.02) {
+        if (mix > 0.02) A.forEach(function (z, k) { var p = P(z), q = P(lerp(A[k], B[k], mix)); dot(g, p[0], p[1], 5, C.axis, shown); if (k) { g.globalAlpha = mix; line(g, p[0], p[1], q[0], q[1], C.acc, 1.5, [4, 3]); g.globalAlpha = 1; } });
+        A.forEach(function (z, k) {
+          var q = P(lerp(A[k], B[k], mix)), col = k ? (mix > 0.5 ? C.acc : C.slate) : C.ink2;
+          dot(g, q[0], q[1], 7, col, shown);
+          g.globalAlpha = shown; txt(g, NAMES[k], q[0] - 10, q[1] + (k === 2 ? 20 : -10), 16, col, 'right', 600); g.globalAlpha = 1;
+        });
+      }
+      g.restore();
+      g.strokeStyle = C.rule; g.lineWidth = 1; g.strokeRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
+      txt(g, view.s > 300 ? 'zoomed in near 1, the circle is the arc' : 'the unit circle', vx0 + 8, vy1 - 10, 13, C.ink2);
+      var tx = 470, y = 28;
+      txt(g, 'How to read the circle', tx, y, 18, C.ink, 'left', 600);
+      txt(g, 'farther from the center: the rhythm lasts longer', tx, y + 28, 17, C.ink2);
+      txt(g, 'larger angle: the rhythm is faster', tx, y + 52, 17, C.ink2);
+      if (step >= 0) txt(g, mix > 0.5 ? 'Gray dots: before onset. Orange: in the seizure.' : 'Before onset', tx, y + 94, 17, mix > 0.5 ? C.accT : C.ink, 'left', 600);
+      if (step >= 2 && mix > 0.6) {
+        var ra = rf(A[1])[0], rb = rf(B[1])[0], la = Math.log(0.5) / Math.log(ra), lb = Math.log(0.5) / Math.log(rb);
+        txt(g, 'λ2, λ3 move outward, ' + ra.toFixed(2) + ' to ' + rb.toFixed(2) + ': the rhythm rings ' + (lb / la).toFixed(1) + '× longer', tx, y + 124, 17, C.accT, 'left', 600);
+        txt(g, 'and turn a little: ' + rf(A[1])[1].toFixed(1) + ' to ' + rf(B[1])[1].toFixed(1) + ' Hz, a bit faster', tx, y + 150, 17, C.accT);
+        txt(g, 'λ1 barely moves: the slow, non oscillating part stays', tx, y + 176, 17, C.ink2);
+      }
+    }
+    function loop() {
+      if (!live) return;
+      view.cr += (goalV.cr - view.cr) * 0.08; view.ci += (goalV.ci - view.ci) * 0.08; view.s += (goalV.s - view.s) * 0.08;
+      mix += (goalMix - mix) * 0.05; shown += (goalShown - shown) * 0.1;
+      draw(); raf = requestAnimationFrame(loop);
+    }
+    return { start: function () { if (!live) { live = true; loop(); } }, stop: function () { live = false; cancelAnimationFrame(raf); },
+      step: function (f) { step = f; goalShown = f >= 0 ? 1 : 0; goalV = f >= 1 ? ZOOM : FULL; goalMix = f >= 2 ? 1 : 0; },
+      draw: function () { step = 2; shown = 1; mix = 1; view = { cr: ZOOM.cr, ci: ZOOM.ci, s: ZOOM.s }; draw(); } };
+  };
+
   // ---------- wiring to Reveal ----------
   var LIVE = [];
   function init() {

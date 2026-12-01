@@ -125,6 +125,7 @@ def steps(n):
 
 # ---------------- section ----------------
 SLIDES = []
+TITLES = []
 STATUS = {'pub': 'Published, BIBM 2026', 'prog': 'In progress', 'pre': 'Exploratory, post hoc'}
 
 def slide(title, svg, mark='', status='', ref='', notes='', cls='', html_=''):
@@ -133,7 +134,10 @@ def slide(title, svg, mark='', status='', ref='', notes='', cls='', html_=''):
     rf = f'<div class="ref">{ref}</div>' if ref else ''
     nt = f'<aside class="notes">{notes}</aside>' if notes else ''
     c = f' class="{cls}"' if cls else ''
-    SLIDES.append(f'<section{c}>{mk}<h2>{title}</h2>{st}{svg}{html_}{rf}{nt}</section>')
+    title, _, sub = title.partition(' | ')
+    sb = f'<div class="sub">{sub}</div>' if sub else ''
+    TITLES.append(title)
+    SLIDES.append(f'<section{c}>{mk}<h2>{title}</h2>{sb}{st}{svg}{html_}{rf}{nt}</section>')
 
 def bslide(title, svg, ref='', notes='', status=''):
     st = f'<span class="status">Our work · {STATUS[status]}</span>' if status else ''
@@ -175,14 +179,14 @@ sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, pre)), 
 sp += T(px_(100), py_(-80), 'gap above 76 Hz', 14, 400, INK2, 'middle')
 g += F(1, sp)
 g += F(2, keybox(0, 400, 1120, f'Best of 11 baselines on both datasets, and a spectrum that {kw("differs by phase")}. That was the paper.'))
-slide('In the paper, KSNet beat eleven baselines and learned phase specific spectra', SVG(g), mark='Results', status='pub',
+slide('In the paper, KSNet beat eleven baselines | and learned spectra that differ by phase', SVG(g), mark='Results', status='pub',
       ref='Chen, Sun, Chen, Lu, KSNet, IEEE BIBM 2026, Table I, Fig. 3 (curves redrawn from the figure) and Fig. 4',
       notes='The published results. Segment level five fold cross validation, 23 CHB-MIT and 13 SIENA patients. KSNet 0.87 and 0.90, the best baseline ShallowConvNet 0.80 and 0.85, five of eleven baselines shown. Mode selection raises F1 from 0.69 to 0.81 on CHB-MIT. Click: interpretability. One model trained only on pre-ictal segments, one only on inter-ictal. Their spectra differ, most above 76 Hz, where inter-ictal modes fade much faster. Click: that was the end of the paper. Then we got curious.')
 
 # 8. live demo: a clock that never sees EEG
 g = ''
 g += F(3, keybox(0, 410, 1120, f'A predictor must beat its own {kw("fake seizure times")}. A clock cannot.'))
-slide('A model that sees only the clock can look like a seizure predictor', SVG(g), mark='After the paper, live',
+slide('A clock alone can look like a seizure predictor | A simulated model that never sees EEG, under four tests', SVG(g), mark='After the paper, live',
       html_=demo('leak', 0, 0, 1130, 395) + steps(3),
       ref='Simulation computed live: 4 days of 5 min segments, 8 seizures mostly at night, a nearest neighbor model on time only',
       notes='A thought experiment, computed live. Four days of recording cut into five minute segments, eight seizures, most at night. The model never sees EEG, only when each segment was recorded. Click: shuffle the segments at random into train and test, the usual practice. AUC about 1.0, because every test segment has training neighbors from the same seizure. Click: train only on the past. It collapses to chance. Click: give it the hour of the day instead. Now 0.61, it looks like a weak predictor. Click: move every seizure by a whole day. It scores the same. That is a shortcut, not a predictor.')
@@ -209,7 +213,7 @@ for name, vals, col, sw, off in series:
     lad += T(XL[0] - 12, round(ly(vals[0]) + 5, 1), f'{vals[0]:.2f}', 14, 400, INK2, 'end')
 g += F(1, lad + T(660, 14, 'Make the split stricter, step by step', 15, 400, INK2))
 g += F(2, keybox(0, 400, 1120, f'Every EEG method loses {kw("0.28 to 0.53")} AUC. A random split measures neighbors in time.'))
-slide('On real data, a model with no EEG scores 0.98 under a random split', SVG(g), mark='After the paper',
+slide('No EEG at all, and still AUC 0.98 | On real data, when the segments are split at random', SVG(g), mark='After the paper',
       ref='Our follow up, 17 CHB-MIT and 12 SIENA patients, preregistered predictions A1 to A3 all held, details in backup',
       notes='Now the real data, not a simulation. Same CHB-MIT labels, every clip. Two numbers per segment, time of day and position in the recording file, and no EEG at all: 0.98. Higher than every EEG model, including our published 0.87, which used its own sample. SIENA, 0.88. And our paper had the hint already: leave one patient out, 0.48 and 0.57. Click: make the split stricter. Leave out whole seizures, then train only on the past. The no EEG model falls to 0.56. Click: so do all EEG methods, by 0.28 to 0.53. The random split was measuring neighbors in time.')
 
@@ -230,7 +234,7 @@ for k, (a, b, v1, l1, v2, l2) in enumerate(cards):
            + T(x + 18, 240, v1, 36, 400, INK) + T(x + 18, 266, l1, 14, 400, INK2)
            + T(x + 190, 240, v2, 36, 400, FAIL if k < 2 else INK) + T(x + 190, 266, l2, 14, 400, INK2))
 g += F(3, quote(28, 336, Q['andrzejak']['lines'], Q['andrzejak']['who'], 19))
-slide('With fake seizure times as a control, the strict test caught three shortcuts we had trusted', SVG(g), mark='A stricter test', status='prog',
+slide('Fake seizure times caught three shortcuts | Each looked fine until it was tested against fake seizure times', SVG(g), mark='A stricter test', status='prog',
       ref='Andrzejak et al., Phys. Rev. E 2003 | Burrello et al. 2019 (SWEC) | SeizeIT2, OpenNeuro ds005873',
       notes='So we rebuilt the test. Train on the past only. Count seizures at least four hours apart and warn five to 35 minutes ahead. Calibrate on held out data. And Andrzejak 2003: move seizure times by whole days and demand the method does worse. Click: a cycle model on SWEC looked fine at 0.556, but scores 0.563 on fake seizures. Daily rhythm. Click: on SeizeIT2 a model with no EEG reached 0.659, 0.666 on fakes. Recording structure. Click: our own CHB-MIT baseline fell from 0.667 to 0.589 with honest calibration. Click: the rule from 2003, still the right one.')
 
@@ -256,7 +260,7 @@ for k, (name, sub_, vals) in enumerate(dsets):
 g += L(0, 300, 1110, 300, INK, 1.5)
 g += T(0, 330, 'Calibrated AUC, 0.5 is chance. Bold: best per dataset. On CHB-MIT only the CNN passes the fake seizure gate, so no winner.', 15.5, 400, INK2)
 g += F(1, keybox(0, 400, 1120, f'No method wins everywhere, and the {kw("foundation model")} does not rescue it'))
-slide('Under the strict test, every method sits between 0.48 and 0.64, deep models included', SVG(g), mark='A stricter test', status='prog',
+slide('Under the strict test, everything scores 0.48 to 0.64 | Deep models and a foundation model included', SVG(g), mark='A stricter test', status='prog',
       ref='Wang et al., CBraMod, ICLR 2025 | our round 11, held out calibration, shared windows and fake seizures',
       notes='The honest level. Three datasets, four kinds of model, one strict test. On SeizeIT2, 73 patients with two channels behind the ear, the Koopman feature is best at 0.62. On SWEC intracranial, the CNN at 0.64. On CHB-MIT nothing is reliably above chance. Click: no method wins everywhere. And the EEG foundation model, which our paper listed as future work, does not rescue it.')
 
@@ -273,7 +277,7 @@ g += F(2, bignum(890, 80, '+0.023', 'over the identical feature', 'built without
 g += F(2, T(890, 176, '90% CI +0.004 to +0.041', 14.5, 400, INK2) + T(890, 198, 'Holm p 0.046, preregistered', 14.5, 400, INK2)
        + T(890, 220, 'on fake seizures: −0.020', 14.5, 400, INK2))
 g += F(3, keybox(0, 400, 1120, f'Koopman does not need to win alone: it {kw("adds")} to a CNN and a foundation model'))
-slide('Plugged into a CNN and a foundation model, the Koopman feature still adds', SVG(g), mark='Where Koopman helps', status='prog',
+slide('As a plug-in, the Koopman feature still adds | Added to a CNN and a foundation model', SVG(g), mark='Where Koopman helps', status='prog',
       ref='Our round 11, preregistered, development set (these patients were seen in earlier rounds)',
       notes='So we stopped asking Koopman to win alone. Each system averages calibrated scores, nothing to fit. The Koopman feature is the leading DMD eigenvalue of band power, relative to the same patient two hours earlier. Click: added to CNN plus foundation model, 0.594. Click: against the identical feature without Koopman, plus 0.023, interval above zero, Holm p 0.046, preregistered, and it does worse on fake seizures, as it should. Caveat: these patients were seen in earlier rounds. Click.')
 
@@ -291,7 +295,7 @@ for gi, (name, n_, vals) in enumerate(grp):
 g += F(2, keybox(0, 300, 1120, f'With one seizure to learn from, Koopman leads the CNN by {kw("0.10")}'))
 g += F(3, T(0, 392, 'Why it fits: an eigenvalue relative to the same patient two hours ago has no units and needs almost no labels.', 17, 400, INK)
        + T(0, 420, 'Split after the fact, 11 SWEC patients do not repeat it. Confirmation: HUP Phase II, 42 patients with 2 or more lead seizures.', 15, 400, INK2))
-slide('The fewer seizures a patient has, the more the Koopman feature helps', SVG(g), mark='Where Koopman helps', status='pre',
+slide('Fewer seizures to learn from, more Koopman helps | Exploratory, the split was made after the fact', SVG(g), mark='Where Koopman helps', status='pre',
       ref='Our analysis of round 11 scores, split after the fact. Confirmation on HUP Phase II (ieeg.org) is being set up',
       notes='The most interesting pattern, flagged as exploratory. Split SeizeIT2 patients by how much the model could learn from. One seizure before testing, 41 patients: Koopman 0.57, the CNN 0.47, below chance. Click: with two or more, the gap closes. Click: one seizure is the common clinical case, a new patient. Click: why it makes sense. An eigenvalue relative to the patient two hours ago has no units and needs almost no labels. We split after seeing the data, so it is a hypothesis, now under test on 42 HUP intracranial patients.')
 
@@ -303,7 +307,7 @@ g += F(0, quote(712, 128, Q['maturana']['lines'], Q['maturana']['who'], 17) + qu
 g += F(1, L(700, 250, 1120, 250, RULE) + T(700, 276, 'Ours, 120 scalp patients (SeizeIT2)', 16.5, 600, INK) + T(700, 298, 'last 10 min z = −0.13, fake seizures −0.10', 15.5, 400, INK))
 g += F(2, T(700, 334, 'Ours, 13 intracranial patients (SWEC)', 16.5, 600, INK) + T(700, 356, 'moves before onset, +0.27, but up', 15.5, 400, INK) + T(700, 376, 'in only 31% of patients', 15.5, 400, INK))
 g += F(3, keybox(0, 410, 1120, f'No common tipping point. Changes are {kw("patient specific")}, and visible only inside the skull.'))
-slide('Before seizures the spectrum does not tip toward instability, at least not for everyone', SVG(g), mark='What the spectrum says',
+slide('No common tipping point before seizures | The spectrum does not tip toward instability, at least not for everyone', SVG(g), mark='What the spectrum says',
       html_=demo('tip', 0, 100, 660, 300),
       ref=Q['scheffer']['ref'] + ' | Maturana et al., Nat. Commun. 2020 | Wilkat, Rings, Lehnertz, Chaos 2019',
       notes='Back to the demo from the start, where nothing happened before onset. There is a famous reason to expect something. Scheffer and colleagues: before a tipping point, a system recovers slowly from small kicks. Watch the ball. Click: the valley flattens, kicks linger, and the leading eigenvalue creeps toward one. Maturana 2020 found it a reliable indicator in long intracranial recordings, Wilkat, Rings and Lehnertz found no evidence before 105 seizures. Click: in 120 scalp patients we see nothing beyond fake seizure times. Click: inside the skull the eigenvalue does move, but up in only a third of patients. Click: both camps may be right. Changes exist, they are individual.')
@@ -327,7 +331,7 @@ for k, (lab, a, b) in enumerate(rows):
     g += F(0 if k < 2 else 1, T(560, y + 18, f'{a:.2f}', 19, 600 if k == 2 else 400, INK, 'middle') + T(820, y + 18, f'{b:.2f}', 19, 600 if k == 2 else 400, INK, 'middle'))
 g += T(960, 300, 'electrode level AUC', 14.5, 400, INK2) + T(960, 320, 'for the onset zone', 14.5, 400, INK2)
 g += F(2, keybox(0, 400, 1120, f'Richer lifts {kw("tie")} with fragility: the operator matters more than the observables'))
-slide('KSNet, neural fragility and DMD are one operator family, useful beyond prediction', SVG(g), mark='What the spectrum says',
+slide('KSNet, neural fragility and DMD: one operator family | Useful beyond prediction, for finding where seizures start', SVG(g), mark='What the spectrum says',
       ref='Schmid, J. Fluid Mech. 2010 | Li et al., Nat. Neurosci. 2021 | OpenNeuro ds004100, ds003029',
       notes='One connection I find useful. Dynamic mode decomposition, from fluid dynamics, fits a linear operator with the identity as observables. Neural fragility, Li and colleagues 2021, is windowed DMD on intracranial EEG and it localizes the seizure onset zone, in their data better than clinicians at predicting surgical failure. KSNet is the same operator with learned observables. Click: our open rebuild of fragility, 0.81 on 56 HUP patients against 0.79 for line length, and 0.72 on 29 external patients. Click: a richer Koopman lift, 0.81 and 0.73, a tie. Click: the operator does most of the work.')
 
@@ -365,7 +369,7 @@ for k, (h, items) in enumerate(cols):
             g += T(x + 22, 100 + j * 62, it[cut + 1:], 17, 400, INK)
 g += T(0, 300, 'Talk to us: long intracranial cohorts, and anyone running seizure forecasting trials.', 18, 400, INK2)
 SLIDES.append(f'''<section class="close"><span class="mark">Close</span>
-  <h2>Koopman spectra help most where labels are scarce, if the test is honest</h2>
+  <h2>Koopman helps most where labels are scarce</h2><div class="sub">if the test is honest</div>
   {SVG(g)}
   <div class="qr">{qr_svg}<div class="qr-cap">Slides: scan, or zhiqian.ai, then Talks</div></div>
   <div class="ref">Andrzejak et al., Phys. Rev. E 2003 | Trefethen et al., Science 1993 | Liang et al., IEEE JBHI 2023 | Cook et al., Lancet Neurol. 2013</div>
@@ -417,8 +421,9 @@ html,body,.reveal-viewport{{background:{BG} !important}}
 .reveal .slides{{text-align:left}}
 .reveal .slides section{{padding:0 !important;height:720px;box-sizing:border-box}}
 .reveal .slides>section,.reveal .slides>section>section{{top:0 !important}}
-.reveal h2{{position:absolute;top:46px;left:64px;right:250px;margin:0 !important;font-family:{FONT} !important;font-weight:400 !important;font-size:40px !important;
+.reveal h2{{position:absolute;top:46px;left:64px;right:56px;white-space:nowrap;margin:0 !important;font-family:{FONT} !important;font-weight:400 !important;font-size:40px !important;
   line-height:1.12;color:{INK} !important;text-transform:none !important;letter-spacing:0 !important;text-wrap:balance}}
+.reveal .sub{{position:absolute;top:102px;left:66px;right:56px;font:400 23px/1.3 {FONT};color:{INK2};text-wrap:balance}}
 .reveal .mark{{position:absolute;top:18px;left:66px;font:400 13px/1 {FONT};color:{INK2};text-transform:uppercase;letter-spacing:.14em}}
 .reveal .status{{position:absolute;top:14px;right:44px;background:{ACC};color:#fff;border-radius:4px;padding:6px 12px;font:700 14px/1 {FONT};text-transform:uppercase;letter-spacing:.1em}}
 .reveal svg.fig{{position:absolute;top:168px;left:50px;width:1180px;height:470px;overflow:visible}}
@@ -490,6 +495,14 @@ for sec_ in re.findall(r'<section[^>]*>(?:(?!<section).)*?</section>', body, re.
     nf = len(set(re.findall(r'data-fragment-index="(\d+)"', sec_)))
     assert nf <= 4, 'more than 4 fragment steps'
 
+try:
+    from PIL import ImageFont
+    _f = ImageFont.truetype(os.path.expanduser('~/.local/share/fonts/etbook-roman-lf.ttf'), 40)
+    for _t in TITLES:
+        _w = _f.getlength(re.sub(r'<[^>]+>', '', html.unescape(_t)))
+        assert _w <= 1150, f'title too long for one line ({_w:.0f} px): {_t}'
+except OSError:
+    pass
 DATA = json.load(open(os.path.join(HERE, 'chb01_03_t8p8.json')))
 page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -501,6 +514,7 @@ page = f'''<!doctype html>
 {body}
 </div></div>
 <script>window.CHB01_T8P8={json.dumps(DATA, separators=(',', ':'))}</script>
+<script>window.CHB01_3CH={json.dumps(json.load(open(os.path.join(HERE, 'chb01_3ch.json'))), separators=(',', ':'))}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/notes/notes.min.js"></script>
 <script src="demos.js"></script>
