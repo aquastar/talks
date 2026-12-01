@@ -419,23 +419,13 @@ try:
 except Exception:
     qr_svg = f'<div style="width:190px;height:190px;border:1px dashed {AXIS}"></div>'
 g = ''
-cols = [('What this talk showed', ['a learned Koopman model gives a readable spectrum', 'random splits reward the clock, fake seizure times catch it', 'Koopman helps as a plug-in, most with few seizures']),
-        ('Open, and where we want partners', ['confirm the one seizure result on 42 new patients', 'features that see transient growth, not only eigenvalues', 'spectra read online in closed loop devices'])]
-for k, (h, items) in enumerate(cols):
-    x = k * 430
-    g += T(x, 30, h, 20, 600, INK)
-    for j, it in enumerate(items):
-        cut = it.rfind(' ', 0, 40) if len(it) > 40 else len(it)
-        g += C(x + 6, 72 + j * 62, 4.5, ACC if k == 1 else AXIS) + T(x + 22, 78 + j * 62, it[:cut], 17, 400, INK)
-        if cut < len(it):
-            g += T(x + 22, 100 + j * 62, it[cut + 1:], 17, 400, INK)
-g += T(0, 300, 'Talk to us: long intracranial cohorts, and anyone running seizure forecasting trials.', 18, 400, INK2)
+for j, it in enumerate(['KSNet learns a readable spectrum of EEG', 'Tested patient by patient, every method falls near chance', 'A Koopman feature still adds 2.3% as a plug-in']):
+    g += T(0, 40 + j * 70, f'{j + 1}', 30, 600, ACC_T) + T(44, 40 + j * 70, it, 25, 400, INK)
 SLIDES.append(f'''<section class="close"><span class="mark">Close</span>
-  <h2>Koopman helps most where labels are scarce</h2><div class="sub">if the test is honest</div>
+  <h2>Koopman helps, if the test is honest</h2>
   {SVG(g)}
-  <div class="qr">{qr_svg}<div class="qr-cap">Slides: scan, or zhiqian.ai, then Talks</div></div>
-  <div class="ref">Andrzejak et al., Phys. Rev. E 2003 | Trefethen et al., Science 1993 | Liang et al., IEEE JBHI 2023 | Cook et al., Lancet Neurol. 2013</div>
-  <aside class="notes">Three things. A learned Koopman model gives a readable spectrum. A random split rewards the clock, and fake seizure times catch it. Under the honest test Koopman helps as a plug-in, most when a patient has few seizures. Open: confirm that on 42 new intracranial patients, build features that see transient growth, and read spectra online in closed loop devices, as Liang and colleagues began. If you have long intracranial cohorts or run forecasting trials, come and talk. The QR code has the slides.</aside>
+  <div class="qr">{qr_svg}<div class="qr-cap">Slides</div></div>
+  <aside class="notes">Three things. KSNet learns a readable spectrum of EEG. Tested patient by patient, on their own past, every method falls near chance, ours included. And a simple Koopman feature still adds as a plug-in. If you have long intracranial recordings or run forecasting trials, I would love to talk. The QR code has the slides. Thank you.</aside>
 </section>''')
 
 # ---------------- backups ----------------
