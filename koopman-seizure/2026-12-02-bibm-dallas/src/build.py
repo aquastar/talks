@@ -126,7 +126,7 @@ def steps(n):
 # ---------------- section ----------------
 SLIDES = []
 TITLES = []
-STATUS = {'pub': 'Published, BIBM 2026', 'prog': 'In progress', 'pre': 'Exploratory, post hoc'}
+STATUS = {'pub': 'BIBM 2026 paper', 'prog': 'In progress', 'pre': 'Exploratory, post hoc'}
 
 def slide(title, svg, mark='', status='', ref='', notes='', cls='', html_=''):
     st = f'<span class="status">Our work · {STATUS[status]}</span>' if status else ''
@@ -181,7 +181,7 @@ g += F(1, sp)
 g += F(2, keybox(0, 400, 1120, f'Best of 11 baselines on both datasets, and a spectrum that {kw("differs by phase")}. That was the paper.'))
 slide('In the paper, KSNet beat eleven baselines | and learned spectra that differ by phase', SVG(g), mark='Results', status='pub',
       ref='Chen, Sun, Chen, Lu, KSNet, IEEE BIBM 2026, Table I, Fig. 3 (curves redrawn from the figure) and Fig. 4',
-      notes='The published results. Segment level five fold cross validation, 23 CHB-MIT and 13 SIENA patients. KSNet 0.87 and 0.90, the best baseline ShallowConvNet 0.80 and 0.85, five of eleven baselines shown. Mode selection raises F1 from 0.69 to 0.81 on CHB-MIT. Click: interpretability. One model trained only on pre-ictal segments, one only on inter-ictal. Their spectra differ, most above 76 Hz, where inter-ictal modes fade much faster. Click: that was the end of the paper. Then we got curious.')
+      notes='The results in the paper. Segment level five fold cross validation, 23 CHB-MIT and 13 SIENA patients. KSNet 0.87 and 0.90, the best baseline ShallowConvNet 0.80 and 0.85, five of eleven baselines shown. Mode selection raises F1 from 0.69 to 0.81 on CHB-MIT. Click: interpretability. One model trained only on pre-ictal segments, one only on inter-ictal. Their spectra differ, most above 76 Hz, where inter-ictal modes fade much faster. Click: that was the end of the paper. Then we got curious.')
 
 # 8. live demo: a clock that never sees EEG
 g = ''
@@ -194,7 +194,7 @@ slide('A clock alone can look like a seizure predictor | A simulated model that 
 # 9. the real numbers
 g = ''
 g += T(0, 14, 'CHB-MIT, same labels, every 10 s clip. One model has no EEG at all.', 15, 400, INK2)
-rows = [('time of day + place in file, no EEG', 0.981, ACC, True), ('KSNet as published', 0.87, SLATE, False),
+rows = [('time of day + place in file, no EEG', 0.981, ACC, True), ('KSNet, as in the paper', 0.87, SLATE, False),
         ('Koopman clip summary', 0.836, AXIS, False), ('band power', 0.787, AXIS, False)]
 for k, (lab, v, col, b) in enumerate(rows):
     g += hbar(0, 34 + k * 42, lab, v, 0.4, 1.0, 230, col, b, lw=290, size=16)
@@ -215,7 +215,7 @@ g += F(1, lad + T(660, 14, 'Make the split stricter, step by step', 15, 400, INK
 g += F(2, keybox(0, 400, 1120, f'Every EEG method loses {kw("0.28 to 0.53")} AUC. A random split measures neighbors in time.'))
 slide('No EEG at all, and still AUC 0.98 | On real data, when the segments are split at random', SVG(g), mark='After the paper',
       ref='Our follow up, 17 CHB-MIT and 12 SIENA patients, preregistered predictions A1 to A3 all held, details in backup',
-      notes='Now the real data, not a simulation. Same CHB-MIT labels, every clip. Two numbers per segment, time of day and position in the recording file, and no EEG at all: 0.98. Higher than every EEG model, including our published 0.87, which used its own sample. SIENA, 0.88. And our paper had the hint already: leave one patient out, 0.48 and 0.57. Click: make the split stricter. Leave out whole seizures, then train only on the past. The no EEG model falls to 0.56. Click: so do all EEG methods, by 0.28 to 0.53. The random split was measuring neighbors in time.')
+      notes='Now the real data, not a simulation. Same CHB-MIT labels, every clip. Two numbers per segment, time of day and position in the recording file, and no EEG at all: 0.98. Higher than every EEG model, including our paper’s 0.87, which used its own sample. SIENA, 0.88. And our paper had the hint already: leave one patient out, 0.48 and 0.57. Click: make the split stricter. Leave out whole seizures, then train only on the past. The no EEG model falls to 0.56. Click: so do all EEG methods, by 0.28 to 0.53. The random split was measuring neighbors in time.')
 
 # 10. the strict test and what it caught
 g = ''
