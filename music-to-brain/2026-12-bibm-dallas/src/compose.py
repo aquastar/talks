@@ -475,31 +475,33 @@ S.append(f'''<section data-ch="5">
 
 # ---------- slides from the music medicine research (2026-12-01) ----------
 def _forest():
+    from math import erf, sqrt
+    pct = lambda d: round(50 * (1 + erf(d / sqrt(2))))
     rows = [('Pain after surgery', 0.77, True), ('Anxiety', 0.68, False), ('Pain, music played under anesthesia', 0.41, True), ('Painkiller use', 0.37, False), ('Days in hospital', 0.0, False)]
     x0, W = 330, 560
-    X = lambda v: x0 + v / 1.0 * W
+    X = lambda p: x0 + (p - 50) / 40 * W
     g = ''
-    for v, lab in [(0.2, 'small'), (0.5, 'medium'), (0.8, 'large')]:
-        g += f'<line x1="{X(v):.0f}" y1="34" x2="{X(v):.0f}" y2="330" stroke="#D7D2CB" stroke-width="1.5" stroke-dasharray="4 4"/>' + T(X(v), 24, lab, 18, MUT, 'middle')
-    g += f'<line x1="{x0}" y1="34" x2="{x0}" y2="330" stroke="#1F1E1B" stroke-width="1.5"/>'
-    for k, (lab, v, hl) in enumerate(rows):
-        y = 70 + k * 58
+    for p in (60, 70, 80, 90):
+        g += f'<line x1="{X(p):.0f}" y1="34" x2="{X(p):.0f}" y2="330" stroke="#D7D2CB" stroke-width="1.5" stroke-dasharray="4 4"/>' + T(X(p), 24, f'{p}%', 18, MUT, 'middle')
+    g += f'<line x1="{x0}" y1="34" x2="{x0}" y2="330" stroke="#1F1E1B" stroke-width="1.5"/>' + T(x0, 24, '50%', 18, INK, 'middle', 600)
+    for k, (lab, d, hl) in enumerate(rows):
+        y = 70 + k * 58; p = pct(d)
         g += T(x0 - 14, y + 7, lab, 21, INK if hl else MUT, 'end', 600 if hl else 400)
-        if v > 0:
-            g += f'<rect x="{x0}" y="{y - 14}" width="{v * W:.0f}" height="28" fill="{ACC if hl else SLATE}" rx="2"/>' + T(X(v) + 10, y + 7, f'{v:.2f}', 19, INK, 'start', 600)
+        if d > 0:
+            g += f'<rect x="{x0}" y="{y - 14}" width="{X(p) - x0:.0f}" height="28" fill="{ACC if hl else SLATE}" rx="2"/>' + T(X(p) + 10, y + 7, f'{p}%', 20, INK, 'start', 600)
         else:
-            g += T(x0 + 10, y + 7, 'no change', 19, MUT, 'start')
-    g += T(x0 + W / 2, 358, 'how much music lowers it (effect size, standard deviations)', 17, MUT, 'middle')
-    return svgfig(920, 370, g, 900)
+            g += T(x0 + 10, y + 7, '50%, no change', 19, MUT, 'start')
+    g += T(x0 + W / 2, 358, 'the average patient with music did better than this share of patients without it (50% = no effect)', 16, MUT, 'middle')
+    return svgfig(940, 370, g, 900)
 S.append(sec(1, 'Music lowers pain after surgery, even when the patient is asleep',
     '<div style="display:flex;gap:16px;align-items:center">' + img('photo_hospital_headphones.jpg', 220, 'Hospital ward around 1926, patients on headphones').replace('max-height:340px', 'height:330px') + '<div style="flex:1">' + _forest() + '</div>'
     + '<div style="flex:0 0 250px;display:flex;flex-direction:column;gap:10px">' + ''.join(
         f'<div style="background:#F4F1EC;border-radius:4px;padding:8px 12px;text-align:left;font-family:et-book,Georgia,serif"><div style="font-size:26px;font-weight:600;color:#C45200">{b_}</div><div style="font-size:16px;color:#1F1E1B;line-height:1.3">{d_}</div></div>'
-        for b_, d_ in [('92 trials', 'and 7,385 patients'), ('10 points less pain', 'and 21 points less anxiety, on a 0 to 100 scale')]) + '</div></div>'
+        for b_, d_ in [('2 reviews', '73 and 92 trials, the larger with 7,385 patients'), ('10 points less pain', 'and 21 less anxiety on a 0 to 100 scale, in the larger review')]) + '</div></div>'
     + '<p style="font-family:et-book,Georgia,serif;font-size:15px;color:#5F5D50;margin:2px 0 0 4px;text-align:left">Hospital radio on headphones, Berlin, about 1926</p>'
     + keybox('Yet in both meta analyses, ' + kw('which music') + ' was played barely mattered.', None, '.2em'),
     ref(a('Hole et al., Lancet 2015', 'https://doi.org/10.1016/S0140-6736(15)60169-6') + ': 73 RCTs, music reduces postoperative pain, anxiety and analgesic use', a('Kühlmann et al., Br J Surg 2018', 'https://doi.org/10.1002/bjs.10853') + ': 92 RCTs, 7,385 patients, effect holds under general anesthesia'),
-    'The strongest evidence in all of music medicine. Right column: Kühlmann pooled 92 trials and 7,385 patients and translated the effect into 10 mm less pain and 21 mm less anxiety on a 100 mm visual analog scale, and Hole found patient satisfaction up by 1.09 standard deviations. Hole and colleagues, Lancet 2015, 73 randomized trials: music lowers pain after surgery, standardized mean difference minus 0.77, anxiety minus 0.68, painkiller use minus 0.37, and patients were more satisfied, but days in hospital did not change. Kuhlmann 2018, 92 trials and 7,385 patients: the effect on pain holds even under general anesthesia, minus 0.41, when the patient cannot consciously listen. Then the catch, on the box: neither meta analysis found that the choice of music, or its timing, mattered. So we do not know what the active ingredient is. Effect sizes are in standard deviation units, a dash means no confidence interval shown here. The photo: patients on hospital radio headphones in Berlin around 1926, music for patients is a century old. Photo: unknown photographer, DGPT collection, Wikimedia Commons, CC BY-SA 4.0.'))
+    'The strongest evidence in all of music medicine. How to read the bars: each effect size is turned into the share of patients without music that the average patient with music beat, 50 percent means no effect. Pain after surgery, effect size 0.77, becomes 78 percent, anxiety 0.68 becomes 75, pain with music under general anesthesia 0.41 becomes 66, painkiller use 0.37 becomes 64. The first four come from Hole 2015 except the anesthesia bar, which is from Kühlmann 2018. Right column: Kühlmann pooled 92 trials and 7,385 patients and translated the effect into 10 mm less pain and 21 mm less anxiety on a 100 mm visual analog scale, and Hole found patient satisfaction up by 1.09 standard deviations. Hole and colleagues, Lancet 2015, 73 randomized trials: music lowers pain after surgery, standardized mean difference minus 0.77, anxiety minus 0.68, painkiller use minus 0.37, and patients were more satisfied, but days in hospital did not change. Kuhlmann 2018, 92 trials and 7,385 patients: the effect on pain holds even under general anesthesia, minus 0.41, when the patient cannot consciously listen. Then the catch, on the box: neither meta analysis found that the choice of music, or its timing, mattered. So we do not know what the active ingredient is. Effect sizes are in standard deviation units, a dash means no confidence interval shown here. The photo: patients on hospital radio headphones in Berlin around 1926, music for patients is a century old. Photo: unknown photographer, DGPT collection, Wikimedia Commons, CC BY-SA 4.0.'))
 def _pairs():
     rows = [('Tinnitus', 'notched music', 'Tinnitus quieter', '8 vs 8 people, 12 months, PNAS 2010', '100 people, double blind, 2016'),
             ('Autism', 'music therapy', 'Communication up, d = 0.34', '+4.8 points, 51 children, 2018', 'difference 0.06, 364 children, JAMA 2017'),
