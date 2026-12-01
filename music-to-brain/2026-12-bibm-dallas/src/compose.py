@@ -502,6 +502,7 @@ OPEN = ['__cover__', 'People with advanced dementia', 'Listeners do not hear whi
 new = [_setch(_find(t), 0) for t in OPEN]
 new.append(_setch(_photo(_retitle(_find('Part 1. Hearing loss'), 'Part 1. Hearing loss', 'Hearing loss'), 'photo_hearing_aid.jpg', 'An older veteran wearing a hearing aid', 'DoD photo by Navy Chief Petty Officer Carlos M. Vazquez II, via Wikimedia Commons, CC BY 2.0.'), 0))
 new.append(_setch(_backups(_photo(_find('Music already acts on the brain, as medicine'), 'photo_music_therapy.jpg', 'A music therapist and a child on a hospital bed', 'Stiftung Universitaetsmedizin Essen, via Wikimedia Commons, CC BY-SA 4.0.', w=360), _find('The biggest, best controlled trials'), _find('What works sets the music')), 0))
+new.append(_setch(colk('How NIH came to fund music and health', 0), 0))
 new.append(_setch(_find('From here to music as medicine'), 0))
 new.append(_retitle(_find('Part 2. Read'), 'Part 2. Read', 'Part 1. Read'))
 new += [_find('Pink Floyd'), _find('From fMRI'),
