@@ -475,48 +475,48 @@ S.append(f'''<section data-ch="5">
 
 # ---------- slides from the music medicine research (2026-12-01) ----------
 def _forest():
-    rows = [('Pain after surgery', -0.77, -0.99, -0.56, True), ('Anxiety', -0.68, None, None, False), ('Painkiller use', -0.37, None, None, False),
-            ('Pain under general anesthesia', -0.41, None, None, True), ('Days in hospital', 0.0, None, None, False)]
-    x0, x1, lo, hi = 360, 980, -1.2, 0.4
-    X = lambda v: x0 + (v - lo) / (hi - lo) * (x1 - x0)
-    g = f'<line x1="{X(0):.0f}" y1="30" x2="{X(0):.0f}" y2="330" stroke="#1F1E1B" stroke-width="1.5"/>' + T(X(0), 356, 'no effect', 21, MUT, 'middle')
-    g += T(X(-0.8), 356, 'music better', 21, MUT, 'middle')
-    for k, (lab, v, a_, b_, hl) in enumerate(rows):
-        y = 60 + k * 60
-        g += T(x0 - 20, y + 8, lab, 26, INK if hl else MUT, 'end', 600 if hl else 400)
-        if a_ is not None: g += f'<line x1="{X(a_):.0f}" y1="{y}" x2="{X(b_):.0f}" y2="{y}" stroke="{ACC}" stroke-width="3"/>'
-        g += f'<rect x="{X(v) - 8:.0f}" y="{y - 8}" width="16" height="16" fill="{ACC if hl else SLATE}"/>' + T(X(v) + (16 if v > -0.1 else -14), y - 14, ('no difference' if v == 0 else f'{v:.2f}'), 22, INK, 'start' if v > -0.1 else 'end')
-    return svgfig(1000, 370, g, 900).replace('viewBox="0 0 1000 370"', 'viewBox="20 0 980 370"', 1)
+    rows = [('Pain after surgery', 0.77, True), ('Anxiety', 0.68, False), ('Pain, music played under anesthesia', 0.41, True), ('Painkiller use', 0.37, False), ('Days in hospital', 0.0, False)]
+    x0, W = 330, 560
+    X = lambda v: x0 + v / 1.0 * W
+    g = ''
+    for v, lab in [(0.2, 'small'), (0.5, 'medium'), (0.8, 'large')]:
+        g += f'<line x1="{X(v):.0f}" y1="34" x2="{X(v):.0f}" y2="330" stroke="#D7D2CB" stroke-width="1.5" stroke-dasharray="4 4"/>' + T(X(v), 24, lab, 18, MUT, 'middle')
+    g += f'<line x1="{x0}" y1="34" x2="{x0}" y2="330" stroke="#1F1E1B" stroke-width="1.5"/>'
+    for k, (lab, v, hl) in enumerate(rows):
+        y = 70 + k * 58
+        g += T(x0 - 14, y + 7, lab, 21, INK if hl else MUT, 'end', 600 if hl else 400)
+        if v > 0:
+            g += f'<rect x="{x0}" y="{y - 14}" width="{v * W:.0f}" height="28" fill="{ACC if hl else SLATE}" rx="2"/>' + T(X(v) + 10, y + 7, f'{v:.2f}', 19, INK, 'start', 600)
+        else:
+            g += T(x0 + 10, y + 7, 'no change', 19, MUT, 'start')
+    g += T(x0 + W / 2, 358, 'how much music lowers it (effect size, standard deviations)', 17, MUT, 'middle')
+    return svgfig(920, 370, g, 900)
 S.append(sec(1, 'Music lowers pain after surgery, even when the patient is asleep',
     '<div style="display:flex;gap:16px;align-items:center">' + img('photo_hospital_headphones.jpg', 220, 'Hospital ward around 1926, patients on headphones').replace('max-height:340px', 'height:330px') + '<div style="flex:1">' + _forest() + '</div>'
     + '<div style="flex:0 0 250px;display:flex;flex-direction:column;gap:10px">' + ''.join(
         f'<div style="background:#F4F1EC;border-radius:4px;padding:8px 12px;text-align:left;font-family:et-book,Georgia,serif"><div style="font-size:26px;font-weight:600;color:#C45200">{b_}</div><div style="font-size:16px;color:#1F1E1B;line-height:1.3">{d_}</div></div>'
-        for b_, d_ in [('92 trials', '7,385 patients in the larger review, after 73 trials in the Lancet one'), ('10 mm less pain', 'and 21 mm less anxiety, on a 100 mm scale'), ('more satisfied', 'patients rated their care higher, effect size 1.09')]) + '</div></div>'
+        for b_, d_ in [('92 trials', 'and 7,385 patients'), ('10 points less pain', 'and 21 points less anxiety, on a 0 to 100 scale')]) + '</div></div>'
     + '<p style="font-family:et-book,Georgia,serif;font-size:15px;color:#5F5D50;margin:2px 0 0 4px;text-align:left">Hospital radio on headphones, Berlin, about 1926</p>'
     + keybox('Yet in both meta analyses, ' + kw('which music') + ' was played barely mattered.', None, '.2em'),
     ref(a('Hole et al., Lancet 2015', 'https://doi.org/10.1016/S0140-6736(15)60169-6') + ': 73 RCTs, music reduces postoperative pain, anxiety and analgesic use', a('Kühlmann et al., Br J Surg 2018', 'https://doi.org/10.1002/bjs.10853') + ': 92 RCTs, 7,385 patients, effect holds under general anesthesia'),
     'The strongest evidence in all of music medicine. Right column: Kühlmann pooled 92 trials and 7,385 patients and translated the effect into 10 mm less pain and 21 mm less anxiety on a 100 mm visual analog scale, and Hole found patient satisfaction up by 1.09 standard deviations. Hole and colleagues, Lancet 2015, 73 randomized trials: music lowers pain after surgery, standardized mean difference minus 0.77, anxiety minus 0.68, painkiller use minus 0.37, and patients were more satisfied, but days in hospital did not change. Kuhlmann 2018, 92 trials and 7,385 patients: the effect on pain holds even under general anesthesia, minus 0.41, when the patient cannot consciously listen. Then the catch, on the box: neither meta analysis found that the choice of music, or its timing, mattered. So we do not know what the active ingredient is. Effect sizes are in standard deviation units, a dash means no confidence interval shown here. The photo: patients on hospital radio headphones in Berlin around 1926, music for patients is a century old. Photo: unknown photographer, DGPT collection, Wikimedia Commons, CC BY-SA 4.0.'))
 def _pairs():
-    import math
-    rows = [('Tinnitus, notched music', 16, 100, '8 vs 8, quieter tinnitus (PNAS 2010)', '100, double blind, no effect on the main outcome'),
-            ('Autism, music therapy', 51, 364, '51 children, better communication', '364 children, 9 countries, no difference (JAMA)'),
-            ('Epilepsy, Mozart K448', 29, 207, 'fewer discharges in 23 of 29 EEG recordings', 'meta analysis, 8 studies, 207 people: no effect'),
-            ('Dementia, music therapy', 42, 1021, '42 residents, less agitation', '1,021 residents, 6 countries, depression unchanged')]
-    X = lambda n: 380 + (math.log10(n) - 1) / (math.log10(1500) - 1) * 560
-    g = f'<line x1="380" y1="388" x2="940" y2="388" stroke="#ACA39A"/>'
-    for n_ in (10, 100, 1000):
-        g += f'<line x1="{X(n_):.0f}" y1="388" x2="{X(n_):.0f}" y2="396" stroke="#ACA39A"/>' + T(X(n_), 416, f'{n_:,}', 16, MUT, 'middle')
-    g += T(660, 442, 'people in the trial (log scale)', 17, MUT, 'middle')
-    for k, (lab, n1, n2, d1, d2) in enumerate(rows):
-        y = 40 + k * 88
-        g += T(360, y + 6, lab, 20, INK, 'end', 600)
-        g += f'<line x1="{X(n1):.0f}" y1="{y}" x2="{X(n2):.0f}" y2="{y}" stroke="#ACA39A" stroke-width="2" stroke-dasharray="5 5"/>'
-        g += f'<circle cx="{X(n1):.0f}" cy="{y}" r="11" fill="{ACC}"/><circle cx="{X(n2):.0f}" cy="{y}" r="11" fill="#fff" stroke="{SLATE}" stroke-width="3"/>'
-        g += (f'<text x="360" y="{y + 32}" font-size="16" text-anchor="end" fill="{MUT}" font-family="et-book,Georgia,serif"><tspan fill="{ACC}" font-weight="600">small:</tspan> {d1}</text>'
-              f'<text x="380" y="{y + 32}" font-size="16" text-anchor="start" fill="{MUT}" font-family="et-book,Georgia,serif"><tspan fill="{SLATE}" font-weight="600">large:</tspan> {d2}</text>')
-    g += f'<circle cx="400" cy="474" r="9" fill="{ACC}"/>' + T(418, 480, 'small trial, positive', 17, INK) + f'<circle cx="640" cy="474" r="9" fill="#fff" stroke="{SLATE}" stroke-width="3"/>' + T(658, 480, 'larger or stricter trial, null', 17, INK)
-    return svgfig(1000, 492, g, 900)
-S.append(sec(1, 'Famous small trials shrink when someone runs the big one',
+    rows = [('Tinnitus', 'notched music', 'Tinnitus quieter', '8 vs 8 people, PNAS 2010', '100 people, double blind, 2016'),
+            ('Autism', 'music therapy', 'Better communication', '51 children, 2018', '364 children, 9 countries, JAMA 2017'),
+            ('Epilepsy', 'a Mozart sonata', 'Fewer seizure spikes', '29 EEG recordings, 1998', '8 studies, 207 people, 2023'),
+            ('Dementia', 'music therapy', 'Less agitation', '42 residents, 2013', '1,021 residents, 6 countries, 2025')]
+    cell = lambda head, sub, col, bg: (f'<div style="background:{bg};border-left:6px solid {col};border-radius:4px;padding:8px 14px;text-align:left">'
+                                       f'<div style="font-size:23px;font-weight:600;color:{col}">{head}</div><div style="font-size:17px;color:#5F5D50">{sub}</div></div>')
+    h = ('<div style="display:grid;grid-template-columns:230px 1fr 40px 1fr;gap:10px 12px;align-items:center;margin:6px 60px 0;font-family:et-book,Georgia,serif">'
+         '<div></div><div style="font:600 15px Fira Sans,sans-serif;letter-spacing:.04em;color:#C45200;text-transform:uppercase;text-align:left">the famous small trial</div><div></div>'
+         '<div style="font:600 15px Fira Sans,sans-serif;letter-spacing:.04em;color:#5F5D50;text-transform:uppercase;text-align:left">the larger trial</div>')
+    for k, (c, what, res, n1, n2) in enumerate(rows):
+        h += (f'<div style="text-align:right"><div style="font-size:24px;font-weight:600;color:#1F1E1B">{c}</div><div style="font-size:17px;color:#5F5D50">{what}</div></div>'
+              + cell(res, n1, '#C45200', '#FDEFE3')
+              + f'<div class="fragment" data-fragment-index="{k + 1}" style="font-size:30px;color:#5F5D50;text-align:center">&#8594;</div>'
+              + f'<div class="fragment" data-fragment-index="{k + 1}">' + cell('No effect on depression' if c == 'Dementia' else 'No effect', n2, '#4A5560', '#EEF0F2') + '</div>')
+    return h + '</div>'
+S.append(sec(1, 'Famous small trials of music did not hold up in larger ones',
     _pairs() + keybox('What gets replicated is a playlist or a therapy style, not a defined ' + kw('dose') + ' of music.', None, '.2em'),
     ref(a('Okamoto 2010', 'https://doi.org/10.1073/pnas.0911268107') + ' vs ' + a('Stein 2016', 'https://doi.org/10.1186/s12883-016-0558-7'), a('Sharda 2018', 'https://doi.org/10.1038/s41398-018-0287-3') + ' vs ' + a('TIME-A, JAMA 2017', 'https://doi.org/10.1001/jama.2017.9478'), a('Hughes 1998', 'https://doi.org/10.1177/155005949802900301') + ' vs ' + a('Oberleiter 2023', 'https://doi.org/10.1038/s41598-023-30206-w'), a('Ridder 2013', 'https://doi.org/10.1080/13607863.2013.790926') + ' vs ' + a('MIDDEL 2025', 'https://doi.org/10.1016/j.lanhl.2025.100783')),
     'Four conditions, one pattern. Tinnitus: music with the tinnitus band notched out lowered loudness and auditory cortex activity in 8 versus 8 people, Okamoto 2010 in PNAS, then a 100 person double blind trial found no effect on the main outcome. Autism: positive small trials, Sharda 2018 had 51 children, then TIME-A in JAMA, 364 children in 9 countries, difference 0.06, p 0.88. Epilepsy: the Mozart sonata K448 cut epileptic discharges in 23 of 29 recordings in Hughes 1998, the first formal meta analysis in 2023, 8 studies and 207 people, found no significant effect. Dementia: Ridder 2013, 42 people, agitation down, then MIDDEL with 1,021 residents, no change. The x axis is the number of people, log scale. The 29 for Hughes counts recordings, not people.'))
@@ -566,7 +566,7 @@ _detail = '<div style="position:relative;height:150px;margin:2px 60px 0">' + ''.
 S.append(sec(0, 'Musical pleasure has a volume knob, and we know three of its wires',
     _ladder() + _detail,
     ref(a('Salimpoor 2011', 'https://doi.org/10.1038/nn.2726'), a('Ferreri 2019', 'https://doi.org/10.1073/pnas.1811878116') + ': dopamine drugs move musical pleasure both ways', a('Mas-Herrero 2018', 'https://doi.org/10.1038/s41562-017-0241-z'), a('Mallik 2017', 'https://doi.org/10.1038/srep41952'), a('Putkinen 2025', 'https://doi.org/10.1007/s00259-025-07232-z')),
-    'Click through the five steps, each click shows what was done. Salimpoor 2011: PET shows dopamine released at the emotional peak of music. Ferreri 2019, PNAS, 27 people, double blind, three sessions: levodopa raised pleasure and how much people would pay for music, risperidone lowered both. Mas-Herrero 2018: magnetic stimulation of left prefrontal cortex turned pleasure, skin conductance and willingness to pay up or down against sham. Mallik 2017: the opioid blocker naltrexone dulled emotional responses to music. Putkinen 2025: the first PET of mu opioid receptors during pleasurable music, binding tracked the number of chills (do not say music releases opioids, the direction needs the full paper). Every step read out with skin conductance or heart rate, signals this room records every day.'))
+    'Click through the five steps, each click shows what was done. Salimpoor 2011: PET shows dopamine released at the emotional peak of music. Ferreri 2019, PNAS, 27 people, double blind, three sessions: levodopa raised pleasure and how much people would pay for music, risperidone lowered both. Mas-Herrero 2018: magnetic stimulation of left prefrontal cortex turned pleasure, skin conductance and willingness to pay up or down against sham. Mallik 2017: the opioid blocker naltrexone dulled emotional responses to music. Putkinen 2025: the first PET of mu opioid receptors during pleasurable music, binding tracked the number of chills (do not say music releases opioids, the direction needs the full paper). Every step read out with skin conductance or heart rate, signals this room records every day. Photos in the detail cards: PET scanner as before. Levodopa tablets: Sue Snell, Wellcome Collection, CC BY 4.0. TMS session: Adindva1, via Wikimedia Commons, CC BY-SA 4.0. Naltrexone: Mahamaya1, via Wikimedia Commons, CC BY-SA 3.0. PET brain slice: National Cancer Institute, public domain, a glucose PET shown for illustration, not the opioid tracer of the 2025 study.'))
 def _bodybars():
     rows = [('Felt stress', 0.55), ('Heart rate', 0.46), ('Hormones', 0.35), ('Blood pressure', 0.34)]
     g, h = hbars([(l, v, l == 'Heart rate', f'd = {v:.2f}') for l, v in rows], 0.7, w=360, lab_w=200, bh=38, gap=18, top=40)
@@ -696,16 +696,43 @@ def _hearing(x):
     x = x.replace('The motivation for Part 2, say the numbers slowly.', 'Why music medicine matters, say the numbers slowly.', 1)
     x = x.replace('These are associations, not proof of cause.', 'These are associations, not proof of cause. Why the link? Four paths are proposed. Effortful listening: the brain spends resources decoding degraded sound, leaving less for memory. Deprivation: with less input, the auditory cortex and temporal lobe shrink faster, seen in MRI follow up of older adults. Isolation: people with poor hearing talk less and withdraw, losing daily mental exercise. A common cause: vascular aging or the disease itself may harm both ear and brain, and then hearing aids would not help. Griffiths and colleagues, Neuron 2020, review these and add one more: the medial temporal lobe works harder to make sense of poor sound, which may speed Alzheimer changes there.', 1)
     return x
-new.append(_setch(_hearing(_photo(_retitle(_find('Part 1. Hearing loss'), 'Part 1. Hearing loss', 'Hearing loss'), 'photo_hearing_aid.jpg', 'An older veteran wearing a hearing aid', 'DoD photo by Navy Chief Petty Officer Carlos M. Vazquez II, via Wikimedia Commons, CC BY 2.0.')), 0))
-_med = [('Stroke', '60 patients', 'own music daily for 2 months: memory and attention recovered more than with audiobooks', 'Särkämö, Brain 2008'),
-        ("Parkinson's", '50 studies', 'walking to a beat: faster, longer steps, across 1,892 people', 'Ghai, Sci Rep 2018'),
-        ('Surgery', '26 trials', 'music before surgery lowers anxiety, in one trial more than a sedative', 'Cochrane, Bradt 2013'),
-        ('Intensive care', '805 patients', 'on ventilators: anxiety down by 1.1 SD, and breathing slows', 'Cochrane, Bradt 2014'),
-        ('Depression', '3x the odds', 'of responding, for 79 adults given 20 music therapy sessions on top of care', 'Erkkilä, Br J Psychiatry 2011'),
-        ('Dementia', '89 pairs', 'patient and caregiver singing familiar songs for 10 weeks: better mood and memory', 'Särkämö, Gerontologist 2014')]
+_risks = [('Hearing loss', 7), ('High LDL cholesterol', 7), ('Less education', 5), ('Social isolation', 5), ('Depression', 3), ('Head injury', 3), ('Air pollution', 3),
+          ('Physical inactivity', 2), ('Diabetes', 2), ('Smoking', 2), ('High blood pressure', 2), ('Untreated vision loss', 2), ('Obesity', 1), ('Too much alcohol', 1)]
+_tip = ('<div class="tip2"><div style="font-size:20px;font-weight:600;color:#1F1E1B">Lancet Commission 2024: 14 treatable risks</div>'
+        '<div style="font-size:17px;color:#5F5D50;margin-bottom:8px">together about 45% of dementia cases</div>'
+        '<div style="display:grid;grid-template-columns:1fr 40px 1fr 40px;column-gap:14px;row-gap:2px;font-size:17px">'
+        + ''.join(f'<span style="color:{ACC if n == "Hearing loss" else INK};font-weight:{600 if n == "Hearing loss" else 400}">{n}</span><span style="text-align:right;color:{ACC if n == "Hearing loss" else INK}">{v}%</span>'
+                  for n, v in [x for pair in zip(_risks[:7], _risks[7:]) for x in pair])
+        + '</div><div style="font-size:15px;color:#5F5D50;margin-top:8px">The other 55%: age, genes or unknown. Each share assumes the link is causal.</div></div>')
+def _hc(big, sub, src, extra='', cls=''):
+    return (f'<div class="{cls}" style="flex:1 1 0;background:#F4F1EC;border-radius:4px;padding:14px 16px;text-align:left;position:relative">'
+            f'<div style="font-size:44px;font-weight:600;color:#DA291C;line-height:1.1">{big}</div><div style="font-size:20px;color:#1F1E1B;margin-top:6px;line-height:1.3">{sub}</div>'
+            f'<div style="font-size:15px;color:#5F5D50;margin-top:8px">{src}</div>{extra}</div>')
+_s9 = sec(0, 'Hearing loss is tied for the largest treatable risk for dementia',
+    '<div style="display:flex;gap:22px;align-items:flex-start;margin-top:4px;font-family:et-book,Georgia,serif"><img src="figs/photo_hearing_aid.jpg" alt="An older veteran wearing a hearing aid" style="width:280px;height:420px;object-fit:cover;border-radius:4px;flex:0 0 280px;margin:0">'
+    '<div style="flex:1">'
+    '<div style="display:flex;gap:14px">' + _hc('1.5 billion', 'people live with hearing loss', 'WHO 2021')
+    + _hc('2x to 5x', 'dementia risk with hearing loss', 'Lin 2011, 639 adults, 12 years')
+    + _hc('7%', 'of all dementia cases', 'Lancet Commission 2024',
+          '<div style="position:absolute;top:10px;right:12px;width:22px;height:22px;border:1.5px solid #5F5D50;border-radius:50%;font-size:15px;line-height:20px;text-align:center;color:#5F5D50;font-weight:600">i</div>' + _tip, 'hvh') + '</div>'
+    + '<div class="fragment" data-fragment-index="1" style="display:flex;gap:14px;margin-top:14px;text-align:left">'
+      '<div style="flex:1;font-size:21px;color:#1F1E1B;line-height:1.3"><b>Hearing aids?</b> Slowed decline only in a higher risk group so far.<div style="font-size:15px;color:#5F5D50;margin-top:4px">ACHIEVE, Lancet 2023</div></div>'
+      '<div style="flex:1;font-size:21px;color:#1F1E1B;line-height:1.3"><b style="color:#DA291C">30%</b> of people 70 and older who need one have ever used one.<div style="font-size:15px;color:#5F5D50;margin-top:4px">NIDCD</div></div></div>'
+    + '<div class="fragment" data-fragment-index="2" style="margin-top:16px;text-align:left"><div style="font-size:21px;font-weight:600;color:#1F1E1B;margin-bottom:8px">Why would the ears matter for memory? Four ideas, none proven:</div>'
+      '<div style="display:flex;gap:10px">' + ''.join(f'<div style="flex:1;background:#F4F1EC;border-top:4px solid #F76902;border-radius:4px;padding:8px 10px;font-size:19px;font-weight:600;color:#1F1E1B;text-align:center">{t}</div>' for t in ['Listening effort', 'Less sound input', 'Fewer conversations', 'A shared cause']) + '</div></div>'
+    + '</div></div>',
+    ref(a('Lin et al., Arch Neurol 2011', 'https://doi.org/10.1001/archneurol.2010.362') + ': worse hearing, more dementia over 12 years', a('Griffiths et al., Neuron 2020', 'https://doi.org/10.1016/j.neuron.2020.08.003') + ': proposed mechanisms'),
+    'Why music medicine matters, say the numbers slowly. More than 1.5 billion people live with hearing loss, WHO projects 2.5 billion by 2050. Lin and colleagues followed 639 adults for about 12 years: mild hearing loss came with about twice the risk of dementia, moderate three times, severe five times. The Lancet Commission 2024 lists 14 treatable risk factors, together about 45 percent of dementia cases, the rest is age, genes or unknown. Hearing loss alone is about 7 percent, tied for the largest with high LDL cholesterol, and that share assumes the link is causal. Hover the i to show all 14. Click: does treating it help? In ACHIEVE, Lancet 2023, hearing aids did not slow 3 year cognitive decline in the full trial. In the higher risk group, from the ARIC cohort, decline slowed by 48 percent, a secondary analysis. And few use the fix: about 30 percent of adults 70 and older who could benefit have ever used a hearing aid, about 16 percent at ages 20 to 69. Click: why would ears matter for memory? Four proposed paths, none proven. Listening effort: decoding degraded sound uses resources memory needs. Less sound input: the auditory cortex and temporal lobe shrink faster, seen in MRI follow up of older adults. Fewer conversations: isolation removes daily mental exercise. A shared cause: vascular aging or the disease itself may harm ear and brain, and then hearing aids would not help. Griffiths and colleagues, Neuron 2020, review these. Also: across 35 studies and 147,000 older adults, hearing loss came with 47 percent higher odds of depression, Lawrence 2020. Photo: DoD photo by Navy Chief Petty Officer Carlos M. Vazquez II, via Wikimedia Commons, CC BY 2.0.')
+new.append(_setch(_s9, 0))
+_med = [('Stroke', 'Better recovery', 'of memory: own music daily for 2 months, 60 patients', 'Särkämö, Brain 2008'),
+        ("Parkinson's", 'Longer steps', 'and faster walking to a beat, 50 studies', 'Ghai, Sci Rep 2018'),
+        ('Surgery', 'Less anxiety', 'in one trial more than a sedative, 26 trials', 'Cochrane, Bradt 2013'),
+        ('Intensive care', 'Calmer breathing', 'and less anxiety on a ventilator, 14 trials', 'Cochrane, Bradt 2014'),
+        ('Depression', '3x response odds', 'with music therapy added to care, 79 adults', 'Erkkilä, Br J Psychiatry 2011'),
+        ('Dementia', 'Mood and memory up', 'singing with a caregiver for 10 weeks, 89 pairs', 'Särkämö, Gerontologist 2014')]
 _medcards = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1">' + ''.join(
     f'<div class="fragment" data-fragment-index="{1 + k // 3}" style="background:#F4F1EC;border-top:4px solid #F76902;border-radius:4px;padding:10px 14px;text-align:left;font-family:et-book,Georgia,serif">'
-    f'<div style="font-size:21px;font-weight:600;color:#1F1E1B">{c}</div><div style="font-size:30px;font-weight:600;color:#C45200;line-height:1.25">{n}</div>'
+    f'<div style="font:600 15px Fira Sans,sans-serif;letter-spacing:.04em;color:#5F5D50;text-transform:uppercase">{c}</div><div style="font-size:29px;font-weight:600;color:#C45200;line-height:1.15;margin-top:4px">{n}</div>'
     f'<div style="font-size:17px;color:#1F1E1B;line-height:1.3;margin-top:2px">{d}</div><div style="font-size:14px;color:#5F5D50;margin-top:6px">{r}</div></div>' for k, (c, n, d, r) in enumerate(_med)) + '</div>'
 _s10 = sec(1, 'Music already acts on the brain, as medicine',
     '<div style="display:flex;gap:22px;align-items:stretch;margin-top:4px"><img src="figs/photo_music_therapy.jpg" alt="A music therapist and a child on a hospital bed" style="width:280px;height:420px;object-fit:cover;border-radius:4px;flex:0 0 280px;margin:0">'
@@ -714,7 +741,7 @@ _s10 = sec(1, 'Music already acts on the brain, as medicine',
     ref(a('Särkämö 2008', 'https://doi.org/10.1093/brain/awn013'), a('Ghai 2018', 'https://doi.org/10.1038/s41598-017-16232-5'), a('Bradt 2013', 'https://doi.org/10.1002/14651858.CD006908.pub2'), a('Bradt 2014', 'https://doi.org/10.1002/14651858.CD006902.pub3'), a('Erkkilä 2011', 'https://doi.org/10.1192/bjp.bp.110.085431'), a('Särkämö 2014', 'https://doi.org/10.1093/geront/gnt100')),
     'Six landmark studies, one per card, two clicks for the two rows. Stroke: Särkämö 2008 in Brain, 60 patients in the acute phase randomized to their own music, audiobooks or nothing, daily for two months. Verbal memory and focused attention recovered more with music, and mood was better. Parkinson: Ghai 2018, a meta analysis of 50 studies and 1,892 people, walking to an auditory beat gives faster, longer steps. Surgery: the Cochrane review by Bradt 2013, 26 trials and 2,051 patients, recorded music lowers preoperative anxiety by about 5.7 points on the state anxiety scale, and one large trial found music more effective than midazolam. Intensive care: Bradt 2014, 14 trials, 805 ventilated patients, anxiety down 1.11 standard deviations, breathing rate and blood pressure down. Depression: Erkkilä 2011, 79 adults, 20 sessions of improvisational music therapy added to standard care, odds of response about three times higher at 3 months. Dementia: Särkämö 2014, 89 person with dementia and caregiver pairs, 10 weeks of singing or listening coaching with familiar songs: better mood, orientation and memory. Click: the honest caveat, Cochrane downgrades most of this because trials are small and blinding is impossible. Photo: Stiftung Universitaetsmedizin Essen, via Wikimedia Commons, CC BY-SA 4.0.')
 new.append(_setch(_backups(_s10, _find('The biggest, best controlled trials'), _find('What works sets the music')), 0))
-new += [_setch(_find('Music lowers pain after surgery'), 0), _setch(_find('Famous small trials shrink'), 0), _setch(_find('Music trials grew sixfold'), 0)]
+new += [_setch(_find('Music lowers pain after surgery'), 0), _setch(_find('Famous small trials'), 0), _setch(_find('Music trials grew sixfold'), 0)]
 new.append(_setch(colk('How NIH came to fund music and health', 0), 0))
 new.append(_setch(_find('From here to music as medicine'), 0))
 new.append(_retitle(_find('Part 2. Read'), 'Part 2. Read', 'Part 1. Read'))
@@ -757,7 +784,7 @@ body = (body.replace('A note graph computes it (IDyOM, last slide).', 'A note gr
             .replace(', Jul 2026<', '<').replace('Für Elise opening, animation from zhiqian.ai.', 'Für Elise opening, played as a walk on the graph.'))
 body = body.replace('class="status progress"', 'class="status prog"').replace('Early layers fit primary auditory cortex. Late layers fit sites farther out', 'Early layers fit primary auditory cortex, late layers fit sites beyond it').replace('#7D55C7', SLATE)
 body = body.replace('<text x="220" y="50" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >A tiny classifier', '<text x="220" y="44" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >A tiny classifier').replace('<text x="220" y="68" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >reads music theory', '<text x="220" y="66" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >reads music theory')
-head = head.replace('</head>', '<style>.reveal .status.prog{background:#F76902}\n.reveal .graphtag{display:none !important}\n.reveal .hv .tip{opacity:0;transition:opacity .2s;pointer-events:none}\n.reveal .hv:hover .tip{opacity:1}\n.reveal .status{display:none !important}\n.reveal h2{max-width:none !important}\n' + '\n'.join(KSCSS) + '</style>\n</head>', 1)
+head = head.replace('</head>', '<style>.reveal .status.prog{background:#F76902}\n.reveal .graphtag{display:none !important}\n.reveal .hv .tip{opacity:0;transition:opacity .2s;pointer-events:none}\n.reveal .hv:hover .tip{opacity:1}\n.reveal .hvh .tip2{display:none;position:absolute;top:0;right:-10px;width:560px;z-index:30;background:#fff;border:2.5px solid #F76902;border-radius:6px;padding:14px 18px;box-shadow:0 6px 20px rgba(0,0,0,.12);cursor:help}\n.reveal .hvh:hover .tip2{display:block}\n.reveal .hvh{cursor:help}\n.reveal .status{display:none !important}\n.reveal h2{max-width:none !important}\n' + '\n'.join(KSCSS) + '</style>\n</head>', 1)
 ANIMJS = '''<script>
 (function(){var NS='http://www.w3.org/2000/svg',run=null;
 function reset(){if(!run)return;cancelAnimationFrame(run.raf);run.ring.remove();run.marks.forEach(function(m){m[0].setAttribute('fill',m[1]);});run=null;}
