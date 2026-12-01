@@ -340,16 +340,17 @@ S.append(sec(3, 'Listeners do not hear which note it is. They hear how far it is
     ref(a('Bigand and Poulin-Charronnat, Cognition 2006', 'https://doi.org/10.1016/j.cognition.2005.11.007') + ": trained or not, listeners hear each note by its distance from the home key"),
     'Live demo in eight steps. The slide opens on step 1, the two songs side by side, play each with its own button as often as you like. Then each click of the clicker shows the next scene with its sentence, read it, then press Play under the sentence (replay any time). Seven fragments drive the demo, the eighth click goes to the next slide. Steps: 1 what sounds wrong (Twinkle and Ode side by side, wrong last notes), 2 the same two songs side by side with the last note corrected to do, 3 the note you wait for, 4 three endings, 5 how far from home, 6 notes that stand and lean, 7 find home yourself, 8 your turn. It asks the room what sounds wrong, finds home, changes the ending of Twinkle, Twinkle three ways, shows that do, mi and sol stand while la, fa and re lean back, and ends with Ode to Joy where the room sings the last note. Voice is read by the browser, check the English voice on the presentation laptop, or untick Voice and narrate it yourself. Bigand and Poulin-Charronnat 2006: this sense of finished and unfinished is learned by listening. Meyer 1956: emotion in music lives in expectations delayed or broken. The next slides show the brain measures it, and the live EEG demo is the same pull in data. English version of Zhiqian\'s far from home page (knowledge base, life/music), after the Pocket Music video by LAVA MUSIC.'))
 eran = OLDS and [t for t in OLDS if title(t).startswith('Change one chord')][0]
-eran_svg = padvb(re.search(r'<svg class="fig".*?</svg>', eran, re.S).group(0))
+eran_svg = padvb(re.search(r'<svg class="fig".*?</svg>', eran, re.S).group(0)).replace('>neg</text>', '></text>', 1).replace('>ms after the last chord, right frontal<', '>ms after the last chord, right front, negative is down<', 1)
 S.append(sec(3, 'Change one chord, and the brain flags it within 200 ms, trained or not',
     two(eran_svg.replace('<svg class="fig"', '<svg class="fig" style="width:600px;max-width:100%"', 1),
         btn('a regular ending', 'cadence_regular.mp3', 'cad0') + '<br>' + btn('the same, odd last chord', 'cadence_odd.mp3', 'cad1')
         + line('Five chords. In the odd version the last one is a Neapolitan sixth: legal in theory, unexpected at the end.', 20, INK, 16)
         + line('The EEG answer, 150 to 200 ms later: a dip over the right front of the head, the ERAN, short for early right anterior negativity.', 20, MUT, 10)
-        + line('It shows up in listeners with no musical training.', 20, MUT, 10), lw=600)
+        + line('The deeper the dip, the more unexpected the chord: deeper at the end of the cadence than in the middle.', 20, MUT, 10)
+        + line('It appears without musical training, and is deeper in musicians.', 20, MUT, 10), lw=600)
     + keybox('The brain held a ' + kw('prediction') + ' for the next chord, and the odd one broke it.', None, '.6em'),
-    ref(a('Koelsch et al., J Cogn Neurosci 2000', 'https://doi.org/10.1162/089892900562183') + ': an unexpected chord evokes the ERAN, also in nonmusicians'),
-    'Play both. Everyone hears the odd one. Koelsch and colleagues 2000: an unexpected chord at the end of a cadence evokes the early right anterior negativity, about 150 to 200 milliseconds after the chord, in nonmusicians too. The drawing is a schematic of the paper\'s finding, not data. Cadences synthesized for the talk in the style of Koelsch 2000. Bridge: expectation is not only for chords, it is for time too.'))
+    ref(a('Koelsch et al., J Cogn Neurosci 2000', 'https://doi.org/10.1162/089892900562183') + ': odd chords evoke it, deeper at the cadence end', a('Koelsch et al., Psychophysiology 2002', 'https://scholar.google.com/scholar?q=Koelsch+Schmidt+Kansok+2002+early+right+anterior+negativity+musical+expertise') + ': deeper in musicians'),
+    'Play both. Everyone hears the odd one. How to read the size: the ERAN is a dip in microvolts, plotted downward. Its latency says how fast the brain flags the chord, about 150 to 200 ms. Its depth says how strongly the chord broke the prediction: Koelsch 2000 found it deeper when the Neapolitan came at the end of the cadence, where the expectation for the home chord is strongest, than in the middle, and Koelsch 2002 found it deeper in musicians, whose predictions are sharper. Koelsch and colleagues 2000: an unexpected chord at the end of a cadence evokes the early right anterior negativity, about 150 to 200 milliseconds after the chord, in nonmusicians too. The drawing is a schematic of the paper\'s finding, not data. Cadences synthesized for the talk in the style of Koelsch 2000. Bridge: expectation is not only for chords, it is for time too.'))
 march = [t for t in OLDS if title(t).startswith('Try it: imagine a march')][0]
 march_svg = padvb(re.search(r'<svg class="fig".*?</svg>', march, re.S).group(0))
 S.append(sec(3, 'Imagine a march, and the brain adds a beat the sound does not have',
@@ -644,11 +645,15 @@ def _hearing(x):
     """his review 2026-12-01: say why hearing loss relates to dementia, proposed paths, causality not proven"""
     x = _retitle(x, 'Hearing loss: a quiet epidemic', 'Hearing loss is tied for the largest treatable risk for dementia')
     x = x.replace('the largest risk we can change', 'top of 14 treatable risks, if causal', 1)
+    x = x.replace('>And it can be treated:<', '>Does treating it help?<', 1)
+    x = x.replace('>hearing aids slowed 3 year cognitive decline by 48% in older adults at higher risk,<', '>not shown overall. In the one large trial, hearing aids slowed 3 year decline by 48%<', 1)
+    x = x.replace('>though not in the full trial. ACHIEVE, Lancet 2023.<', '>only in a higher risk subgroup, a secondary analysis. ACHIEVE, Lancet 2023.<', 1)
     cells = [('Listening takes effort', 'straining to hear uses up resources that memory needs'),
              ('Less sound input', 'the hearing cortex shrinks over the years'),
              ('Fewer conversations', 'less talk, less mental exercise'),
              ('A shared cause', 'aging blood vessels may harm both ear and brain')]
     row = ('<div style="margin:10px 0 0 30px;font-family:et-book,Georgia,serif">'
+           '<div style="font-size:20px;color:#5F5D50;line-height:1.35;margin-bottom:14px">How the 7% is counted: 14 treatable risks together explain about 45% of dementia, the rest is age, genes or unknown. Hearing loss and high LDL cholesterol explain about 7% each, if the links are causal.</div>'
            '<div style="font-size:23px;font-weight:600;color:#1F1E1B;margin-bottom:8px">Why would the ears matter for memory? Four proposed paths, none yet proven:</div>'
            '<div style="display:flex;gap:14px">' + ''.join(
                f'<div style="flex:1 1 0;background:#F4F1EC;border-top:4px solid #F76902;border-radius:4px;padding:10px 14px 12px">'
