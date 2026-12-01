@@ -347,15 +347,23 @@ slide('Fewer seizures to learn from, more Koopman helps | Exploratory, the split
 g = ''
 g += IMG(0, 0, 76, 76, 'figs/people/marten-scheffer.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['scheffer'], 2) if Q['books'].get('scheffer') else '')
 g += quote(176, 22, Q['scheffer']['lines'], Q['scheffer']['who'], 17.5)
-g += T(700, 122, 'What it is', 18, 600, INK)
-g += bl(150, 'before a system tips, kicks fade more and more slowly') + bl(176, 'in Koopman terms, persistence creeps toward 1')
-g += F(0, quote(718, 214, Q['maturana']['lines'], Q['maturana']['who'], 15) + quote(718, 262, Q['wilkat']['lines'], Q['wilkat']['who'], 15))
-g += F(2, T(700, 334, 'How it could help', 18, 600, ACC_T) + bl(360, 'an early warning that needs no seizure labels')
-       + bl(384, 'a tiny pulse that times how fast the brain recovers') + bl(406, 'first look: no common rise before onset', INK2)
-       + keybox(0, 422, 1120, f'Potential: persistence of K as a {kw("label free")} early warning', 19))
-slide('A tipping point before seizures? | Open direction, a quick look', SVG(g) + demo('tip', 0, 100, 660, 310) + steps(2), mark='Open directions',
+_top = g
+g = ''
+g += T(660, 118, 'Two long intracranial studies disagree', 18, 600, INK)
+g += T(660, 144, 'Both: variance and lag-1 autocorrelation of iEEG, that is persistence', 15, 400, INK2)
+g += T(750, 178, 'Maturana 2020', 16, 600, INK) + T(935, 178, 'Wilkat 2019', 16, 600, INK) + L(660, 188, 1120, 188, RULE)
+for k, (lab, ma, wi) in enumerate([('data', '14 patients, long iEEG', '28 patients, long iEEG'),
+                                   ('looks at', 'risk over hours to days', 'the time before each seizure'),
+                                   ('checked by', 'tracked with seizure risk', 'compared with random times')]):
+    y = 212 + k * 28
+    g += T(660, y, lab, 15, 400, INK2) + T(750, y, ma, 15, 400, INK) + T(935, y, wi, 15, 400, INK)
+g += L(660, 286, 1120, 286, RULE) + T(660, 310, 'finding', 15, 400, INK2) + T(750, 310, '“a reliable indicator”', 15, 600, ACC_T) + T(935, 310, '“no evidence”, 105 seizures', 15, 600, INK)
+g = _top + F(2, g)
+g += F(3, T(660, 352, 'Ours, 120 scalp patients: no rise beyond fake seizure times', 15, 400, INK2)
+       + keybox(0, 422, 1120, f'No conclusion yet. The hope: a {kw("slow risk signal")} over days, read from K without labels', 19))
+slide('A tipping point before seizures? | Open direction, a quick look', SVG(g) + demo('tip', 0, 100, 620, 310) + steps(2), mark='Open directions',
       ref=Q['scheffer']['ref'] + ' | Maturana et al., Nat. Commun. 2020 | Wilkat, Rings, Lehnertz, Chaos 2019',
-      notes=withbg('Two ideas I want to leave you with, as potential directions. First, a tipping point. Think of the brain state as a ball in a landscape, kicked around by noise. The left valley is the normal state, the right valley is a seizure. In a deep valley, a kick fades fast. Click: as the valley flattens, the ball takes longer and longer to roll back. Scheffer and colleagues call this critical slowing down. In Koopman terms, persistence creeps toward one. Click: and once the valley is gone, a small kick is enough, the ball falls into the seizure. Click: how it could help. Persistence read from K is an early warning that needs no seizure labels, tracked per patient over hours and days. And a device could probe it actively: send a tiny pulse and time how fast the brain recovers.',
+      notes=withbg('Two ideas I want to leave you with, as potential directions. First, a tipping point. Think of the brain state as a ball in a landscape, kicked around by noise. The left valley is the normal state, the right valley is a seizure. In a deep valley, a kick fades fast. Click: as the valley flattens, the ball takes longer and longer to roll back. Scheffer and colleagues call this critical slowing down. In Koopman terms, persistence creeps toward one. Click: and once the valley is gone, a small kick is enough, the ball falls into the seizure. Click: does the brain do this? Two long intracranial studies measure the same thing, variance and autocorrelation, and disagree. Maturana and colleagues, 14 patients, look at risk over hours to days and call it a reliable indicator. Wilkat, Rings and Lehnertz, 28 patients, look at the time before each seizure, compare with random times, and find no evidence. Click: our scalp data look like Wilkat. So no conclusion yet. The hope is a slow risk signal over days, and persistence read from K gives it without any seizure labels. A device could even probe it, send a tiny pulse and time how fast the brain recovers.',
       ['两篇文献具体是什么（他问过）：都在测同一件事，临界减速的两个经典信号：脑电的方差变大、lag-1 自相关变高（lag-1 自相关就是“这一刻和上一刻有多像”，等于动画里的持续度）。(1) Maturana 等 2020 Nature Communications（墨尔本，Cook 和 Freestone 组）：14 个局灶性癫痫病人，长期植入的颅内电极，连续记录数月以上。发现方差和自相关不是在发作前几分钟突然升，而是在几小时到几天的尺度上起伏（有日节律和多日节律），这两个指标高的时段发作风险更高，再加上发作间期放电，就能做风险预测。所以他们说临界减速是“可靠的指标”，但指的是慢变的风险高低，不是发作前的倒计时。DOI 10.1038/s41467-020-15908-3。(2) Wilkat、Rings、Lehnertz 2019 Chaos（波恩癫痫中心）：28 个病人的长时间多通道颅内记录，105 次发作。同样算方差和 lag-1 自相关，但用替代数据（surrogate）检验灵敏度和特异度，也就是先问“随便挑个时间点会不会也一样”。结论：发作前没有临界减速的证据。DOI 10.1063/1.5122759。两者为什么不一样：时间尺度不同（几天的风险起伏 vs 发作前的短窗口），检验方法不同（Wilkat 用替代数据，和我们的假发作时间是同一个思路）。我们的结果和 Wilkat 更像：头皮 120 人和假发作时间分不开。',
        '最白话版（他说还是不懂）：大脑像碗里的一个球，碗越深越稳。噪声不停地推它，推一下它就滚回碗底。如果碗在发作前慢慢变浅，球每次被推开后滚回来就越来越慢。持续度就是“推一下之后每一步还剩多少”：0.5 是马上消失，0.99 是几乎不消失。所以只要看到持续度一天天往 1 靠，就是预警，不需要任何发作标签。碗完全平掉的那一刻，一个小推就让球滚进旁边的发作碗。文献对大脑是否真这样还有争论（Maturana 说是，Wilkat 说不是）。',
        '小球和山谷是什么（他问过）：山谷不是崩溃，山谷是“稳定状态”。左边的谷 = 正常脑状态，右边更深的谷 = 发作。小球 = 大脑此刻的状态，噪声不停地踢它。谷深时踢一下马上滚回谷底，所以正常状态很稳。谷慢慢变浅（点击 1），踢一下要很久才回来，这就是“临界减速”，位置曲线变慢，持续度接近 1。谷完全消失（点击 2），一个小踢就把球推过山脊，掉进右边的发作谷，这一刻才是“突变”。所以：变浅 = 预警信号，翻过去 = 发作。',
