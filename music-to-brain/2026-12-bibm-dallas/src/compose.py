@@ -354,13 +354,14 @@ march = [t for t in OLDS if title(t).startswith('Try it: imagine a march')][0]
 march_svg = padvb(re.search(r'<svg class="fig".*?</svg>', march, re.S).group(0))
 S.append(sec(3, 'Imagine a march, and the brain adds a beat the sound does not have',
     two(march_svg.replace('<svg class="fig"', '<svg class="fig" style="width:600px;max-width:100%"', 1),
-        line('The sound: a steady pulse, 2.4 beats per second. The EEG locks on: a peak at 2.4 Hz.', 20, INK, 0)
+        btn('the beat, 2.4 per second', 'beat_plain.mp3', 'bt0') + btn('hear it as a march', 'beat_march.mp3', 'bt1') + btn('hear it as a waltz', 'beat_waltz.mp3', 'bt2')
+        + line('The sound: a steady pulse, 2.4 beats per second. The EEG locks on: a peak at 2.4 Hz.', 20, INK, 10)
         + line('Imagine a march, one two, one two: a new peak at 1.2 Hz.', 20, INK, 12)
         + line('Imagine a waltz, one two three: new peaks at 0.8 and 1.6 Hz.', 20, INK, 12)
         + line('The sound never changed. Try it now, in your head.', 20, MUT, 16), lw=600)
     + keybox('Listening is ' + kw('predicting') + '. To measure it note by note, we need a model of it.', None, '.6em'),
     ref(a('Nozaradan et al., J Neurosci 2011', 'https://doi.org/10.1523/JNEUROSCI.0411-11.2011')),
-    'Audience moment. Ask the room to imagine a steady beat as a march, one two, one two. Nozaradan and colleagues 2011, frequency tagging: listening to a 2.4 Hz pulse, the EEG spectrum has a peak at 2.4 Hz. Imagining a march adds a peak at 1.2 Hz, a waltz adds 0.8 and 1.6 Hz. The meter exists only in the brain. Schematic of the paper\'s finding. Bridge: the brain predicts. To measure prediction note by note we need a model of it, and the simplest model is a graph.'))
+    'Audience moment, with sound. Play the plain beat and ask the room to hear it as a march, one two, one two. Then play the march version, accents every second beat, and the waltz version, accents every third, to help them feel it, then play the plain beat again and ask them to keep the march in their heads. In the experiment the sound had no accents at all, the accents are only a teaching aid here. Nozaradan and colleagues 2011, frequency tagging: listening to a 2.4 Hz pulse, the EEG spectrum has a peak at 2.4 Hz. Imagining a march adds a peak at 1.2 Hz, a waltz adds 0.8 and 1.6 Hz. The meter exists only in the brain. Schematic of the paper\'s finding. Bridge: the brain predicts. To measure prediction note by note we need a model of it, and the simplest model is a graph.'))
 S.append(re.sub(r'<span class="status[^"]*">[^<]*</span>', '', pick('A tiny graph is enough to represent a piece of music', 3)).replace('A tiny graph is enough to represent a piece of music', 'The simplest model of expectation is a graph: which note follows which', 1))
 S.append(pick('Fold 88 keys into 12 scale degrees', 3))
 S.append(pick("Occam's razor: the simplest graph already names the tradition", 3))
