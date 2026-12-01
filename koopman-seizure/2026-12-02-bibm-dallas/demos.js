@@ -258,7 +258,9 @@
       g.stroke();
       var bx = cx + Math.max(-2.3, Math.min(2.3, xv)) * sx, by = base - 0.5 * k * xv * xv * sy - 11;
       dot(g, bx, by, 11, C.acc);
-      txt(g, 'valley depth', cx, H - 30, 15, C.ink2, 'center'); txt(g, k > 0.5 ? 'deep: kicks fade fast' : 'shallow: kicks linger', cx, H - 10, 15, k > 0.5 ? C.ink2 : C.accT, 'center');
+      txt(g, 'Critical slowing down, a toy', 0, 22, 17, C.ink, 'left', 600);
+      txt(g, 'ball = state of the system, kicked at random', 0, 44, 14, C.ink2);
+      txt(g, k > 0.5 ? 'deep valley: it rolls back fast' : 'shallow valley: it rolls back slowly', cx, H - 22, 15, k > 0.5 ? C.ink2 : C.accT, 'center');
       // trace
       var x0 = 320, x1 = W - 10, mid = H / 2 - 20;
       line(g, x0, mid, x1, mid, C.rule, 1);
@@ -268,9 +270,10 @@
       // lag one autocorrelation = leading eigenvalue of the fitted linear map
       var n = xs.length, ac = 0;
       if (n > 50) { var m = 0, i; for (i = 0; i < n; i++) m += xs[i]; m /= n; var num = 0, den = 0; for (i = 1; i < n; i++) num += (xs[i] - m) * (xs[i - 1] - m); for (i = 0; i < n; i++) den += (xs[i] - m) * (xs[i] - m); ac = num / den; }
-      txt(g, 'leading eigenvalue of the fitted map', x0, 22, 15, C.ink2);
-      txt(g, 'λ = ' + ac.toFixed(2), x0, H - 22, 30, ac > 0.95 ? C.accT : C.ink, 'left', 600);
-      txt(g, 'theory: 1 − depth × dt = ' + (1 - k * dt).toFixed(2), x0 + 170, H - 26, 15, C.ink2);
+      txt(g, 'position of the ball over time', x0, 22, 15, C.ink2);
+      var acc = Math.max(0, Math.min(0.999, ac)), hl = acc > 0 ? Math.log(0.5) / Math.log(acc) : 0;
+      txt(g, 'persistence ' + acc.toFixed(2), x0, H - 40, 26, acc > 0.95 ? C.accT : C.ink, 'left', 600);
+      txt(g, 'a kick takes ' + Math.round(hl) + ' steps to fade by half', x0, H - 16, 15, C.ink2);
     }
     function loop() {
       if (!on) return;
