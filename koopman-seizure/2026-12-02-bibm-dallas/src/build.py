@@ -199,40 +199,44 @@ B_CLOCK = bslide('A clock alone can look like a seizure predictor, simulated', S
       ref='Simulation computed live: 4 days of 5 min segments, 8 seizures mostly at night, a nearest neighbor model on time only',
       notes='A thought experiment, computed live. Four days of recording cut into five minute segments, eight seizures, most at night. The model never sees EEG, only when each segment was recorded. Click: shuffle the segments at random into train and test, the usual practice. AUC about 1.0, because every test segment has training neighbors from the same seizure. Click: train only on the past. It collapses to chance. Click: give it the hour of the day instead. Now 0.61, it looks like a weak predictor. Click: move every seizure by a whole day. It scores the same. That is a shortcut, not a predictor.')
 
-# 9. the real numbers
+# 9. new study design: from a segment split to patient-wise forecasting
 g = ''
-g += T(0, 14, 'CHB-MIT, same labels, every 10 s clip. One model has no EEG at all.', 15, 400, INK2)
-rows = [('time of day + place in file, no EEG', 0.981, ACC, True), ('KSNet, as in the paper', 0.87, SLATE, False),
-        ('Koopman clip summary', 0.836, AXIS, False), ('band power', 0.787, AXIS, False)]
-for k, (lab, v, col, b) in enumerate(rows):
-    g += hbar(0, 34 + k * 42, lab, v, 0.4, 1.0, 230, col, b, lw=290, size=16)
-g += axis_ticks(290, 34 + 4 * 42 + 2, 230, 0.4, 1.0, [0.4, 0.6, 0.8, 1.0], label='AUC, random split')
-g += T(0, 290, 'SIENA: no EEG 0.88. Paper, new patient held out: 0.48 and 0.57.', 15.5, 400, INK)
-st = T(640, 14, 'Strict test: train on the past of each patient, fake seizure gate', 15, 400, INK2)
-SX = [810, 900, 1000, 1100]
-st += R(SX[3] - 46, 28, 92, 210, TINT, 3, 'fill-opacity="0.45"')
-for j, c in enumerate(['band power', 'CNN', 'foundation', 'Koopman']):
-    st += T(SX[j], 48, c, 15, 600, INK, 'middle')
-st += L(640, 60, 1150, 60, INK, 1.2)
-for k, (name, sub_, vals) in enumerate([('SeizeIT2', '73 patients', [0.61, 0.56, 0.56, 0.62]), ('SWEC', '13 patients, iEEG', [0.52, 0.64, 0.58, 0.53]), ('CHB-MIT', '7 patients', [0.59, 0.48, 0.49, 0.59])]):
-    y = 98 + k * 52
-    st += T(640, y, name, 17, 600, INK) + T(640, y + 19, sub_, 13, 400, INK2)
-    for j, v in enumerate(vals):
-        st += T(SX[j], y + 6, f'{v:.2f}', 21, 400, INK, 'middle')
-st += L(640, 236, 1150, 236, INK, 1.2) + T(640, 262, 'Calibrated AUC, 0.5 is chance. No method wins everywhere.', 14.5, 400, INK2)
-g += F(1, st)
-g += F(2, keybox(0, 400, 1120, f'Under a strict test {kw("everything falls to 0.48 to 0.64")}, deep models included'))
-slide('Under a strict test, everything falls near chance | On a segment split, a model with no EEG at all scores 0.98', SVG(g), mark='After the paper', status='prog',
-      ref='Our follow up, 17 CHB-MIT and 12 SIENA patients, preregistered predictions A1 to A3 all held, details in backup',
-      notes=withbg('Why does our model fall from 0.87 to 0.48 on a new patient? We checked what a segment split rewards. Same CHB-MIT labels. A model that never sees EEG, only the time of day and the position in the recording file: AUC 0.98, higher than our 0.87. Neighbors in time give the answer away. Click: so we built a strict test. For each patient, train only on the past and predict the future, with honest calibration, and every method must do worse on fake seizure times moved by whole days. Three datasets, four kinds of model. Everything lands between 0.48 and 0.64, and no method wins everywhere. Click: that is the honest level, deep models and a foundation model included. So where does Koopman still help?',
-      ['这页想干什么（他问过）：承上启下。上一页最后是论文自己的 LOPO 0.48 和 0.57，观众一定会问：为什么片段划分 0.87，换个病人就掉到随机？这页回答：片段划分下，相邻的 10 秒片段来自同一段录音，模型只要认出“这是哪段录音、几点钟”就能猜对标签。证据是一个完全不看脑电的模型拿到 0.98。所以 0.87 不能当作预测能力。接下来两页才是我们真正想讲的：严格测试下的真实水平，以及 Koopman 在严格测试下仍然有用的地方。',
-       '为什么要讲（建议）：评审和听众里懂癫痫预测的人一定会问划分方式。自己先讲出来，比被问住好，也把论文的弱点变成后续工作的起点。如果时间不够，这页可以只留左边的 0.98，30 秒讲完。',
-       '左边：同样的 CHB-MIT 标签，所有 10 秒片段，随机划分。“no EEG”模型只用两个数：录制的钟点、片段在录音文件中的位置，最近邻分类。0.981，高于论文 KSNet 的 0.87（论文用的是自己抽的样本，不完全同一批片段）。Koopman 片段摘要 0.836，频带功率 0.787。SIENA 上 no EEG 0.883。',
-       '严格测试是怎么划分的（他问过）：按病人分别建模，在同一个病人内部按时间顺序 walk forward，只用过去训练、预测未来，每次发作后重新拟合。发作至少相隔 4 小时才算一次独立发作，预警窗口提前 5 到 35 分钟（SPH 5 分钟，SOP 30 分钟），发作间期距发作 4 小时以上。校准用留出的数据。最后加假发作时间检验。不是跨病人（LOPO）：跨病人我们也试过，无模型特征 LOPO 只有 0.53，而且仅凭特征就能 42% 认出是哪个病人（随机 4%）。',
-       '右表数字：SeizeIT2 73 人耳后两导、SWEC 13 人颅内、CHB-MIT 7 人头皮。band power、CNN、foundation model（CBraMod, ICLR 2025）、Koopman（DMD 主特征值）。CHB-MIT 上只有 CNN 通过假发作检验，所以没有赢家。',
-       '逐步变严的数字（在备用页）：随机划分，留出整次发作（同一次发作的片段不能跨训练和测试），只用过去训练（walk forward）。no EEG 从 0.98 掉到 0.56，Koopman 0.84 到 0.54，频带功率 0.79 到 0.51。所有脑电方法都掉 0.28 到 0.53。',
-       '合并说明：原来的四页（时钟模拟、no EEG 0.98、假发作时间、严格测试）合成这一页。其余移到这页下面的备用页：逐步变严的表、时钟模拟、假发作时间抓出的三个捷径、严格测试的完整表。假发作时间检验（Andrzejak 2003）：把发作时间整天平移，真的预测器在假时间上应该变差，靠昼夜节律的模型不会变差。它是下一页严格测试的四条规则之一。',
-       '数字都是论文之后的跟进实验，不在论文里，标了 In progress。']))
+NCL, SW_, SH_ = 40, 740 / 40, 34
+SZ_ = [9, 24, 35]
+import random as _rnd
+_r = _rnd.Random(7); TESTA = {k for k in range(NCL) if _r.random() < 0.25}
+def strip(y, is_test, now=None):
+    o = ''
+    for k in range(NCL):
+        x = k * SW_
+        o += R(x + 1, y, SW_ - 2, SH_, '#FFFFFF' if is_test(k) else AXIS, 2, f'stroke="{ACC}" stroke-width="1.6"' if is_test(k) else '')
+    for z in SZ_:
+        o += L(z * SW_, y - 10, z * SW_, y + SH_ + 4, FAIL, 2.2)
+    return o
+# row A: the paper
+g += T(0, 14, 'In the paper: segment split', 19, 600, INK) + T(290, 14, 'clips of one patient shuffled into training and test', 15.5, 400, INK2)
+g += strip(40, lambda k: k in TESTA)
+g += T(SZ_[0] * SW_ + 6, 36, 'seizure', 13.5, 400, FAIL) + T(0, 96, 'one patient’s recording, time', 14, 400, INK2) + arrow(200, 92, 260, 92, INK2, 1.3)
+g += R(500, 86, 13, 13, AXIS, 2) + T(520, 97, 'training clip', 14, 400, INK2) + R(620, 86, 13, 13, '#FFFFFF', 2, f'stroke="{ACC}" stroke-width="1.6"') + T(640, 97, 'test clip', 14, 400, INK2)
+g += T(800, 50, '0.98', 50, 400, INK) + T(800, 76, 'AUC of a clock with no EEG', 15.5, 400, INK) + T(800, 96, 'a test clip’s neighbors give it away', 14.5, 400, INK2)
+# row B: the new design
+rowB = T(0, 164, 'New: patient-wise, forward in time', 19, 600, ACC_T) + T(340, 164, 'learn from this patient’s past, warn before the next seizure', 15.5, 400, INK2)
+rowB += strip(190, lambda k: k >= 26)
+rowB += L(26 * SW_, 178, 26 * SW_, 240, INK, 1.5, 'stroke-dasharray="4 3"') + T(26 * SW_, 256, 'now', 14, 600, INK, 'middle')
+rowB += T(13 * SW_, 256, 'train', 14, 400, INK2, 'middle') + T(33 * SW_, 256, 'test', 14, 400, ACC_T, 'middle')
+g += F(0, rowB)
+g += F(1, T(800, 200, '0.56', 50, 400, INK) + T(800, 226, 'the same clock', 15.5, 400, INK) + T(800, 246, 'every method we tried: 0.48 to 0.64', 14.5, 400, INK2))
+g += F(2, keybox(0, 330, 1120, f'This is how a warning device works: {kw("one patient, learning from their own past")}') +
+       T(0, 400, 'Also new: seizures at least 4 h apart, a warning 5 to 35 min ahead, and every method must score worse on fake seizure times.', 15.5, 400, INK2))
+slide('From a segment split to forecasting each patient’s future | The new study design, after the paper', SVG(g), mark='After the paper', status='prog',
+      ref='Our follow up, 17 CHB-MIT, 73 SeizeIT2, 13 SWEC patients, preregistered, details in backup',
+      notes=withbg('After the paper we changed the question. In the paper, the clips of each patient were shuffled into training and test. So a test clip almost always has training clips from the same hour right next to it. A model that only knows the time of day and the place in the file, no EEG at all, scores 0.98. Click: the new design. One patient at a time, learn only from the past, and warn before the next seizure. Click: the same clock falls to 0.56, and every method we tried lands between 0.48 and 0.64. Click: this is how a real warning device would be used. So the question for the rest of the talk is where Koopman still helps under this design.',
+      ['这页想干什么（他问过）：承上启下，也是新研究设计的起点。上一页论文结果是片段划分，最后点出论文自己的 LOPO 0.48 和 0.57。这页说明我们论文之后换了问题：从片段划分换成按病人、按时间往前预测。理由两条：片段划分会作弊（不看脑电的时钟 0.98），而且真实的预警设备就是对一个病人、用他过去的数据预测他下一次发作。',
+       '上面一行（论文的做法）：一个病人的录音切成很多片段，随机分到训练和测试（白框橙边是测试片段）。测试片段两边几乎都是训练片段，来自同一小时。所以只用“几点钟、在文件里的位置”两个数、完全不看脑电的最近邻模型，CHB-MIT 上 AUC 0.981（SIENA 0.883），比论文 KSNet 的 0.87 还高。',
+       '下面一行（新做法）：按病人分别建模，在同一个病人内部按时间顺序，只用“现在”之前的数据训练，预测之后的发作，每次发作后重新拟合（walk forward）。同一个时钟模型掉到 0.564。所有方法（频带功率、CNN、基础模型 CBraMod、Koopman）在三个数据集上都在 0.48 到 0.64 之间，没有处处最好的方法。具体表格在这页下面的备用页。',
+       '为什么不是 LOPO（留一个病人出去）：我们也试过跨病人，无模型特征 LOPO 只有 0.53，而且光凭特征就能 42% 认出是哪个病人（随机 4%），说明病人之间差异太大。真实设备也是为每个病人单独校准的，所以选了病人内部按时间预测。',
+       '底部那行规则：发作至少相隔 4 小时才算独立发作（避免一串发作被算多次），预警窗口在发作前 5 到 35 分钟（SPH 5 分钟，SOP 30 分钟），校准用留出数据，最后加假发作时间检验（Andrzejak 2003）：把发作时间整天平移，真的预测器在假时间上应该变差，靠昼夜节律的模型不会变差。',
+       '图里的片段是示意，不是真实数据。数字都是论文之后的跟进实验，不在论文里，标了 In progress。备用页：逐步变严的表、时钟模拟、假发作时间抓出的三个捷径、严格测试完整表。']))
 
 # 10. the strict test and what it caught
 g = ''
