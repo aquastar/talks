@@ -6,7 +6,7 @@ live canvas demos (demos.js). Slides are inline SVG on a 1180 by 470 drawing, ho
 Numbers: paper Table I and II, and our follow up runs in aquastar/zhiqian-knowledge-base
 (papers/ksnet-talk-findings.md points to every run folder). Image credits: figs/ASSETS.md.
 """
-import os, re, html, json, math, random, sys
+import math, os, re, html, json, math, random, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DECK = os.path.dirname(HERE)
@@ -150,38 +150,46 @@ exec(open(os.path.join(HERE, 'part1.py')).read())  # cover to KSNet overview, 8 
 
 # 7. results and spectra (one slide)
 g = ''
-rows_c = [('SVM', 0.50, 0.63), ('EEG Conformer', 0.65, 0.73), ('EEGNet', 0.63, 0.73), ('DeepConvNet', 0.68, 0.71), ('ShallowConvNet', 0.80, 0.85), ('KSNet', 0.87, 0.90)]
-g += T(0, 14, 'AUC, 5 fold cross validation over segments', 15, 400, INK2)
-g += T(270, 40, 'CHB-MIT', 15, 600, INK, 'middle') + T(420, 40, 'SIENA', 15, 600, INK, 'middle')
+rows_c = [('SVM', 0.50, 0.63), ('DNN', 0.53, 0.61), ('LSTM', 0.54, 0.67), ('CNN-LSTM', 0.61, 0.77), ('EEGNet', 0.63, 0.73), ('ResNet', 0.64, 0.80),
+          ('EEG Conformer', 0.65, 0.73), ('ST-GCN', 0.66, 0.68), ('DeepConvNet', 0.68, 0.71), ('ShallowConvNet a', 0.80, 0.85), ('ShallowConvNet b', 0.80, 0.82), ('KSNet', 0.87, 0.90)]
+g += T(0, 14, 'AUC of all 11 baselines and KSNet (Table I)', 15, 400, INK2)
+g += T(265, 38, 'CHB-MIT', 15, 600, INK, 'middle') + T(415, 38, 'SIENA', 15, 600, INK, 'middle')
 for k, (lab, a, b) in enumerate(rows_c):
-    y = 56 + k * 40; ks = lab == 'KSNet'
-    g += T(180, y + 19, lab, 16.5, 600 if ks else 400, INK, 'end')
+    y = 48 + k * 24; ks = lab == 'KSNet'
+    g += T(180, y + 16, lab, 15, 600 if ks else 400, INK, 'end')
     for j, v in enumerate((a, b)):
-        bw = (v - 0.4) / 0.6 * 120
-        g += R(200 + j * 150, y + 2, bw, 24, ACC if ks else AXIS, 2) + T(206 + j * 150 + bw, y + 20, f'{v:.2f}', 15, 600 if ks else 400, INK)
-g += T(0, 332, 'Mode selection on, F1: 0.69 to 0.81 (CHB-MIT), 0.72 to 0.82 (SIENA)', 15, 400, INK)
-# spectra redrawn
+        bw = (v - 0.4) / 0.6 * 110
+        g += R(200 + j * 150, y + 3, bw, 17, ACC if ks else AXIS, 2) + T(206 + j * 150 + bw, y + 16, f'{v:.2f}', 13.5, 600 if ks else 400, INK)
+g += T(0, 362, 'Setting: 10 s segments, 50 pre-ictal and 50 inter-ictal per patient,', 16, 400, INK)
+g += T(0, 384, 'split 5 fold over segments, so every patient is in training and test.', 16, 400, INK)
+# spectra redrawn, shown as persistence |λ| = exp(decay rate × Δt), Δt = 1/256 s
 fq = [4, 12, 20, 28, 36, 44, 52, 60, 68, 76, 84, 92, 100, 108, 116, 124]
 pre = [-93, -17, -4, -15, -31, -10, -65, -38, -12, -2, -8, -13, -19, -24, -30, -35]
 inter = [-59, -8, -5, -58, -35, -18, -55, -30, -6, -17, -120, -170, -222, -226, -229, -232]
-X0, Y0, W, H = 600, 50, 390, 260
+pre = [math.exp(v / 256) for v in pre]; inter = [math.exp(v / 256) for v in inter]
+X0, Y0, W, H = 640, 50, 360, 250
 def px_(f): return X0 + (f - 4) / 120 * W
-def py_(v): return Y0 + (0 - v) / 250 * H
-sp = T(X0 - 40, 14, 'Learned spectra, trained on one phase only (CHB-MIT)', 15, 400, INK2)
-for v in (0, -100, -200):
-    sp += L(X0, py_(v), X0 + W, py_(v), RULE, 1) + T(X0 - 10, py_(v) + 5, str(v), 13.5, 400, INK2, 'end')
+def py_(v): return Y0 + (1.0 - v) / 0.6 * H
+sp = T(X0 - 40, 14, 'What K learned: one model trained per phase (CHB-MIT)', 15, 400, INK2)
+for v in (1.0, 0.8, 0.6, 0.4):
+    sp += L(X0, py_(v), X0 + W, py_(v), RULE, 1) + T(X0 - 10, py_(v) + 5, f'{v:.1f}', 13.5, 400, INK2, 'end')
 for f in (4, 28, 52, 76, 100, 124):
     sp += T(px_(f), Y0 + H + 22, f'{f}', 13.5, 400, INK2, 'middle')
-sp += T(X0 + W / 2, Y0 + H + 44, 'mode frequency (Hz)', 14, 400, INK2, 'middle') + T(X0 - 40, Y0 - 12, 'decay rate, lower fades faster', 13.5, 400, INK2)
+sp += T(X0 + W / 2, Y0 + H + 44, 'frequency of the mode (Hz)', 14, 400, INK2, 'middle') + T(X0 - 40, Y0 - 12, 'persistence, per step', 13.5, 400, INK2)
 sp += R(px_(76), Y0, px_(124) - px_(76), H, '#000', 0, 'fill-opacity="0.04"')
-sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, inter)), INK2, 2) + T(px_(124) + 8, py_(-232) + 5, 'inter-ictal', 15, 400, INK2)
-sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, pre)), ACC, 2.5) + T(px_(124) + 8, py_(-35) + 5, 'pre-ictal', 15, 600, ACC_T)
-sp += T(px_(100), py_(-80), 'gap above 76 Hz', 14, 400, INK2, 'middle')
-g += F(1, sp)
-g += F(2, keybox(0, 400, 1120, f'Best of 11 baselines on both datasets, and a spectrum that {kw("differs by phase")}. That was the paper.'))
-slide('In the paper, KSNet beat eleven baselines | and learned spectra that differ by phase', SVG(g), mark='Results', status='pub',
-      ref='Chen, Sun, Chen, Lu, KSNet, IEEE BIBM 2026, Table I, Fig. 3 (curves redrawn from the figure) and Fig. 4',
-      notes='The results in the paper. Segment level five fold cross validation, 23 CHB-MIT and 13 SIENA patients. KSNet 0.87 and 0.90, the best baseline ShallowConvNet 0.80 and 0.85, five of eleven baselines shown. Mode selection raises F1 from 0.69 to 0.81 on CHB-MIT. Click: interpretability. One model trained only on pre-ictal segments, one only on inter-ictal. Their spectra differ, most above 76 Hz, where inter-ictal modes fade much faster. Click: that was the end of the paper. Then we got curious.')
+sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, inter)), INK2, 2) + T(px_(124) + 8, py_(inter[-1]) + 5, 'inter-ictal', 15, 400, INK2)
+sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, pre)), ACC, 2.5) + T(px_(124) + 8, py_(pre[-1]) + 5, 'pre-ictal', 15, 600, ACC_T)
+sp += T(px_(100), py_(0.62), 'above 76 Hz: inter-ictal', 14, 400, INK2, 'middle') + T(px_(100), py_(0.62) + 18, 'modes fade much faster', 14, 400, INK2, 'middle')
+g += F(0, sp)
+g += F(1, keybox(0, 410, 1120, f'Also in the paper, a new patient held out entirely: AUC {kw("0.48 and 0.57")}, near chance.'))
+slide('In the paper, KSNet scored highest on a segment split | The same patients appear in training and test, the easiest setting', SVG(g), mark='Results', status='pub',
+      ref='Chen, Sun, Chen, Lu, KSNet, IEEE BIBM 2026, Table I, Table II, Fig. 3 (curves redrawn, decay rate shown as persistence)',
+      notes=withbg('The results in the paper. Eleven baselines and KSNet. Under our setting KSNet has the highest AUC, 0.87 on CHB-MIT and 0.90 on SIENA, against 0.80 and 0.85 for the best baseline, ShallowConvNet. But be clear about the setting. We cut the recordings into ten second segments and split the segments five fold at random. So every patient, and often the same hour of recording, is in both training and test. That is the easiest setting there is. Click: what K learned. We trained one model only on pre-ictal segments and one only on inter-ictal ones, and compared the persistence of their modes by frequency. Above 76 hertz the inter-ictal modes fade much faster. So the two phases do leave different dynamics in K. Click: the paper also reports the hard setting. Hold out a whole patient, train on the others: AUC 0.48 and 0.57, near chance. That number is what the rest of this talk is about.',
+      ['设置（他问过）：论文用的是最宽松的设置。每个病人随机抽 100 个 10 秒片段（50 个发作前、50 个发作间期），片段级 5 折交叉验证，训练、验证、测试约 8:1:1。同一个病人的片段同时出现在训练和测试里，相邻片段可能来自同一小时的录音，所以很容易“认出录音”而不是认出发作前状态。不是按病人划分。',
+       '11 个基线：Table I 里全部 11 个，CNN-LSTM、DNN、DeepConvNet、EEGNet、LSTM、ResNet、ShallowConvNet（两个实现，a 是 Schirrmeister 原版 [5]，b 是 [19] 的实现）、ST-GCN、SVM、EEG Conformer。之前的页面只画了 5 个，现在全部画出。标题不再说 beat，只说在这个设置下分数最高。',
+       '右图是什么（他问过）：论文图 3。做法：只用发作前片段训练一个 KSNet，只用发作间期片段训练另一个（这时没有分类任务，只有重建和预测），然后把两个模型的 K 的特征值都换算成频率和衰减率，按 8 Hz 一格分 16 格，对比每格的平均值。原图纵轴是衰减率 Re μ，这里按 |λ| = exp(Re μ / 256) 换成每步的持续度，和前面统一用语。结论：76 Hz 以上发作间期模型的模式衰减得快得多（持续度低），发作前的模式更持久。注意这是潜空间模式的频率，不是脑电本身的频率，而且是各折汇总后的定性比较。',
+       'LOPO（论文 Table II）：每次留出一个病人，用其他病人训练。AUC CHB-MIT 0.48 ± 0.06，SIENA 0.57 ± 0.16，接近随机。召回高于特异度，说明对新病人倾向于都判成发作前。论文自己的结论是 KSNet 主要依赖病人内部的模式。',
+       '模式选择的消融（不在页面上）：加模式选择后 F1 从 0.69 到 0.81（CHB-MIT）、0.72 到 0.82（SIENA）。KSNet* 是只做 1 步预测的版本，AUC 0.86 和 0.90，多步（H = 3）稍好。']))
 
 # 8. live demo: a clock that never sees EEG
 g = ''
