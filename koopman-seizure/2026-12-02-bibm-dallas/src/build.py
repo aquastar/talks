@@ -419,8 +419,16 @@ try:
 except Exception:
     qr_svg = f'<div style="width:190px;height:190px;border:1px dashed {AXIS}"></div>'
 g = ''
-for j, it in enumerate(['KSNet learns a readable spectrum of EEG', 'Tested patient by patient, every method falls near chance', 'A Koopman feature still adds 2.3% as a plug-in']):
-    g += T(0, 40 + j * 70, f'{j + 1}', 30, 600, ACC_T) + T(44, 40 + j * 70, it, 25, 400, INK)
+cols = [('What this talk showed', ['KSNet learns a readable spectrum of EEG', 'tested patient by patient, every method falls near chance', 'a Koopman feature still adds 2.3% as a plug-in']),
+        ('Open, and where we want partners', ['confirm on new intracranial patients', 'features that see transient growth, not only eigenvalues', 'spectra read online in closed loop devices'])]
+for k, (h, items) in enumerate(cols):
+    x = k * 430
+    g += T(x, 30, h, 20, 600, INK)
+    for j, it in enumerate(items):
+        cut = it.rfind(' ', 0, 40) if len(it) > 40 else len(it)
+        g += C(x + 6, 72 + j * 62, 4.5, ACC if k == 1 else AXIS) + T(x + 22, 78 + j * 62, it[:cut], 17, 400, INK)
+        if cut < len(it):
+            g += T(x + 22, 100 + j * 62, it[cut + 1:], 17, 400, INK)
 SLIDES.append(f'''<section class="close"><span class="mark">Close</span>
   <h2>Koopman helps, if the test is honest</h2>
   {SVG(g)}
