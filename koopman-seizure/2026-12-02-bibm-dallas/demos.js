@@ -249,14 +249,14 @@
   // ===== D3: a ball in a flattening valley (critical slowing down) =====
   REG.tip = function (el) {
     var c = canvasFor(el), g = c.g, W = c.w, H = c.h, r = DM.rng(5), k = 1, kT = 1, xs = [], xv = 0, raf = 0, on = false, tipped = false;
-    var dt = 0.05, sig = 0.35, UH = 1.8, UR = 3.6, D = 2.2, cx = 95, sx = 36, sy = 40, base = H - 120;
+    var dt = 0.05, sig = 0.35, UH = 1.8, UR = 3.6, D = 2.2, cx = 95, sx = 36, sy = 34, base = H - 110;
     function V(u) { var vh = 0.5 * k * UH * UH; if (u <= UH) return 0.5 * k * u * u; var z = (u - UR) / (UR - UH); return vh - D * (1 - z * z); }
     function Y(u) { return base - V(u) * sy; }
     function draw() {
       g.clearRect(0, 0, W, H);
       txt(g, 'A toy: a ball in a landscape', 0, 22, 17, C.ink, 'left', 600);
       txt(g, 'ball = brain state, kicked around by noise', 0, 44, 14, C.ink2);
-      txt(g, tipped ? 'the valley is gone: the ball falls into a seizure' : k > 0.5 ? 'deep valley: kicks fade fast' : 'shallow valley: kicks fade slowly', 0, 72, 15, tipped || k < 0.5 ? C.accT : C.ink2, 'left', 600);
+      txt(g, tipped ? 'the valley is gone: the ball falls into a seizure' : k > 0.5 ? 'deep valley: kicks fade fast' : 'shallow valley: kicks fade slowly', 0, 68, 15, tipped || k < 0.5 ? C.accT : C.ink2, 'left', 600);
       g.beginPath(); g.strokeStyle = C.ink2; g.lineWidth = 2;
       for (var u = -2.3; u <= 5.41; u += 0.05) { var px = cx + u * sx, py = Y(u); if (u === -2.3) g.moveTo(px, py); else g.lineTo(px, py); }
       g.stroke();
@@ -293,7 +293,7 @@
     function sim(cp) { var a = 1, b = 0, A = [], B = []; for (var k = 0; k <= N; k++) { A.push(a); B.push(b); var nb = l1 * b + cp * a; a = l2 * a; b = nb; } return [A, B]; }
     function draw() {
       g.clearRect(0, 0, W, H);
-      var s = sim(coup), A = s[0], B = s[1], i = Math.min(N, Math.floor(t)), by = H - 90, bh = 200, bw = 64;
+      var s = sim(coup), A = s[0], B = s[1], i = Math.min(N, Math.floor(t)), by = H - 90, bh = Math.min(200, H - 140), bw = 64;
       txt(g, 'Kick A once, then watch, step ' + i, 0, 22, 17, C.ink, 'left', 600);
       [[30, A[i], 'A', 'keeps 85%', C.slate], [190, B[i], 'B', 'keeps 92%', C.acc]].forEach(function (q) {
         g.strokeStyle = C.rule; g.lineWidth = 1; g.strokeRect(q[0], by - bh, bw, bh);

@@ -120,6 +120,10 @@ def demo(name, x, y, w, h):
     """live canvas, positioned in drawing coordinates (svg origin is at 50,168 on the slide)"""
     return f'<div class="demo" data-demo="{name}" style="left:{50 + x}px;top:{168 + y}px;width:{w}px;height:{h}px"></div>'
 
+def bl(y, text, col=INK, w=400, x=700):
+    """one line bullet in the right column, must fit 420 px"""
+    return C(x + 5, y - 5, 3.2, AXIS if col != ACC_T else ACC) + T(x + 18, y, text, 16, w, col)
+
 def steps(n):
     return ''.join(f'<span class="fragment stepper" data-fragment-index="{i}"></span>' for i in range(n))
 
@@ -341,16 +345,16 @@ slide('Fewer seizures to learn from, more Koopman helps | Exploratory, the split
 
 # 14. critical slowing (open direction)
 g = ''
-g += T(700, 40, 'What it is', 20, 600, INK)
-g += T(700, 72, 'Before a system tips into a new state,', 17, 400, INK) + T(700, 96, 'it recovers more and more slowly from kicks.', 17, 400, INK)
-g += T(700, 128, 'In Koopman terms: persistence creeps to 1.', 17, 400, INK2)
-g += F(2, T(700, 200, 'How it could help', 20, 600, ACC_T) + T(700, 232, 'an early warning that needs no seizure labels,', 17, 400, INK)
-       + T(700, 256, 'tracked per patient over hours and days', 17, 400, INK) + T(700, 290, 'or a device that sends a tiny pulse', 17, 400, INK)
-       + T(700, 314, 'and times how fast the brain recovers', 17, 400, INK)
-       + T(700, 352, 'First look: no common rise before onset,', 15, 400, INK2) + T(700, 372, 'a rise in a third of intracranial patients', 15, 400, INK2)
-       + keybox(0, 410, 1120, f'Potential: persistence of K as a {kw("label free")} early warning'))
-slide('A tipping point before seizures? | Open direction, a quick look', SVG(g) + demo('tip', 0, 10, 660, 370) + steps(2), mark='Open directions',
-      ref='Scheffer et al., Nature 2009',
+g += IMG(0, 0, 76, 76, 'figs/people/marten-scheffer.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['scheffer'], 2) if Q['books'].get('scheffer') else '')
+g += quote(176, 22, Q['scheffer']['lines'], Q['scheffer']['who'], 17.5)
+g += T(700, 122, 'What it is', 18, 600, INK)
+g += bl(150, 'before a system tips, kicks fade more and more slowly') + bl(176, 'in Koopman terms, persistence creeps toward 1')
+g += F(0, quote(718, 214, Q['maturana']['lines'], Q['maturana']['who'], 15) + quote(718, 262, Q['wilkat']['lines'], Q['wilkat']['who'], 15))
+g += F(2, T(700, 334, 'How it could help', 18, 600, ACC_T) + bl(360, 'an early warning that needs no seizure labels')
+       + bl(384, 'a tiny pulse that times how fast the brain recovers') + bl(406, 'first look: no common rise before onset', INK2)
+       + keybox(0, 422, 1120, f'Potential: persistence of K as a {kw("label free")} early warning', 19))
+slide('A tipping point before seizures? | Open direction, a quick look', SVG(g) + demo('tip', 0, 100, 660, 310) + steps(2), mark='Open directions',
+      ref=Q['scheffer']['ref'] + ' | Maturana et al., Nat. Commun. 2020 | Wilkat, Rings, Lehnertz, Chaos 2019',
       notes=withbg('Two ideas I want to leave you with, as potential directions. First, a tipping point. Think of the brain state as a ball in a landscape, kicked around by noise. The left valley is the normal state, the right valley is a seizure. In a deep valley, a kick fades fast. Click: as the valley flattens, the ball takes longer and longer to roll back. Scheffer and colleagues call this critical slowing down. In Koopman terms, persistence creeps toward one. Click: and once the valley is gone, a small kick is enough, the ball falls into the seizure. Click: how it could help. Persistence read from K is an early warning that needs no seizure labels, tracked per patient over hours and days. And a device could probe it actively: send a tiny pulse and time how fast the brain recovers.',
       ['小球和山谷是什么（他问过）：山谷不是崩溃，山谷是“稳定状态”。左边的谷 = 正常脑状态，右边更深的谷 = 发作。小球 = 大脑此刻的状态，噪声不停地踢它。谷深时踢一下马上滚回谷底，所以正常状态很稳。谷慢慢变浅（点击 1），踢一下要很久才回来，这就是“临界减速”，位置曲线变慢，持续度接近 1。谷完全消失（点击 2），一个小踢就把球推过山脊，掉进右边的发作谷，这一刻才是“突变”。所以：变浅 = 预警信号，翻过去 = 发作。',
        '为什么留在主线（他定的）：15 和 16 两页都是“潜在方向”，快速过，每页约 50 秒。页面和讲稿只讲“这是什么”和“可以怎么用”，不讲我们的结果。我们的结果在下面背景里，被问到再说。口径：我们这次没做出来，不代表在别的设定下不成立（例如颅内、更长记录、更多发作、按病人预注册方向）。不要展开讲动画细节，点完就走。',
@@ -384,16 +388,17 @@ B_FAM = bslide('KSNet, neural fragility and DMD: one operator family', SVG(g),
 
 # 16. transient growth (open direction)
 g = ''
-g += T(700, 40, 'What it is', 20, 600, INK)
-g += T(700, 72, 'Each rhythm fades on its own: A keeps 85%,', 17, 400, INK) + T(700, 96, 'B keeps 92% per step. These are K’s modes.', 17, 400, INK)
-g += F(0, T(700, 130, 'Now let A push B. One small kick in A', 17, 400, INK) + T(700, 154, 'first grows almost 5 times in B, then fades.', 17, 400, INK)
-       + T(700, 188, 'The eigenvalues do not change at all.', 17, 600, INK))
-g += F(1, T(700, 240, 'How it could help', 20, 600, ACC_T) + T(700, 272, 'read from K how much a kick can grow,', 17, 400, INK)
-       + T(700, 296, 'not only how fast each rhythm fades', 17, 400, INK) + T(700, 330, 'find the region where a small push', 17, 400, INK)
-       + T(700, 354, 'grows most: a target for stimulation', 17, 400, INK))
-g += F(2, T(700, 386, 'First look, 112 patients: no clear signal yet', 15, 400, INK2) + keybox(0, 410, 1120, f'Potential: features of K that see {kw("transient growth")}, not only eigenvalues'))
-slide('Every rhythm fades, yet the signal can grow first | Open direction, a quick look', SVG(g) + demo('nonnormal', 0, 10, 660, 370), mark='Open directions',
-      ref='Trefethen, Trefethen, Reddy, Driscoll, Science 1993 | Trefethen and Embree, Spectra and Pseudospectra, Princeton 2005',
+g += IMG(0, 0, 76, 76, 'figs/people/lloyd-trefethen.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['trefethen'], 2) if Q['books'].get('trefethen') else '')
+g += quote(176, 18, Q['trefethen']['lines'], Q['trefethen']['who'], 16.5)
+g += T(700, 132, 'What it is', 18, 600, INK)
+g += bl(160, 'A keeps 85% per step, B keeps 92%: the modes of K')
+g += F(0, bl(186, 'let A push B: one kick in A grows ×4.8 in B') + bl(212, 'the eigenvalues do not change at all', INK, 600))
+g += F(1, T(700, 266, 'How it could help', 18, 600, ACC_T) + bl(294, 'read from K how much a kick can grow')
+       + bl(320, 'find the region where a small push grows most') + bl(346, 'a target for stimulation, not only a warning')
+       + bl(380, 'first look, 112 patients: no clear signal yet', INK2))
+g += F(2, keybox(0, 422, 1120, f'Potential: features of K that see {kw("transient growth")}, not only eigenvalues', 19))
+slide('Every rhythm fades, yet the signal can grow first | Open direction, a quick look', SVG(g) + demo('nonnormal', 0, 100, 660, 310), mark='Open directions',
+      ref=Q['trefethen']['ref'] + ' | ' + Q['books'].get('tref_ref', 'Trefethen and Embree, Spectra and Pseudospectra, Princeton 2005'),
       notes=withbg('Second, transient growth. Eigenvalues tell how fast each rhythm fades on its own. They do not tell how rhythms push each other. Two rhythms, A and B. Kick A once. A fades, B stays at zero, everything is calm. Click: now let A push B, every step B receives a bit of A. B fills up, almost five times the size of the kick, and only then fades. The eigenvalues have not moved, 0.85 and 0.92, so an eigenvalue feature, ours included, sees nothing. Trefethen called this non normal dynamics. Brain regions drive each other in one direction, so this structure is natural in the brain. Click: how it could help. From the same K, we can read how much a small kick can grow, and in which direction, which points to the region where a small push is most dangerous. Click: features that see transient growth are open territory.',
       ['动画怎么看（他说看不懂，重做了）：左边两根柱子是 K 的两个模式 A 和 B（可以理解为两种节律的强度）。A 每步保留 85%，B 每步保留 92%，这就是两个特征值 0.85 和 0.92，都小于 1，单独看都在衰减。开始只踢 A 一下（A = 1）：没有推动时，A 慢慢衰减，B 一直是 0，什么都不发生。点击后打开“A 推 B”：每一步 B 都收到 1.4 × A。逐步数字：第 1 步 B = 1.4，第 2 步 2.48，第 3 步 3.29，第 5 步 4.31，第 8 步约 4.81（峰值，踢的 4.8 倍），之后慢慢衰减（第 15 步 3.98）。原因：A 还没衰减完的时候，一直往 B 里灌，灌入比 B 自己的流失多，所以先涨。等 A 快没了，B 只剩自己的 92%，才开始降。特征值仍是 0.92 和 0.85（三角矩阵的特征值就是对角线，和推动大小无关）。放大的是“信号的总体大小”，在脑电里就是某个模式（某种节律在各通道上的组合）的能量。',
        '为什么留在主线（他定的）：和上一页一样，作为潜在方向快速过，页面上不放我们的结果。口径：快速检验没看到，不等于不存在，可能需要颅内数据、按病人预注册方向，或把放大量和持续度一起用。',
@@ -408,7 +413,7 @@ slide('Every rhythm fades, yet the signal can grow first | Open direction, a qui
 qr_svg = ''
 try:
     import segno
-    qr_svg = segno.make(URL, error='m').svg_inline(scale=5, dark=INK, light=BG, border=2)
+    qr_svg = segno.make('https://zhiqian.ai/talks', error='m').svg_inline(scale=5, dark=INK, light=BG, border=2)
 except Exception:
     qr_svg = f'<div style="width:190px;height:190px;border:1px dashed {AXIS}"></div>'
 MUSIC_URL = 'https://aquastar.github.io/talks/music-to-brain/2026-12-bibm-dallas/'
@@ -434,9 +439,8 @@ g += T(28, 400, 'How music moves brain rhythms, and how EEG can steer the music.
 SLIDES.append(f'''<section class="close"><span class="mark">Close</span>
   <h2>Koopman helps, if the test is honest</h2>
   {SVG(g)}
-  <div class="qr">{qr_svg}<div class="qr-cap">Slides</div></div>
-  <div class="qr2">{qr2_svg}</div>
-  <aside class="notes">Three things. KSNet learns a readable spectrum of EEG. Tested patient by patient, on their own past, every method falls near chance, ours included. And a simple Koopman feature still adds as a plug-in. If you have long intracranial recordings or run forecasting trials, I would love to talk. The QR code has the slides. And if you like music, I also give a keynote at the AI4BioSig workshop, on how music moves brain rhythms and how EEG can steer the music. Thank you.</aside>
+  <div class="qr">{qr_svg}<div class="qr-cap">zhiqian.ai/talks</div></div>
+  <aside class="notes">Three things. KSNet learns a readable spectrum of EEG. Tested patient by patient, on their own past, every method falls near chance, ours included. And a simple Koopman feature still adds as a plug-in. If you have long intracranial recordings or run forecasting trials, I would love to talk. The QR code, zhiqian.ai/talks, has the slides of both talks. And if you like music, I also give a keynote at the AI4BioSig workshop, on how music moves brain rhythms and how EEG can steer the music. Thank you.</aside>
 </section>''')
 
 # ---------------- backups ----------------
