@@ -177,8 +177,8 @@ for f in (4, 28, 52, 76, 100, 124):
     sp += T(px_(f), Y0 + H + 22, f'{f}', 13.5, 400, INK2, 'middle')
 sp += T(X0 + W / 2, Y0 + H + 44, 'frequency of the mode (Hz)', 14, 400, INK2, 'middle') + T(X0 - 40, Y0 - 12, 'persistence, per step', 13.5, 400, INK2)
 sp += R(px_(76), Y0, px_(124) - px_(76), H, '#000', 0, 'fill-opacity="0.04"')
-sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, inter)), INK2, 2) + T(px_(124) + 8, py_(inter[-1]) + 5, 'inter-ictal', 15, 400, INK2)
-sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, pre)), ACC, 2.5) + T(px_(124) + 8, py_(pre[-1]) + 5, 'pre-ictal', 15, 600, ACC_T)
+sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, inter)), INK2, 2) + T(px_(124) + 8, py_(inter[-1]) - 4, 'inter-ictal', 15, 400, INK2) + T(px_(124) + 8, py_(inter[-1]) + 14, 'far from seizures', 13, 400, INK2)
+sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, pre)), ACC, 2.5) + T(px_(124) + 8, py_(pre[-1]) - 4, 'pre-ictal', 15, 600, ACC_T) + T(px_(124) + 8, py_(pre[-1]) + 14, 'before a seizure', 13, 400, ACC_T)
 sp += T(px_(100), py_(0.62), 'above 76 Hz: inter-ictal', 14, 400, INK2, 'middle') + T(px_(100), py_(0.62) + 18, 'modes fade much faster', 14, 400, INK2, 'middle')
 g += F(0, sp)
 g += F(1, keybox(0, 410, 1120, f'Also in the paper, a new patient held out entirely: AUC {kw("0.48 and 0.57")}, near chance.'))
@@ -187,6 +187,7 @@ slide('In the paper, KSNet scored highest on a segment split | The same patients
       notes=withbg('The results in the paper. Eleven baselines and KSNet. Under our setting KSNet has the highest AUC, 0.87 on CHB-MIT and 0.90 on SIENA, against 0.80 and 0.85 for the best baseline, ShallowConvNet. But be clear about the setting. We cut the recordings into ten second segments and split the segments five fold at random. So every patient, and often the same hour of recording, is in both training and test. That is the easiest setting there is. Click: what K learned. We trained one model only on pre-ictal segments and one only on inter-ictal ones, and compared the persistence of their modes by frequency. Above 76 hertz the inter-ictal modes fade much faster. So the two phases do leave different dynamics in K. Click: the paper also reports the hard setting. Hold out a whole patient, train on the others: AUC 0.48 and 0.57, near chance. That number is what the rest of this talk is about.',
       ['设置（他问过）：论文用的是最宽松的设置。每个病人随机抽 100 个 10 秒片段（50 个发作前、50 个发作间期），片段级 5 折交叉验证，训练、验证、测试约 8:1:1。同一个病人的片段同时出现在训练和测试里，相邻片段可能来自同一小时的录音，所以很容易“认出录音”而不是认出发作前状态。不是按病人划分。',
        '11 个基线：Table I 里全部 11 个，CNN-LSTM、DNN、DeepConvNet、EEGNet、LSTM、ResNet、ShallowConvNet（两个实现，a 是 Schirrmeister 原版 [5]，b 是 [19] 的实现）、ST-GCN、SVM、EEG Conformer。之前的页面只画了 5 个，现在全部画出。标题不再说 beat，只说在这个设置下分数最高。',
+       '术语（他问过）：pre-ictal = 发作前（这里是发作前约 30 分钟到几分钟的片段），inter-ictal = 发作间期，即离任何发作都很远的平常状态（通常距发作数小时以上），ictal = 发作中。这页不涉及发作中。图上灰线 inter-ictal 是平常状态，橙线 pre-ictal 是发作前。持续度和衰减率方向相反：衰减越快，持续度越低，|λ| = exp(衰减率 × Δt)，衰减率是负数。所以 76 Hz 以上灰线低 = 平常状态的高频模式很快消失，橙线高 = 发作前这些高频模式保持得更久。',
        '右图是什么（他问过）：论文图 3。做法：只用发作前片段训练一个 KSNet，只用发作间期片段训练另一个（这时没有分类任务，只有重建和预测），然后把两个模型的 K 的特征值都换算成频率和衰减率，按 8 Hz 一格分 16 格，对比每格的平均值。原图纵轴是衰减率 Re μ，这里按 |λ| = exp(Re μ / 256) 换成每步的持续度，和前面统一用语。结论：76 Hz 以上发作间期模型的模式衰减得快得多（持续度低），发作前的模式更持久。注意这是潜空间模式的频率，不是脑电本身的频率，而且是各折汇总后的定性比较。',
        'LOPO（论文 Table II）：每次留出一个病人，用其他病人训练。AUC CHB-MIT 0.48 ± 0.06，SIENA 0.57 ± 0.16，接近随机。召回高于特异度，说明对新病人倾向于都判成发作前。论文自己的结论是 KSNet 主要依赖病人内部的模式。',
        '模式选择的消融（不在页面上）：加模式选择后 F1 从 0.69 到 0.81（CHB-MIT）、0.72 到 0.82（SIENA）。KSNet* 是只做 1 步预测的版本，AUC 0.86 和 0.90，多步（H = 3）稍好。']))
@@ -194,36 +195,48 @@ slide('In the paper, KSNet scored highest on a segment split | The same patients
 # 8. live demo: a clock that never sees EEG
 g = ''
 g += F(3, keybox(0, 410, 1120, f'A predictor must beat its own {kw("fake seizure times")}. A clock cannot.'))
-slide('A clock alone can look like a seizure predictor | A simulated model that never sees EEG, under four tests', SVG(g), mark='After the paper, live',
-      html_=demo('leak', 0, 0, 1130, 395) + steps(3),
+B_CLOCK = bslide('A clock alone can look like a seizure predictor, simulated', SVG(g) + demo('leak', 0, 0, 1130, 395) + steps(3),
       ref='Simulation computed live: 4 days of 5 min segments, 8 seizures mostly at night, a nearest neighbor model on time only',
       notes='A thought experiment, computed live. Four days of recording cut into five minute segments, eight seizures, most at night. The model never sees EEG, only when each segment was recorded. Click: shuffle the segments at random into train and test, the usual practice. AUC about 1.0, because every test segment has training neighbors from the same seizure. Click: train only on the past. It collapses to chance. Click: give it the hour of the day instead. Now 0.61, it looks like a weak predictor. Click: move every seizure by a whole day. It scores the same. That is a shortcut, not a predictor.')
 
-# 9. the real numbers
+# 9. new study design: from a segment split to patient-wise forecasting
 g = ''
-g += T(0, 14, 'CHB-MIT, same labels, every 10 s clip. One model has no EEG at all.', 15, 400, INK2)
-rows = [('time of day + place in file, no EEG', 0.981, ACC, True), ('KSNet, as in the paper', 0.87, SLATE, False),
-        ('Koopman clip summary', 0.836, AXIS, False), ('band power', 0.787, AXIS, False)]
-for k, (lab, v, col, b) in enumerate(rows):
-    g += hbar(0, 34 + k * 42, lab, v, 0.4, 1.0, 230, col, b, lw=290, size=16)
-g += axis_ticks(290, 34 + 4 * 42 + 2, 230, 0.4, 1.0, [0.4, 0.6, 0.8, 1.0], label='AUC, random split')
-g += T(0, 290, 'SIENA: no EEG 0.883. Our own paper, leave one patient out: 0.48 and 0.57.', 15.5, 400, INK)
-XL = [700, 850, 1000]
-labs_ = [('random', 'split'), ('leave one', 'seizure out'), ('train on', 'the past')]
-def ly(v): return 330 - (v - 0.4) / 0.6 * 290
-lad = ''
-for k, x in enumerate(XL):
-    lad += L(x, 40, x, 330, RULE, 1) + T(x, 352, labs_[k][0], 14.5, 400, INK2, 'middle') + T(x, 370, labs_[k][1], 14.5, 400, INK2, 'middle')
-series = [('no EEG', [0.981, 0.582, 0.564], ACC, 2.5, -8), ('Koopman', [0.836, 0.588, 0.536], SLATE, 2, 8), ('band power', [0.787, 0.544, 0.508], AXIS, 2, 26)]
-for name, vals, col, sw, off in series:
-    lad += P('M' + ' L'.join(f'{x},{ly(v):.1f}' for x, v in zip(XL, vals)), col, sw) + ''.join(C(x, round(ly(v), 1), 4.5, col) for x, v in zip(XL, vals))
-    lad += T(XL[-1] + 12, round(ly(vals[-1]) + off, 1), f'{name} {vals[-1]:.2f}', 15, 600 if name == 'no EEG' else 400, ACC_T if name == 'no EEG' else INK2)
-    lad += T(XL[0] - 12, round(ly(vals[0]) + 5, 1), f'{vals[0]:.2f}', 14, 400, INK2, 'end')
-g += F(1, lad + T(660, 14, 'Make the split stricter, step by step', 15, 400, INK2))
-g += F(2, keybox(0, 400, 1120, f'Every EEG method loses {kw("0.28 to 0.53")} AUC. A random split measures neighbors in time.'))
-slide('No EEG at all, and still AUC 0.98 | On real data, when the segments are split at random', SVG(g), mark='After the paper',
-      ref='Our follow up, 17 CHB-MIT and 12 SIENA patients, preregistered predictions A1 to A3 all held, details in backup',
-      notes='Now the real data, not a simulation. Same CHB-MIT labels, every clip. Two numbers per segment, time of day and position in the recording file, and no EEG at all: 0.98. Higher than every EEG model, including our paper’s 0.87, which used its own sample. SIENA, 0.88. And our paper had the hint already: leave one patient out, 0.48 and 0.57. Click: make the split stricter. Leave out whole seizures, then train only on the past. The no EEG model falls to 0.56. Click: so do all EEG methods, by 0.28 to 0.53. The random split was measuring neighbors in time.')
+NCL, SW_, SH_ = 40, 740 / 40, 34
+SZ_ = [9, 24, 35]
+import random as _rnd
+_r = _rnd.Random(7); TESTA = {k for k in range(NCL) if _r.random() < 0.25}
+def strip(y, is_test, now=None):
+    o = ''
+    for k in range(NCL):
+        x = k * SW_
+        o += R(x + 1, y, SW_ - 2, SH_, '#FFFFFF' if is_test(k) else AXIS, 2, f'stroke="{ACC}" stroke-width="1.6"' if is_test(k) else '')
+    for z in SZ_:
+        o += L(z * SW_, y - 10, z * SW_, y + SH_ + 4, FAIL, 2.2)
+    return o
+# row A: the paper
+g += T(0, 14, 'In the paper: segment split', 19, 600, INK) + T(290, 14, 'clips of one patient shuffled into training and test', 15.5, 400, INK2)
+g += strip(40, lambda k: k in TESTA)
+g += T(SZ_[0] * SW_ + 6, 36, 'seizure', 13.5, 400, FAIL) + T(0, 96, 'one patient’s recording, time', 14, 400, INK2) + arrow(200, 92, 260, 92, INK2, 1.3)
+g += R(500, 86, 13, 13, AXIS, 2) + T(520, 97, 'training clip', 14, 400, INK2) + R(620, 86, 13, 13, '#FFFFFF', 2, f'stroke="{ACC}" stroke-width="1.6"') + T(640, 97, 'test clip', 14, 400, INK2)
+g += T(800, 50, '0.98', 50, 400, INK) + T(800, 76, 'AUC of a clock with no EEG', 15.5, 400, INK) + T(800, 96, 'a test clip’s neighbors give it away', 14.5, 400, INK2)
+# row B: the new design
+rowB = T(0, 164, 'New: patient-wise, forward in time', 19, 600, ACC_T) + T(340, 164, 'learn from this patient’s past, warn before the next seizure', 15.5, 400, INK2)
+rowB += strip(190, lambda k: k >= 26)
+rowB += L(26 * SW_, 178, 26 * SW_, 240, INK, 1.5, 'stroke-dasharray="4 3"') + T(26 * SW_, 256, 'now', 14, 600, INK, 'middle')
+rowB += T(13 * SW_, 256, 'train', 14, 400, INK2, 'middle') + T(33 * SW_, 256, 'test', 14, 400, ACC_T, 'middle')
+g += F(0, rowB)
+g += F(1, T(800, 200, '0.56', 50, 400, INK) + T(800, 226, 'the same clock', 15.5, 400, INK) + T(800, 246, 'every method we tried: 0.48 to 0.64', 14.5, 400, INK2))
+g += F(2, keybox(0, 330, 1120, f'This is how a warning device works: {kw("one patient, learning from their own past")}') +
+       T(0, 400, 'Also new: seizures at least 4 h apart, a warning 5 to 35 min ahead, and every method must score worse on fake seizure times.', 15.5, 400, INK2))
+slide('From a segment split to forecasting each patient’s future | The new study design, after the paper', SVG(g), mark='After the paper', status='prog',
+      ref='Our follow up, 17 CHB-MIT, 73 SeizeIT2, 13 SWEC patients, preregistered, details in backup',
+      notes=withbg('After the paper we changed the question. In the paper, the clips of each patient were shuffled into training and test. So a test clip almost always has training clips from the same hour right next to it. A model that only knows the time of day and the place in the file, no EEG at all, scores 0.98. Click: the new design. One patient at a time, learn only from the past, and warn before the next seizure. Click: the same clock falls to 0.56, and every method we tried lands between 0.48 and 0.64. Click: this is how a real warning device would be used. So the question for the rest of the talk is where Koopman still helps under this design.',
+      ['这页想干什么（他问过）：承上启下，也是新研究设计的起点。上一页论文结果是片段划分，最后点出论文自己的 LOPO 0.48 和 0.57。这页说明我们论文之后换了问题：从片段划分换成按病人、按时间往前预测。理由两条：片段划分会作弊（不看脑电的时钟 0.98），而且真实的预警设备就是对一个病人、用他过去的数据预测他下一次发作。',
+       '上面一行（论文的做法）：一个病人的录音切成很多片段，随机分到训练和测试（白框橙边是测试片段）。测试片段两边几乎都是训练片段，来自同一小时。所以只用“几点钟、在文件里的位置”两个数、完全不看脑电的最近邻模型，CHB-MIT 上 AUC 0.981（SIENA 0.883），比论文 KSNet 的 0.87 还高。',
+       '下面一行（新做法）：按病人分别建模，在同一个病人内部按时间顺序，只用“现在”之前的数据训练，预测之后的发作，每次发作后重新拟合（walk forward）。同一个时钟模型掉到 0.564。所有方法（频带功率、CNN、基础模型 CBraMod、Koopman）在三个数据集上都在 0.48 到 0.64 之间，没有处处最好的方法。具体表格在这页下面的备用页。',
+       '为什么不是 LOPO（留一个病人出去）：我们也试过跨病人，无模型特征 LOPO 只有 0.53，而且光凭特征就能 42% 认出是哪个病人（随机 4%），说明病人之间差异太大。真实设备也是为每个病人单独校准的，所以选了病人内部按时间预测。',
+       '底部那行规则：发作至少相隔 4 小时才算独立发作（避免一串发作被算多次），预警窗口在发作前 5 到 35 分钟（SPH 5 分钟，SOP 30 分钟），校准用留出数据，最后加假发作时间检验（Andrzejak 2003）：把发作时间整天平移，真的预测器在假时间上应该变差，靠昼夜节律的模型不会变差。',
+       '图里的片段是示意，不是真实数据。数字都是论文之后的跟进实验，不在论文里，标了 In progress。备用页：逐步变严的表、时钟模拟、假发作时间抓出的三个捷径、严格测试完整表。']))
 
 # 10. the strict test and what it caught
 g = ''
@@ -242,7 +255,7 @@ for k, (a, b, v1, l1, v2, l2) in enumerate(cards):
            + T(x + 18, 240, v1, 36, 400, INK) + T(x + 18, 266, l1, 14, 400, INK2)
            + T(x + 190, 240, v2, 36, 400, FAIL if k < 2 else INK) + T(x + 190, 266, l2, 14, 400, INK2))
 g += F(3, quote(28, 336, Q['andrzejak']['lines'], Q['andrzejak']['who'], 19))
-slide('Fake seizure times caught three shortcuts | Each looked fine until it was tested against fake seizure times', SVG(g), mark='A stricter test', status='prog',
+B_FAKE = bslide('Fake seizure times caught three shortcuts', SVG(g), status='prog',
       ref='Andrzejak et al., Phys. Rev. E 2003 | Burrello et al. 2019 (SWEC) | SeizeIT2, OpenNeuro ds005873',
       notes='So we rebuilt the test. Train on the past only. Count seizures at least four hours apart and warn five to 35 minutes ahead. Calibrate on held out data. And Andrzejak 2003: move seizure times by whole days and demand the method does worse. Click: a cycle model on SWEC looked fine at 0.556, but scores 0.563 on fake seizures. Daily rhythm. Click: on SeizeIT2 a model with no EEG reached 0.659, 0.666 on fakes. Recording structure. Click: our own CHB-MIT baseline fell from 0.667 to 0.589 with honest calibration. Click: the rule from 2003, still the right one.')
 
@@ -268,7 +281,7 @@ for k, (name, sub_, vals) in enumerate(dsets):
 g += L(0, 300, 1110, 300, INK, 1.5)
 g += T(0, 330, 'Calibrated AUC, 0.5 is chance. Bold: best per dataset. On CHB-MIT only the CNN passes the fake seizure gate, so no winner.', 15.5, 400, INK2)
 g += F(1, keybox(0, 400, 1120, f'No method wins everywhere, and the {kw("foundation model")} does not rescue it'))
-slide('Under the strict test, everything scores 0.48 to 0.64 | Deep models and a foundation model included', SVG(g), mark='A stricter test', status='prog',
+B_STRICT = bslide('Under the strict test, everything scores 0.48 to 0.64', SVG(g), status='prog',
       ref='Wang et al., CBraMod, ICLR 2025 | our round 11, held out calibration, shared windows and fake seizures',
       notes='The honest level. Three datasets, four kinds of model, one strict test. On SeizeIT2, 73 patients with two channels behind the ear, the Koopman feature is best at 0.62. On SWEC intracranial, the CNN at 0.64. On CHB-MIT nothing is reliably above chance. Click: no method wins everywhere. And the EEG foundation model, which our paper listed as future work, does not rescue it.')
 
@@ -414,8 +427,8 @@ def attach(idx, *bs):
     bs = [pg(b, f'Backup {idx + 1}.{j + 1}') for j, b in enumerate(bs)]
     SLIDES[idx] = '<section>' + SLIDES[idx] + ''.join(bs) + '</section>'
 attach(9, B_SPEC, B_MODES)  # KSNet method: paper figures below it
-attach(12, B_LADDER)
-attach(16, B_HUP)
+attach(11, B_LADDER, B_CLOCK, B_FAKE, B_STRICT)
+attach(13, B_HUP)
 
 # ---------------- page ----------------
 FONTS = ''.join(f'@font-face{{font-family:"et-book";src:url(figs/fonts/{f}) format("woff");font-weight:{w};font-style:{s};font-display:swap}}'
