@@ -385,8 +385,20 @@ g += IMG(0, 0, 76, 76, 'figs/people/lloyd-trefethen.jpg', 4) + (IMG(88, 0, 52, 7
 g += quote(176, 18, Q['trefethen']['lines'], Q['trefethen']['who'], 16.5)
 g += F(0, T(700, 130, 'Two rhythms, each fading on its own.', 17, 600, INK) + T(700, 154, 'Now let the second one feed the first,', 16, 400, INK2)
        + T(700, 176, 'like a draining tank pouring into another.', 16, 400, INK2) + T(700, 198, 'The lower tank first fills up, then drains.', 16, 400, INK2))
-g += F(1, T(700, 250, 'The eigenvalues do not change at all.', 17, 600, INK) + T(700, 274, 'A feature built on eigenvalues, ours included,', 16, 400, INK2)
-       + T(700, 296, 'cannot see this growth. A seizure may start this way.', 16, 400, INK2))
+g += F(0, T(700, 222, 'The eigenvalues do not change at all.', 16, 600, INK))
+NN = json.load(open(os.path.join(HERE, 'nn_sz2.json')))
+def nx(v): return 790 + (min(max(v, 0.2), 1.0) - 0.2) / 0.8 * 330
+obs = T(700, 262, 'First look: growth before seizures, SeizeIT2, 112 patients', 15, 600, INK)
+obs += L(nx(0.5), 272, nx(0.5), 350, RULE, 1)
+_jr = __import__('random').Random(3)
+for row, (key, lab, col) in enumerate([('real', 'real seizures', ACC), ('fake', 'fake times', SLATE)]):
+    y = 292 + row * 34
+    obs += T(700, y + 5, lab, 14, 600 if row == 0 else 400, ACC_T if row == 0 else INK2)
+    obs += ''.join(C(round(nx(v), 1), round(y + _jr.uniform(-7, 7), 1), 2.6, col, 'fill-opacity="0.55"') for v in NN[key])
+for v in (0.2, 0.5, 0.8):
+    obs += T(nx(v), 366, f'{v:.1f}', 13, 400, INK2, 'middle')
+obs += T(nx(0.8) + 22, 366, 'AUC per patient', 13, 400, INK2) + T(700, 388, 'Patients differ, but no more than at fake seizure times.', 14.5, 400, INK)
+g += F(1, obs)
 g += F(2, keybox(0, 410, 1120, f'Open problem: features that see {kw("transient growth")}, not only eigenvalues'))
 slide('Every rhythm fades, yet the signal can grow first', SVG(g), mark='Open',
       html_=demo('nonnormal', 0, 100, 660, 300),
@@ -395,7 +407,8 @@ slide('Every rhythm fades, yet the signal can grow first', SVG(g), mark='Open',
       ['这页讲什么（他问过）：一个开放问题。两个模式的特征值都在圆内（0.92 和 0.85，持续度都小于 1，各自都在衰减）。如果两个模式之间有耦合（矩阵非正规，特征向量不正交），一个小扰动会先放大好几倍（图中约 4.8 倍）再衰减。拖动滑块改耦合强度，特征值完全不变，但峰值变了。所以只看特征值的方法（包括 KSNet 和第 13 页的 DMD 特征）看不到这种瞬时放大，而发作可能正是这样被触发的。出处 Trefethen 等 1993 Science，和 Trefethen 与 Embree 的书 Spectra and Pseudospectra。',
        '耦合是什么（他问过）：一个节律的输出会推动另一个节律。数学上 x1 ← 0.92 x1 + c x2，x2 ← 0.85 x2。x2 自己在衰减，但每一步都往 x1 里“倒”一点，x1 一边自己衰减一边被灌入，开始时灌入比流失多，于是先涨后落。类比：两个都在漏水的桶，上面的桶往下面的桶倒水，下面的桶水位先升后降。c 就是倒水的多少（滑块）。c 改变时 K 的特征值仍然是 0.92 和 0.85（三角矩阵的特征值就是对角线），但峰值随 c 变大。这种 K 叫非正规矩阵，它的特征向量不正交。',
        '和癫痫有什么关系（他问过）：这是假设，没有我们的数据。(1) 大脑网络的连接是有方向的，A 区驱动 B 区、兴奋性神经元驱动抑制性神经元，这正是“一个桶往另一个桶倒水”的结构，所以大脑的 K 很可能是非正规的。皮层网络的非正规放大在计算神经科学里有人研究过（如 balanced amplification），但在癫痫预测里很少有人测。(2) 发作起源区像上面的桶，一个小的发作间期放电就是一次小扰动，经过网络耦合被放大，放大到一定程度就可能变成发作。这时每个特征值都在圆内，看起来“稳定”。(3) 这和第 15 页呼应：我们没看到持续度普遍靠近 1（没有临界减速），也许因为发作的路径不是特征值走到 1，而是特征值不变、耦合变强，扰动先被放大。只看特征值的特征（包括 KSNet）对此是盲的。(4) 可以怎么测：从数据拟合的 K 算瞬时放大倍数（K 的 t 次方的范数的最大值），比较发作前和发作间期，并用假发作时间检验。',
-       '快速检验（2026-12-01，探索性，未预注册）：三个数据集（CHB 23、SWEC 16、SeizeIT2 125 人），按病人比较发作前 5 到 35 分钟和发作间期。快尺度 = 10 秒片段内多通道 DMD 的 Henrici 非正规度，慢尺度 = 30 分钟频带功率 DMD 的最大瞬时放大倍数。结果：没有统一方向，平均 AUC 都在 0.45 到 0.54，没有一个显著不同于 0.5，和持续度一样。但单个病人偏离 0.5 的幅度大于假发作时间（SeizeIT2 放大倍数 0.12 对 0.07，SWEC 0.09 对 0.04），说明可能有因人而异的变化，强度和持续度相当，不是更强。要成为结论需要预注册、按病人方向的检验，以及看它和持续度是否独立。如果被问到“你们测过吗”：测过一次快速版本，没有普遍的发作前放大。',
+       '页面上的初步观察（他要的）：每个点是一个病人，横轴是“发作前放大倍数是否高于发作间期”的 AUC。橙色是真实发作时间，灰色是把发作时间整天平移后的假发作。真实的点从 0.23 散到 0.91，看起来每个病人模式不同，有人发作前放大变大，有人变小。但假发作时间下散得一样开（标准差 0.141 对 0.145，偏离 0.5 超过 0.15 的病人 27% 对 30%）。所以这种个体差异目前和噪声分不开。更正：之前说“个体层面偏离大于假发作”是我的统计错误，当时把 3 次假发作的 AUC 先平均再比，平均会把数值往 0.5 拉，造成假的差距。逐个比较后差距消失（SWEC 14 人略大，0.111 对 0.074，人太少）。持续度也一样（0.175 对 0.173）。',
+       '快速检验（2026-12-01，探索性，未预注册）：三个数据集（CHB 23、SWEC 16、SeizeIT2 125 人），按病人比较发作前 5 到 35 分钟和发作间期。快尺度 = 10 秒片段内多通道 DMD 的 Henrici 非正规度，慢尺度 = 30 分钟频带功率 DMD 的最大瞬时放大倍数。结果：没有统一方向，平均 AUC 都在 0.45 到 0.54，没有一个显著不同于 0.5，和持续度一样。个体差异和假发作时间一样大（见上一条更正）。要成为结论需要预注册、按病人方向的检验，以及看它和持续度是否独立。如果被问到“你们测过吗”：测过一次快速版本，没有普遍的发作前放大，个体差异也没有超过假发作时间。',
        '用途：作为结尾前的未来方向，例如用伪谱或瞬时增长量做特征。这页没有我们自己的数据。']))
 
 # 17. close
