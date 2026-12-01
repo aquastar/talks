@@ -304,7 +304,7 @@
       if (coup > 0.05) {
         var ax0 = 30 + bw + 8, ax1 = 190 - 8, ay = by - bh / 2;
         line(g, ax0, ay, ax1, ay, C.acc, 2.5); g.beginPath(); g.moveTo(ax1, ay); g.lineTo(ax1 - 10, ay - 6); g.lineTo(ax1 - 10, ay + 6); g.closePath(); g.fillStyle = C.acc; g.fill();
-        txt(g, 'A pushes B', (ax0 + ax1) / 2, ay - 12, 15, C.accT, 'center', 600);
+        txt(g, 'A pushes B', (ax0 + ax1) / 2, ay - 12, 15, C.accT, 'center', 600); txt(g, '×' + coup.toFixed(1), (ax0 + ax1) / 2, ay + 22, 15, C.accT, 'center', 600);
       }
       var x0 = 340, x1 = W - 10, y0 = by, y1 = 50;
       function P(v) { return y0 - Math.min(MX, v) / MX * (y0 - y1); }
@@ -319,7 +319,7 @@
       txt(g, 'steps', x1, y0 + 20, 13, C.ink2, 'right'); txt(g, 'strength', x0 + 6, y1 + 4, 13, C.ink2);
       var pk = Math.max.apply(null, B);
       if (pk > 1.05 && i >= 8) txt(g, 'B grows to ×' + pk.toFixed(1) + ', then fades', x1, y1 - 14, 20, C.accT, 'right', 600);
-      txt(g, 'persistence of the two modes of K: 0.85 and 0.92, with or without the push', 0, H - 8, 15, C.ink2);
+      txt(g, 'eigenvalues of K: 0.85 and 0.92, with or without the push', 0, H - 8, 15, C.ink2);
     }
     function loop() {
       if (!on) return;
