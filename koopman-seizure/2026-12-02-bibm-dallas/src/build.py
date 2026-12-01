@@ -346,11 +346,12 @@ g += quote(176, 22, Q['scheffer']['lines'], Q['scheffer']['who'], 17.5)
 g += F(0, quote(712, 128, Q['maturana']['lines'], Q['maturana']['who'], 17) + quote(712, 190, Q['wilkat']['lines'], Q['wilkat']['who'], 17))
 g += F(1, L(700, 250, 1120, 250, RULE) + T(700, 276, 'Ours, 120 scalp patients (SeizeIT2)', 16.5, 600, INK) + T(700, 298, 'no rise before onset, same as at fake seizure times', 15.5, 400, INK))
 g += F(2, T(700, 334, 'Ours, 13 intracranial patients (SWEC)', 16.5, 600, INK) + T(700, 356, 'persistence rises before onset', 15.5, 400, INK) + T(700, 376, 'in only 31% of patients', 15.5, 400, INK))
-g += F(3, keybox(0, 410, 1120, f'No common tipping point. Changes are {kw("patient specific")}, and visible only inside the skull.'))
-B_TIP = bslide('No common tipping point before seizures', SVG(g) + demo('tip', 0, 100, 660, 300),
+g += F(3, keybox(0, 410, 1120, f'Not found as a common rule. It may still hold {kw("per patient")}, inside the skull.'))
+slide('A tipping point before seizures? | Open direction: not found in our data, may hold per patient', SVG(g) + demo('tip', 0, 100, 660, 300), mark='Open directions', status='pre',
       ref=Q['scheffer']['ref'] + ' | Maturana et al., Nat. Commun. 2020 | Wilkat, Rings, Lehnertz, Chaos 2019',
-      notes=withbg('Back to the demo from the start, where nothing happened before onset. There is a famous reason to expect something. Scheffer and colleagues: before a tipping point, a system recovers slowly from small kicks. Watch the ball. Click: the valley flattens, kicks linger, and the leading eigenvalue creeps toward one. Maturana 2020 found it a reliable indicator in long intracranial recordings, Wilkat, Rings and Lehnertz found no evidence before 105 seizures. Click: in 120 scalp patients we see nothing beyond fake seizure times. Click: inside the skull the eigenvalue does move, but up in only a third of patients. Click: both camps may be right. Changes exist, they are individual.',
-      ['动画是什么（他问过）：临界减速的示意，不是数据，也不是前面第 6 页单位圆里的特征值。小球代表系统状态，被随机推来推去。山谷深，推开后很快滚回，位置曲线抖得快。点击后山谷变浅，推开后很久才回来，曲线变得慢吞吞。对这条曲线拟合一个一步线性映射，它的特征值就是持续度，持续度从约 0.95 升到接近 1，减半所需步数从十几步变成几十步。理论（Scheffer）说系统崩溃前会这样，所以有人期待发作前持续度上升。',
+      notes=withbg('Two quick slides on ideas we tested but could not confirm. Take them as potential, not results. First, critical slowing. Before a tipping point, a system recovers slowly from small kicks. Watch the ball: the valley flattens, kicks linger, persistence creeps toward one. Click: the literature is split, Maturana found it in long intracranial recordings, Wilkat, Rings and Lehnertz did not. Click: in 120 scalp patients, nothing beyond fake seizure times. Click: inside the skull, a rise in only a third of patients. Click: so not a common rule. That does not rule it out. It may hold for some patients, or with longer intracranial recordings.',
+      ['为什么留在主线（他定的）：15 和 16 两页都是“潜在方向”，快速过，每页约 40 秒。口径：我们这次没做出来，不代表在别的设定下不成立（例如颅内、更长记录、更多发作、按病人预注册方向）。不要展开讲动画细节，点完就走。',
+       '动画是什么（他问过）：临界减速的示意，不是数据，也不是前面第 6 页单位圆里的特征值。小球代表系统状态，被随机推来推去。山谷深，推开后很快滚回，位置曲线抖得快。点击后山谷变浅，推开后很久才回来，曲线变得慢吞吞。对这条曲线拟合一个一步线性映射，它的特征值就是持续度，持续度从约 0.95 升到接近 1，减半所需步数从十几步变成几十步。理论（Scheffer）说系统崩溃前会这样，所以有人期待发作前持续度上升。',
        '我们的结果：SeizeIT2 120 个头皮病人，发作前 10 分钟持续度没有上升，和假发作时间一样（z −0.13 对 −0.10）。SWEC 13 个颅内病人，发作前确实有变化（+0.27），但只有 31% 的病人是上升。结论：没有普遍的临界点，变化因人而异，这支持按病人建模。']))
 
 # 15. one family
@@ -398,11 +399,12 @@ for v in (0.2, 0.5, 0.8):
     obs += T(nx(v), 366, f'{v:.1f}', 13, 400, INK2, 'middle')
 obs += T(nx(0.8) + 22, 366, 'AUC per patient', 13, 400, INK2) + T(700, 388, 'Patients differ, but no more than at fake seizure times.', 14.5, 400, INK)
 g += F(1, obs)
-g += F(2, keybox(0, 410, 1120, f'Open problem: features that see {kw("transient growth")}, not only eigenvalues'))
-B_NN = bslide('Every rhythm fades, yet the signal can grow first', SVG(g) + demo('nonnormal', 0, 100, 660, 300),
+g += F(2, keybox(0, 410, 1120, f'Not found in a quick test, not ruled out: features that see {kw("transient growth")}'))
+slide('Every rhythm fades, yet the signal can grow first | Open direction: not found in a quick test, not ruled out', SVG(g) + demo('nonnormal', 0, 100, 660, 300), mark='Open directions', status='pre',
       ref=Q['trefethen']['ref'] + ' | ' + Q['books'].get('tref_ref', 'Trefethen and Embree, Spectra and Pseudospectra, Princeton 2005'),
-      notes=withbg('One open problem I want to leave you with. Trefethen and colleagues showed in 1993 that eigenvalues can mislead. Here are two modes, both decaying, eigenvalues 0.92 and 0.85. Click: couple them, the eigenvalues do not move, yet a small kick first grows about five times and only then decays. Click: an eigenvalue only feature, including ours, is blind to this, and a seizure might start exactly this way. You can drag the slider. Click: features that see transient growth are open territory.',
-      ['这页讲什么（他问过）：一个开放问题。两个模式的特征值都在圆内（0.92 和 0.85，持续度都小于 1，各自都在衰减）。如果两个模式之间有耦合（矩阵非正规，特征向量不正交），一个小扰动会先放大好几倍（图中约 4.8 倍）再衰减。拖动滑块改耦合强度，特征值完全不变，但峰值变了。所以只看特征值的方法（包括 KSNet 和第 13 页的 DMD 特征）看不到这种瞬时放大，而发作可能正是这样被触发的。出处 Trefethen 等 1993 Science，和 Trefethen 与 Embree 的书 Spectra and Pseudospectra。',
+      notes=withbg('Second, transient growth. Trefethen showed that eigenvalues can mislead. Two rhythms, each fading on its own, persistence 0.92 and 0.85. Let one feed the other: a small kick first grows about five times, then fades, and the eigenvalues do not move. Eigenvalue features, ours included, cannot see this. Click: a first quick test on 112 patients. Patients differ, but no more than at fake seizure times. Click: so not found yet, and not ruled out. A preregistered per patient test is the next step.',
+      ['为什么留在主线（他定的）：和上一页一样，作为潜在方向快速过。口径：快速检验没看到，不等于不存在，可能需要颅内数据、按病人预注册方向，或把放大量和持续度一起用。',
+       '这页讲什么（他问过）：一个开放问题。两个模式的特征值都在圆内（0.92 和 0.85，持续度都小于 1，各自都在衰减）。如果两个模式之间有耦合（矩阵非正规，特征向量不正交），一个小扰动会先放大好几倍（图中约 4.8 倍）再衰减。拖动滑块改耦合强度，特征值完全不变，但峰值变了。所以只看特征值的方法（包括 KSNet 和第 13 页的 DMD 特征）看不到这种瞬时放大，而发作可能正是这样被触发的。出处 Trefethen 等 1993 Science，和 Trefethen 与 Embree 的书 Spectra and Pseudospectra。',
        '耦合是什么（他问过）：一个节律的输出会推动另一个节律。数学上 x1 ← 0.92 x1 + c x2，x2 ← 0.85 x2。x2 自己在衰减，但每一步都往 x1 里“倒”一点，x1 一边自己衰减一边被灌入，开始时灌入比流失多，于是先涨后落。类比：两个都在漏水的桶，上面的桶往下面的桶倒水，下面的桶水位先升后降。c 就是倒水的多少（滑块）。c 改变时 K 的特征值仍然是 0.92 和 0.85（三角矩阵的特征值就是对角线），但峰值随 c 变大。这种 K 叫非正规矩阵，它的特征向量不正交。',
        '和癫痫有什么关系（他问过）：这是假设，没有我们的数据。(1) 大脑网络的连接是有方向的，A 区驱动 B 区、兴奋性神经元驱动抑制性神经元，这正是“一个桶往另一个桶倒水”的结构，所以大脑的 K 很可能是非正规的。皮层网络的非正规放大在计算神经科学里有人研究过（如 balanced amplification），但在癫痫预测里很少有人测。(2) 发作起源区像上面的桶，一个小的发作间期放电就是一次小扰动，经过网络耦合被放大，放大到一定程度就可能变成发作。这时每个特征值都在圆内，看起来“稳定”。(3) 这和第 15 页呼应：我们没看到持续度普遍靠近 1（没有临界减速），也许因为发作的路径不是特征值走到 1，而是特征值不变、耦合变强，扰动先被放大。只看特征值的特征（包括 KSNet）对此是盲的。(4) 可以怎么测：从数据拟合的 K 算瞬时放大倍数（K 的 t 次方的范数的最大值），比较发作前和发作间期，并用假发作时间检验。',
        '页面上的初步观察（他要的）：每个点是一个病人，横轴是“发作前放大倍数是否高于发作间期”的 AUC。橙色是真实发作时间，灰色是把发作时间整天平移后的假发作。真实的点从 0.23 散到 0.91，看起来每个病人模式不同，有人发作前放大变大，有人变小。但假发作时间下散得一样开（标准差 0.141 对 0.145，偏离 0.5 超过 0.15 的病人 27% 对 30%）。所以这种个体差异目前和噪声分不开。更正：之前说“个体层面偏离大于假发作”是我的统计错误，当时把 3 次假发作的 AUC 先平均再比，平均会把数值往 0.5 拉，造成假的差距。逐个比较后差距消失（SWEC 14 人略大，0.111 对 0.074，人太少）。持续度也一样（0.175 对 0.173）。',
@@ -465,7 +467,7 @@ def attach(idx, *bs):
     SLIDES[idx] = '<section>' + SLIDES[idx] + ''.join(bs) + '</section>'
 attach(9, B_SPEC, B_MODES)  # KSNet method: paper figures below it
 attach(11, B_LADDER, B_CLOCK, B_FAKE, B_STRICT)
-attach(13, B_HUP, B_TIP, B_NN, B_FAM)
+attach(13, B_HUP, B_FAM)
 
 # ---------------- page ----------------
 FONTS = ''.join(f'@font-face{{font-family:"et-book";src:url(figs/fonts/{f}) format("woff");font-weight:{w};font-style:{s};font-display:swap}}'
