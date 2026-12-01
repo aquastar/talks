@@ -314,7 +314,12 @@ S.append(sec(2, 'From fMRI, an AI composer makes music that matches what people 
     + two(btn('what they heard', 'b2m_heard1.mp3', 'b2a') + '<br>' + btn('made from their brain scan', 'b2m_recon1.mp3', 'b2b')
           + line('5 people in a scanner, 540 clips across 10 genres.', 19, MUT, 10),
           line('<b>85%</b> of generated clips sit closer to the clip that was heard than to another clip (chance 50%), measured in the music embedding.', 21, INK, 0)
-          + line('Genre, instruments and mood carry over. Timing and tempo often do not.', 20, MUT, 10), lw=430),
+          + line('Genre, instruments and mood carry over. Timing and tempo often do not.', 20, MUT, 10), lw=430)
+    + '<div class="fragment" data-fragment-index="1" style="display:grid;grid-template-columns:150px 1fr 1fr;gap:6px 14px;margin:18px 60px 0;font-family:et-book,Georgia,serif;text-align:left;font-size:19px;align-items:center">'
+      '<div></div><div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;color:#5F5D50;text-transform:uppercase">Last slide: electrodes on the brain</div><div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;color:#C45200;text-transform:uppercase">This slide: fMRI, no surgery</div>'
+      '<div style="color:#5F5D50">What comes back</div><div>the sound itself, blurred</div><div>new music with the same gist</div>'
+      '<div style="color:#5F5D50">What is lost</div><div>works only for the one song it learned</div><div>timing, since fMRI takes one image every 1 to 2 s</div></div>'
+    + keybox('fMRI reads the ' + kw('gist') + '. To follow music note by note, we need a faster signal.', 2, '.5em'),
     ref(a('Denk, Takagi et al., Nat Commun 2025 (Brain2Music)', 'https://doi.org/10.1038/s41467-025-66731-7') + ': music generated from fMRI matches the heard music in genre and mood'),
     'The pipeline, left to right, is the paper figure: music, the fMRI response, a linear map to a 128 number music embedding (MuLan), and MusicLM turns the embedding into sound. Five people were scanned while listening to 540 clips. Play 5 seconds of each: the authors\' best example. The 85 percent: is the generated clip closer to the true clip than to another clip, judged in the embedding the decoder aims at, chance 50. In a low level audio space it is about 66 percent.'))
 S.append(oldk('Your auditory cortex has a population', 2))
