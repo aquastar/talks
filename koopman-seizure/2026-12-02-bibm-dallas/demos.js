@@ -378,7 +378,10 @@
     var EXTRA = [{ r: 0.97, a: 0.12, w: 0.8 }, { r: 0.80, a: 1.3, w: 0.5 }];
     var PRESET = [{ r: 0.93, a: 0.35 }, { r: 1.0, a: 0.35 }, { r: 1.035, a: 0.35 }, { r: 0.93, a: 0.9 }, { r: 0.93, a: 0.35 }];
     function pos(e) { var r = c.cv.getBoundingClientRect(); return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)]; }
-    function setFrom(p) { var dx = (p[0] - cx) / R, dy = (cy - p[1]) / R; goal.r = lam.r = Math.max(0.3, Math.min(1.12, Math.hypot(dx, dy))); goal.a = lam.a = Math.max(0.05, Math.min(Math.PI - 0.05, Math.abs(Math.atan2(dy, dx)))); }
+    var snap = false, SNAP_IN = 0.05, SNAP_OUT = 0.13;
+    function setFrom(p) { var dx = (p[0] - cx) / R, dy = (cy - p[1]) / R, rr = Math.hypot(dx, dy), d = Math.abs(rr - 1);
+      snap = snap ? d < SNAP_OUT : d < SNAP_IN; if (snap) rr = 1;
+      goal.r = lam.r = Math.max(0.3, Math.min(1.12, rr)); goal.a = lam.a = Math.max(0.05, Math.min(Math.PI - 0.05, Math.abs(Math.atan2(dy, dx)))); }
     c.cv.addEventListener('pointerdown', function (e) { var p = pos(e); if (Math.hypot(p[0] - cx, p[1] - cy) < R * 1.3) { drag = true; setFrom(p); c.cv.setPointerCapture(e.pointerId); } });
     c.cv.addEventListener('pointermove', function (e) { if (drag) setFrom(pos(e)); });
     c.cv.addEventListener('pointerup', function () { drag = false; });
@@ -387,6 +390,7 @@
     function draw() {
       g.clearRect(0, 0, W, H);
       unitCircle(g, cx, cy, R);
+      if (snap || Math.abs(lam.r - 1) < 0.003) { g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.strokeStyle = C.acc; g.globalAlpha = 0.5; g.lineWidth = 4; g.stroke(); g.globalAlpha = 1; }
       var px = cx + lam.r * Math.cos(lam.a) * R, py = cy - lam.r * Math.sin(lam.a) * R;
       line(g, cx, cy, px, py, C.acc, 2);
       g.beginPath(); g.strokeStyle = C.slate; g.lineWidth = 2; g.arc(cx, cy, 42, -lam.a, 0); g.stroke();
@@ -435,7 +439,7 @@
       draw(); raf = requestAnimationFrame(loop);
     }
     return { start: function () { if (!live) { live = true; loop(); } }, stop: function () { live = false; cancelAnimationFrame(raf); },
-      step: function (f) { var p = PRESET[Math.min(PRESET.length - 1, f + 1)]; goal.r = p.r; goal.a = p.a; manyGoal = f >= 3 ? 1 : 0; },
+      step: function (f) { snap = false; var p = PRESET[Math.min(PRESET.length - 1, f + 1)]; goal.r = p.r; goal.a = p.a; manyGoal = f >= 3 ? 1 : 0; },
       draw: function () { sweep = N; draw(); } };
   };
 
