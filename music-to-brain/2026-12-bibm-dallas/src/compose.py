@@ -631,6 +631,15 @@ def _backups(main, *bs):
 OPEN = ['__cover__', 'People with advanced dementia', 'Listeners do not hear which note', 'Change one chord', 'Imagine a march',
         'Musical pleasure has a volume knob', 'A music generator is a language model', 'Do music generation models encode music theory?']
 new = [_setch(_find(t), 0) for t in OPEN]
+_k = [k for k, t in enumerate(OPEN) if t.startswith('A music generator is a language model')][0]
+_pb = ('<div style="position:absolute;left:78px;top:484px;display:flex;gap:8px;z-index:4">'
+       + btn('C3, C4, C5: one note, three octaves', 'octave_c.mp3', 'oct').replace('min-width:200px;height:40px', 'min-width:0;height:30px;padding:0 10px').replace('font:600 15px', 'font:600 14px').replace('margin:4px 6px', 'margin:0')
+       + btn('the scale, C to C', 'scale_c.mp3', 'scl').replace('min-width:200px;height:40px', 'min-width:0;height:30px;padding:0 10px').replace('font:600 15px', 'font:600 14px').replace('margin:4px 6px', 'margin:0')
+       + '</div>')
+new[_k] = new[_k].replace('>knowledge graph, from music theory<', '><', 1)
+new[_k] = new[_k].replace('</aside>', ' Play the octave clip: C3, C4 and C5 sound like the same note at three heights, that is the vertical orange edge. Then the scale.</aside>', 1)
+_i = new[_k].rfind('<aside')
+new[_k] = new[_k][:_i] + _pb + '\n  ' + new[_k][_i:]
 new.append(_setch(_photo(_retitle(_find('Part 1. Hearing loss'), 'Part 1. Hearing loss', 'Hearing loss'), 'photo_hearing_aid.jpg', 'An older veteran wearing a hearing aid', 'DoD photo by Navy Chief Petty Officer Carlos M. Vazquez II, via Wikimedia Commons, CC BY 2.0.'), 0))
 new.append(_setch(_backups(_photo(_find('Music already acts on the brain, as medicine'), 'photo_music_therapy.jpg', 'A music therapist and a child on a hospital bed', 'Stiftung Universitaetsmedizin Essen, via Wikimedia Commons, CC BY-SA 4.0.', w=360), _find('The biggest, best controlled trials'), _find('What works sets the music')), 0))
 new += [_setch(_find('Music lowers pain after surgery'), 0), _setch(_find('Famous small trials shrink'), 0), _setch(_find('Music trials grew sixfold'), 0)]
