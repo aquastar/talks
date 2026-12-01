@@ -337,7 +337,7 @@ S.append(sec(3, 'Listeners do not hear which note it is. They hear how far it is
     '<iframe class="fe-frame ffh" data-src="figs/far-from-home-en.html" width="1240" height="490" style="border:0;display:block;width:1240px !important;height:490px !important;max-width:none !important;max-height:none !important;flex:0 0 auto;position:relative;left:50%;transform:translateX(calc(-50% - 33px))" title="How far from home"></iframe>'
     + ''.join(f'<span class="fragment ffstep" data-fragment-index="{k}"></span>' for k in range(1, 8))
     ,
-    ref(a('Bigand and Poulin-Charronnat, Cognition 2006', 'https://doi.org/10.1016/j.cognition.2005.11.007'), 'After the Pocket Music lesson, how far from home (LAVA MUSIC)'),
+    ref(a('Bigand and Poulin-Charronnat, Cognition 2006', 'https://doi.org/10.1016/j.cognition.2005.11.007') + ": trained or not, listeners hear each note by its distance from the home key"),
     'Live demo in eight steps. The slide opens on step 1, the two songs side by side, play each with its own button as often as you like. Then each click of the clicker shows the next scene with its sentence, read it, then press Play under the sentence (replay any time). Seven fragments drive the demo, the eighth click goes to the next slide. Steps: 1 what sounds wrong (Twinkle and Ode side by side, wrong last notes), 2 the same two songs side by side with the last note corrected to do, 3 the note you wait for, 4 three endings, 5 how far from home, 6 notes that stand and lean, 7 find home yourself, 8 your turn. It asks the room what sounds wrong, finds home, changes the ending of Twinkle, Twinkle three ways, shows that do, mi and sol stand while la, fa and re lean back, and ends with Ode to Joy where the room sings the last note. Voice is read by the browser, check the English voice on the presentation laptop, or untick Voice and narrate it yourself. Bigand and Poulin-Charronnat 2006: this sense of finished and unfinished is learned by listening. Meyer 1956: emotion in music lives in expectations delayed or broken. The next slides show the brain measures it, and the live EEG demo is the same pull in data. English version of Zhiqian\'s far from home page (knowledge base, life/music), after the Pocket Music video by LAVA MUSIC.'))
 eran = OLDS and [t for t in OLDS if title(t).startswith('Change one chord')][0]
 eran_svg = padvb(re.search(r'<svg class="fig".*?</svg>', eran, re.S).group(0))
@@ -345,10 +345,10 @@ S.append(sec(3, 'Change one chord, and the brain flags it within 200 ms, trained
     two(eran_svg.replace('<svg class="fig"', '<svg class="fig" style="width:600px;max-width:100%"', 1),
         btn('a regular ending', 'cadence_regular.mp3', 'cad0') + '<br>' + btn('the same, odd last chord', 'cadence_odd.mp3', 'cad1')
         + line('Five chords. In the odd version the last one is a Neapolitan sixth: legal in theory, unexpected at the end.', 20, INK, 16)
-        + line('About 150 to 200 ms later, a negative wave over the right front of the head: the ERAN.', 20, MUT, 10)
+        + line('The EEG answer, 150 to 200 ms later: a dip over the right front of the head, the ERAN, short for early right anterior negativity.', 20, MUT, 10)
         + line('It shows up in listeners with no musical training.', 20, MUT, 10), lw=600)
     + keybox('The brain held a ' + kw('prediction') + ' for the next chord, and the odd one broke it.', None, '.6em'),
-    ref(a('Koelsch et al., J Cogn Neurosci 2000', 'https://doi.org/10.1162/089892900562183')),
+    ref(a('Koelsch et al., J Cogn Neurosci 2000', 'https://doi.org/10.1162/089892900562183') + ': an unexpected chord evokes the ERAN, also in nonmusicians'),
     'Play both. Everyone hears the odd one. Koelsch and colleagues 2000: an unexpected chord at the end of a cadence evokes the early right anterior negativity, about 150 to 200 milliseconds after the chord, in nonmusicians too. The drawing is a schematic of the paper\'s finding, not data. Cadences synthesized for the talk in the style of Koelsch 2000. Bridge: expectation is not only for chords, it is for time too.'))
 march = [t for t in OLDS if title(t).startswith('Try it: imagine a march')][0]
 march_svg = padvb(re.search(r'<svg class="fig".*?</svg>', march, re.S).group(0))
@@ -466,7 +466,7 @@ S.append(f'''<section data-ch="5">
        line('We can read it. We can model it. Generators give us the dial, and the brain can grade it.', 22, INK, 0)
        + line('Looking for an EEG or physiology lab with older or hearing impaired listeners.', 21, MUT, 14)
        + f'<div style="display:flex;gap:18px;align-items:center;margin-top:16px"><img src="figs/qr_deck.svg" alt="QR code to this deck" style="width:150px;height:150px"><p style="font-family:et-book,Georgia,serif;font-size:20px;color:{MUT};margin:0">this deck<br>or zhiqian.ai, then Talks</p></div>', lw=440)}
-  {keybox('AI can now set the music to a ' + kw('dose') + ', and the brain can ' + kw('grade') + ' it.', None, '.6em')}
+  {keybox('Next: make the music itself the ' + kw('controlled variable') + ', and let the brain ' + kw('grade') + ' it.', None, '.6em')}
   <aside class="notes">Close the loop on the opening. She can still sing. Next time, we choose the song, and her brain tells us what she responds to. Three contributions, one line each: sound moves the brain but the music was never set, a small graph of notes tracks the brain, and the brain can grade a generator. The ask: a lab with older or hearing impaired listeners. Stay on this slide for questions so people can scan.</aside>
 </section>''')
 
@@ -640,7 +640,31 @@ new[_k] = new[_k].replace('>knowledge graph, from music theory<', '><', 1)
 new[_k] = new[_k].replace('</aside>', ' Play the octave clip: C3, C4 and C5 sound like the same note at three heights, that is the vertical orange edge. Then the scale.</aside>', 1)
 _i = new[_k].rfind('<aside')
 new[_k] = new[_k][:_i] + _pb + '\n  ' + new[_k][_i:]
-new.append(_setch(_photo(_retitle(_find('Part 1. Hearing loss'), 'Part 1. Hearing loss', 'Hearing loss'), 'photo_hearing_aid.jpg', 'An older veteran wearing a hearing aid', 'DoD photo by Navy Chief Petty Officer Carlos M. Vazquez II, via Wikimedia Commons, CC BY 2.0.'), 0))
+def _hearing(x):
+    """his review 2026-12-01: say why hearing loss relates to dementia, proposed paths, causality not proven"""
+    x = _retitle(x, 'Hearing loss: a quiet epidemic', 'Hearing loss is tied for the largest treatable risk for dementia')
+    x = x.replace('the largest risk we can change', 'top of 14 treatable risks, if causal', 1)
+    cells = [('Listening takes effort', 'straining to hear uses up resources that memory needs'),
+             ('Less sound input', 'the hearing cortex shrinks over the years'),
+             ('Fewer conversations', 'less talk, less mental exercise'),
+             ('A shared cause', 'aging blood vessels may harm both ear and brain')]
+    row = ('<div style="margin:10px 0 0 30px;font-family:et-book,Georgia,serif">'
+           '<div style="font-size:23px;font-weight:600;color:#1F1E1B;margin-bottom:8px">Why would the ears matter for memory? Four proposed paths, none yet proven:</div>'
+           '<div style="display:flex;gap:14px">' + ''.join(
+               f'<div style="flex:1 1 0;background:#F4F1EC;border-top:4px solid #F76902;border-radius:4px;padding:10px 14px 12px">'
+               f'<div style="font-size:22px;font-weight:600;color:#1F1E1B;line-height:1.2">{h}</div>'
+               f'<div style="font-size:19px;color:#5F5D50;line-height:1.3;margin-top:4px">{t}</div></div>' for h, t in cells)
+           + '</div></div>')
+    k = x.index('</div></div><div class="ref">')
+    x = x[:k] + row + x[k:]
+    i = x.index('<div class="ref">'); j = x.index('</div>', i) + 6
+    x = x[:i] + ref(a('Lin et al., Arch Neurol 2011', 'https://doi.org/10.1001/archneurol.2010.362') + ': worse hearing, more dementia over 12 years',
+                    a('Griffiths et al., Neuron 2020', 'https://doi.org/10.1016/j.neuron.2020.08.003') + ': proposed mechanisms'
+                    ) + x[j:]
+    x = x.replace('The motivation for Part 2, say the numbers slowly.', 'Why music medicine matters, say the numbers slowly.', 1)
+    x = x.replace('These are associations, not proof of cause.', 'These are associations, not proof of cause. Why the link? Four paths are proposed. Effortful listening: the brain spends resources decoding degraded sound, leaving less for memory. Deprivation: with less input, the auditory cortex and temporal lobe shrink faster, seen in MRI follow up of older adults. Isolation: people with poor hearing talk less and withdraw, losing daily mental exercise. A common cause: vascular aging or the disease itself may harm both ear and brain, and then hearing aids would not help. Griffiths and colleagues, Neuron 2020, review these and add one more: the medial temporal lobe works harder to make sense of poor sound, which may speed Alzheimer changes there.', 1)
+    return x
+new.append(_setch(_hearing(_photo(_retitle(_find('Part 1. Hearing loss'), 'Part 1. Hearing loss', 'Hearing loss'), 'photo_hearing_aid.jpg', 'An older veteran wearing a hearing aid', 'DoD photo by Navy Chief Petty Officer Carlos M. Vazquez II, via Wikimedia Commons, CC BY 2.0.')), 0))
 new.append(_setch(_backups(_photo(_find('Music already acts on the brain, as medicine'), 'photo_music_therapy.jpg', 'A music therapist and a child on a hospital bed', 'Stiftung Universitaetsmedizin Essen, via Wikimedia Commons, CC BY-SA 4.0.', w=360), _find('The biggest, best controlled trials'), _find('What works sets the music')), 0))
 new += [_setch(_find('Music lowers pain after surgery'), 0), _setch(_find('Famous small trials shrink'), 0), _setch(_find('Music trials grew sixfold'), 0)]
 new.append(_setch(colk('How NIH came to fund music and health', 0), 0))
@@ -670,6 +694,19 @@ def _ver(f): return hashlib.md5(open(os.path.join(DECK, 'figs', f), 'rb').read()
 S = [x.replace('data-src="figs/far-from-home-en.html"', 'data-src="figs/far-from-home-en.html?v=' + _ver('far-from-home-en.html') + '"').replace('data-src="figs/fe-chain.html?autoplay=1"', 'data-src="figs/fe-chain.html?autoplay=1&v=' + _ver('fe-chain.html') + '"') for x in S]
 body = '\n\n'.join(S)
 body = body.replace('<section data-ch="3">\n  <h2>Listeners do not hear which note it is.', '<section data-ch="3" data-background-color="#F4F0EA">\n  <h2>Listeners do not hear which note it is.', 1)
+def _nostrip(b):
+    pat = re.compile(r'<rect x="30" y="6" width="360" height="30" rx="3".*?NIH builds the field</text>', re.S)
+    while True:
+        m = pat.search(b)
+        if not m: return b
+        v = b.rfind('<svg viewBox="0 0 ', 0, m.start())
+        vm = re.match(r'<svg viewBox="0 0 (\d+) (\d+)"', b[v:])
+        W, H = int(vm.group(1)), int(vm.group(2))
+        b = b[:v] + f'<svg viewBox="0 46 {W} {H - 46}"' + b[v + vm.end():m.start()] + b[m.end():]
+body = _nostrip(body)
+body = (body.replace('A note graph computes it (IDyOM, last slide).', 'A note graph computes it (IDyOM, a few slides back).')
+            .replace('the same test as IDyOM on the last slide', 'the same test as IDyOM earlier')
+            .replace(', Jul 2026<', '<').replace('Für Elise opening, animation from zhiqian.ai.', 'Für Elise opening, played as a walk on the graph.'))
 body = body.replace('class="status progress"', 'class="status prog"').replace('Early layers fit primary auditory cortex. Late layers fit sites farther out', 'Early layers fit primary auditory cortex, late layers fit sites beyond it').replace('#7D55C7', SLATE)
 body = body.replace('<text x="220" y="50" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >A tiny classifier', '<text x="220" y="44" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >A tiny classifier').replace('<text x="220" y="68" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >reads music theory', '<text x="220" y="66" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >reads music theory')
 head = head.replace('</head>', '<style>.reveal .status.prog{background:#F76902}\n.reveal .graphtag{display:none !important}\n.reveal .status{display:none !important}\n.reveal h2{max-width:none !important}\n' + '\n'.join(KSCSS) + '</style>\n</head>', 1)
