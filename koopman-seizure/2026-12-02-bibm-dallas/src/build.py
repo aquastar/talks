@@ -120,6 +120,10 @@ def demo(name, x, y, w, h):
     """live canvas, positioned in drawing coordinates (svg origin is at 50,168 on the slide)"""
     return f'<div class="demo" data-demo="{name}" style="left:{50 + x}px;top:{168 + y}px;width:{w}px;height:{h}px"></div>'
 
+def bl(y, text, col=INK, w=400, x=700):
+    """one line bullet in the right column, must fit 420 px"""
+    return C(x + 5, y - 5, 3.2, AXIS if col != ACC_T else ACC) + T(x + 18, y, text, 16, w, col)
+
 def steps(n):
     return ''.join(f'<span class="fragment stepper" data-fragment-index="{i}"></span>' for i in range(n))
 
@@ -177,9 +181,10 @@ for f in (4, 28, 52, 76, 100, 124):
     sp += T(px_(f), Y0 + H + 22, f'{f}', 13.5, 400, INK2, 'middle')
 sp += T(X0 + W / 2, Y0 + H + 44, 'frequency of the mode (Hz)', 14, 400, INK2, 'middle') + T(X0 - 40, Y0 - 12, 'persistence, per step', 13.5, 400, INK2)
 sp += R(px_(76), Y0, px_(124) - px_(76), H, '#000', 0, 'fill-opacity="0.04"')
-sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, inter)), INK2, 2) + T(px_(124) + 8, py_(inter[-1]) - 4, 'inter-ictal', 15, 400, INK2) + T(px_(124) + 8, py_(inter[-1]) + 14, 'far from seizures', 13, 400, INK2)
+sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, inter)), INK2, 2) + T(px_(124) + 8, py_(inter[-1]) - 4, 'inter-ictal', 15, 400, INK2) + T(px_(124) + 8, py_(inter[-1]) + 14, 'away from seizures', 13, 400, INK2)
 sp += P('M' + ' L'.join(f'{px_(f):.1f},{py_(v):.1f}' for f, v in zip(fq, pre)), ACC, 2.5) + T(px_(124) + 8, py_(pre[-1]) - 4, 'pre-ictal', 15, 600, ACC_T) + T(px_(124) + 8, py_(pre[-1]) + 14, 'before a seizure', 13, 400, ACC_T)
 sp += T(px_(100), py_(0.62), 'above 76 Hz: inter-ictal', 14, 400, INK2, 'middle') + T(px_(100), py_(0.62) + 18, 'modes fade much faster', 14, 400, INK2, 'middle')
+sp += T(X0 - 40, Y0 + H + 72, 'per mode of K: frequency = angle of λ × 256 / 2π Hz, persistence = |λ|', 14, 400, INK2)
 g += F(0, sp)
 g += F(1, keybox(0, 410, 1120, f'Also in the paper, a new patient held out entirely: AUC {kw("0.48 and 0.57")}, near chance.'))
 slide('In the paper, KSNet scored highest on a segment split | The same patients appear in training and test, the easiest setting', SVG(g), mark='Results', status='pub',
@@ -187,7 +192,10 @@ slide('In the paper, KSNet scored highest on a segment split | The same patients
       notes=withbg('The results in the paper. Eleven baselines and KSNet. Under our setting KSNet has the highest AUC, 0.87 on CHB-MIT and 0.90 on SIENA, against 0.80 and 0.85 for the best baseline, ShallowConvNet. But be clear about the setting. We cut the recordings into ten second segments and split the segments five fold at random. So every patient, and often the same hour of recording, is in both training and test. That is the easiest setting there is. Click: what K learned. We trained one model only on pre-ictal segments and one only on inter-ictal ones, and compared the persistence of their modes by frequency. Above 76 hertz the inter-ictal modes fade much faster. So the two phases do leave different dynamics in K. Click: the paper also reports the hard setting. Hold out a whole patient, train on the others: AUC 0.48 and 0.57, near chance. That number is what the rest of this talk is about.',
       ['设置（他问过）：论文用的是最宽松的设置。每个病人随机抽 100 个 10 秒片段（50 个发作前、50 个发作间期），片段级 5 折交叉验证，训练、验证、测试约 8:1:1。同一个病人的片段同时出现在训练和测试里，相邻片段可能来自同一小时的录音，所以很容易“认出录音”而不是认出发作前状态。不是按病人划分。',
        '11 个基线：Table I 里全部 11 个，CNN-LSTM、DNN、DeepConvNet、EEGNet、LSTM、ResNet、ShallowConvNet（两个实现，a 是 Schirrmeister 原版 [5]，b 是 [19] 的实现）、ST-GCN、SVM、EEG Conformer。之前的页面只画了 5 个，现在全部画出。标题不再说 beat，只说在这个设置下分数最高。',
-       '术语（他问过）：pre-ictal = 发作前（这里是发作前约 30 分钟到几分钟的片段），inter-ictal = 发作间期，即离任何发作都很远的平常状态（通常距发作数小时以上），ictal = 发作中。这页不涉及发作中。图上灰线 inter-ictal 是平常状态，橙线 pre-ictal 是发作前。持续度和衰减率方向相反：衰减越快，持续度越低，|λ| = exp(衰减率 × Δt)，衰减率是负数。所以 76 Hz 以上灰线低 = 平常状态的高频模式很快消失，橙线高 = 发作前这些高频模式保持得更久。',
+       '术语（他问过）：pre-ictal = 发作前（论文定义：发作开始前 30 分钟内的片段），inter-ictal = 发作间期（论文定义：距上一次发作至少 30 分钟、距下一次发作至少 1 小时）。注意论文的发作间期定义比后面严格测试（4 小时）宽松，ictal = 发作中。这页不涉及发作中。图上灰线 inter-ictal 是平常状态，橙线 pre-ictal 是发作前。持续度和衰减率方向相反：衰减越快，持续度越低，|λ| = exp(衰减率 × Δt)，衰减率是负数。所以 76 Hz 以上灰线低 = 平常状态的高频模式很快消失，橙线高 = 发作前这些高频模式保持得更久。',
+       '频率怎么算（他问过）：K 是 16 × 16 的实矩阵，每一步对应一个采样点，Δt = 1/256 秒。对每个特征值 λ：连续时间特征值 μ = log(λ) / Δt（主值对数）。频率 f = |Im μ| / 2π = |λ 的角度| × 256 / 2π Hz，所以角度 π 对应 128 Hz（奈奎斯特上限），角度 π/4 对应 32 Hz。衰减率 = Re μ = ln|λ| × 256（每秒），持续度 = |λ| = exp(衰减率 / 256)。K 是实矩阵，复特征值成对出现（共轭），一对共享同一个频率。实特征值频率为 0（正）或 128 Hz（负）。然后把 6 折、每折 16 个模式全部汇总，按 8 Hz 一格分到 0 到 128 Hz 的 16 格里，每格取平均。论文原话强调：这是潜空间模式的频率，编码器是非线性的，所以不一定等于脑电里同频率的活动。',
+       '频率上的几个规律（他问过）：(1) 76 Hz 以上发作间期模型的模式持续度从约 0.93 掉到 0.40，发作前模型保持在 0.87 以上，这是图上最大的差别。SIENA 上差别在 28 Hz 以下和 76 到 92 Hz。(2) 两个模型在 12 到 20 Hz（beta）和 68 到 76 Hz 都有持续度接近 1 的峰，说明这些频段的模式在两种状态下都很持久。(3) 4 Hz 一格两者都最低（约 0.70 和 0.79），慢波模式消失得快。(4) 录音没有滤波，包含 60 Hz 工频（CHB-MIT 在美国），但 60 Hz 一格并不突出，这也说明潜空间频率不等于信号频率。',
+       '一个快速核对（2026-12-01，我们自己做的，不在论文里）：直接看原始脑电 65 到 110 Hz 的功率，按论文的标签定义，CHB-MIT 23 人里 78% 发作前更高（平均 AUC 0.58），和图 3 的方向一致。但发作间期片段更多在夜里（42% 对 26%），而高频功率夜里低（睡眠时肌电少，相关 −0.45）。按钟点校正后，平均 AUC 掉到 0.51。所以高频差别很可能大部分来自睡眠和觉醒，也就是肌电，而不是发作前的大脑变化。头皮脑电 70 Hz 以上本来就主要是肌电。这正好接到下一页：片段划分下，时间信息会混进结果。被问到高频的生物学意义时可以这样回答。',
        '右图是什么（他问过）：论文图 3。做法：只用发作前片段训练一个 KSNet，只用发作间期片段训练另一个（这时没有分类任务，只有重建和预测），然后把两个模型的 K 的特征值都换算成频率和衰减率，按 8 Hz 一格分 16 格，对比每格的平均值。原图纵轴是衰减率 Re μ，这里按 |λ| = exp(Re μ / 256) 换成每步的持续度，和前面统一用语。结论：76 Hz 以上发作间期模型的模式衰减得快得多（持续度低），发作前的模式更持久。注意这是潜空间模式的频率，不是脑电本身的频率，而且是各折汇总后的定性比较。',
        'LOPO（论文 Table II）：每次留出一个病人，用其他病人训练。AUC CHB-MIT 0.48 ± 0.06，SIENA 0.57 ± 0.16，接近随机。召回高于特异度，说明对新病人倾向于都判成发作前。论文自己的结论是 KSNet 主要依赖病人内部的模式。',
        '模式选择的消融（不在页面上）：加模式选择后 F1 从 0.69 到 0.81（CHB-MIT）、0.72 到 0.82（SIENA）。KSNet* 是只做 1 步预测的版本，AUC 0.86 和 0.90，多步（H = 3）稍好。']))
@@ -335,19 +343,34 @@ slide('Fewer seizures to learn from, more Koopman helps | Exploratory, the split
       ref='Our analysis of round 11 scores, split after the fact. Confirmation on HUP Phase II (ieeg.org) is being set up',
       notes='The most interesting pattern, flagged as exploratory. Split SeizeIT2 patients by how much the model could learn from. One seizure before testing, 41 patients: Koopman 0.57, the CNN 0.47, below chance. Click: with two or more, the gap closes. Click: one seizure is the common clinical case, a new patient. Click: why it makes sense. An eigenvalue relative to the patient two hours ago has no units and needs almost no labels. We split after seeing the data, so it is a hypothesis, now under test on 42 HUP intracranial patients.')
 
-# 14. critical slowing
+# 14. critical slowing (open direction)
 g = ''
-g += IMG(0, 0, 76, 76, 'figs/people/marten-scheffer.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['scheffer'], 2) if Q['books'].get('scheffer') else '')
-g += quote(176, 22, Q['scheffer']['lines'], Q['scheffer']['who'], 17.5)
-g += F(0, quote(712, 128, Q['maturana']['lines'], Q['maturana']['who'], 17) + quote(712, 190, Q['wilkat']['lines'], Q['wilkat']['who'], 17))
-g += F(1, L(700, 250, 1120, 250, RULE) + T(700, 276, 'Ours, 120 scalp patients (SeizeIT2)', 16.5, 600, INK) + T(700, 298, 'no rise before onset, same as at fake seizure times', 15.5, 400, INK))
-g += F(2, T(700, 334, 'Ours, 13 intracranial patients (SWEC)', 16.5, 600, INK) + T(700, 356, 'persistence rises before onset', 15.5, 400, INK) + T(700, 376, 'in only 31% of patients', 15.5, 400, INK))
-g += F(3, keybox(0, 410, 1120, f'No common tipping point. Changes are {kw("patient specific")}, and visible only inside the skull.'))
-slide('No common tipping point before seizures | The spectrum does not tip toward instability, at least not for everyone', SVG(g), mark='What the spectrum says',
-      html_=demo('tip', 0, 100, 660, 300),
+g += IMG(0, 0, 56, 56, 'figs/people/marten-scheffer.jpg', 4) + (IMG(64, 0, 40, 56, Q['books']['scheffer'], 2) if Q['books'].get('scheffer') else '')
+g += quote(136, 24, ['Complex dynamical systems … can have tipping points at which a sudden shift to a contrasting dynamical regime may occur.'], Q['scheffer']['who'], 17)
+_top = g
+g = ''
+g += T(660, 118, 'Two long intracranial studies disagree', 18, 600, INK)
+g += T(660, 144, 'Both: variance and lag-1 autocorrelation of iEEG, that is persistence', 15, 400, INK2)
+g += T(750, 178, 'Maturana 2020', 16, 600, INK) + T(935, 178, 'Wilkat 2019', 16, 600, INK) + L(660, 188, 1120, 188, RULE)
+for k, (lab, ma, wi) in enumerate([('data', '14 patients, long iEEG', '28 patients, long iEEG'),
+                                   ('looks at', 'risk over hours to days', 'the time before each seizure'),
+                                   ('checked by', 'tracked with seizure risk', 'compared with random times')]):
+    y = 212 + k * 28
+    g += T(660, y, lab, 15, 400, INK2) + T(750, y, ma, 15, 400, INK) + T(935, y, wi, 15, 400, INK)
+g += L(660, 286, 1120, 286, RULE) + T(660, 310, 'finding', 15, 400, INK2) + T(750, 310, '“a reliable indicator”', 15, 600, ACC_T) + T(935, 310, '“no evidence”, 105 seizures', 15, 600, INK)
+g += T(660, 338, 'Why they differ:', 15, 600, INK) + T(778, 338, 'a slow risk over days vs a warning before onset,', 15, 400, INK) + T(778, 358, 'and different tests against chance', 15, 400, INK)
+g = _top + F(2, g)
+g += F(3, T(660, 394, 'Ours, 120 scalp patients: no rise beyond fake seizure times', 15, 400, INK2)
+       + keybox(0, 422, 1120, f'No conclusion yet. It may work in some settings, e.g. as a {kw("slow risk signal")} over days: worth exploring', 19))
+slide('A tipping point before seizures? | Open direction, a quick look', SVG(g) + demo('tip', 0, 100, 620, 310) + steps(2), mark='Open directions',
       ref=Q['scheffer']['ref'] + ' | Maturana et al., Nat. Commun. 2020 | Wilkat, Rings, Lehnertz, Chaos 2019',
-      notes=withbg('Back to the demo from the start, where nothing happened before onset. There is a famous reason to expect something. Scheffer and colleagues: before a tipping point, a system recovers slowly from small kicks. Watch the ball. Click: the valley flattens, kicks linger, and the leading eigenvalue creeps toward one. Maturana 2020 found it a reliable indicator in long intracranial recordings, Wilkat, Rings and Lehnertz found no evidence before 105 seizures. Click: in 120 scalp patients we see nothing beyond fake seizure times. Click: inside the skull the eigenvalue does move, but up in only a third of patients. Click: both camps may be right. Changes exist, they are individual.',
-      ['动画是什么（他问过）：临界减速的示意，不是数据，也不是前面第 6 页单位圆里的特征值。小球代表系统状态，被随机推来推去。山谷深，推开后很快滚回，位置曲线抖得快。点击后山谷变浅，推开后很久才回来，曲线变得慢吞吞。对这条曲线拟合一个一步线性映射，它的特征值就是持续度，持续度从约 0.95 升到接近 1，减半所需步数从十几步变成几十步。理论（Scheffer）说系统崩溃前会这样，所以有人期待发作前持续度上升。',
+      notes=withbg('Two ideas I want to leave you with, as potential directions. First, a tipping point. Think of the brain state as a ball in a landscape, kicked around by noise. The left valley is the normal state, the right valley is a seizure. In a deep valley, a kick fades fast. Click: as the valley flattens, the ball takes longer and longer to roll back. Scheffer and colleagues call this critical slowing down. In Koopman terms, persistence creeps toward one. Click: and once the valley is gone, a small kick is enough, the ball falls into the seizure. Click: does the brain do this? Two long intracranial studies measure the same thing, variance and autocorrelation, and disagree. Maturana and colleagues, 14 patients, look at risk over hours to days and call it a reliable indicator. Wilkat, Rings and Lehnertz, 28 patients, look at the time before each seizure, compare with random times, and find no evidence. Why do they disagree? They ask different questions. Maturana asks whether risk is higher on some days than others, Wilkat asks whether a warning appears before each seizure, and Wilkat tests against random times. Click: our scalp data look like Wilkat. So no conclusion yet, but not a dead end. It may work in some settings, for example as a slow risk signal over days in long intracranial recordings, and persistence read from K gives it without any seizure labels. Worth exploring. A device could even probe it, send a tiny pulse and time how fast the brain recovers.',
+      ['两篇文献具体是什么（他问过）：都在测同一件事，临界减速的两个经典信号：脑电的方差变大、lag-1 自相关变高（lag-1 自相关就是“这一刻和上一刻有多像”，等于动画里的持续度）。(1) Maturana 等 2020 Nature Communications（墨尔本，Cook 和 Freestone 组）：14 个局灶性癫痫病人，长期植入的颅内电极，连续记录数月以上。发现方差和自相关不是在发作前几分钟突然升，而是在几小时到几天的尺度上起伏（有日节律和多日节律），这两个指标高的时段发作风险更高，再加上发作间期放电，就能做风险预测。所以他们说临界减速是“可靠的指标”，但指的是慢变的风险高低，不是发作前的倒计时。DOI 10.1038/s41467-020-15908-3。(2) Wilkat、Rings、Lehnertz 2019 Chaos（波恩癫痫中心）：28 个病人的长时间多通道颅内记录，105 次发作。同样算方差和 lag-1 自相关，但用替代数据（surrogate）检验灵敏度和特异度，也就是先问“随便挑个时间点会不会也一样”。结论：发作前没有临界减速的证据。DOI 10.1063/1.5122759。两者为什么不一样：时间尺度不同（几天的风险起伏 vs 发作前的短窗口），检验方法不同（Wilkat 用替代数据，和我们的假发作时间是同一个思路）。我们的结果和 Wilkat 更像：头皮 120 人和假发作时间分不开。',
+       '最白话版（他说还是不懂）：大脑像碗里的一个球，碗越深越稳。噪声不停地推它，推一下它就滚回碗底。如果碗在发作前慢慢变浅，球每次被推开后滚回来就越来越慢。持续度就是“推一下之后每一步还剩多少”：0.5 是马上消失，0.99 是几乎不消失。所以只要看到持续度一天天往 1 靠，就是预警，不需要任何发作标签。碗完全平掉的那一刻，一个小推就让球滚进旁边的发作碗。文献对大脑是否真这样还有争论（Maturana 说是，Wilkat 说不是）。',
+       '是不是物理实验（他问过）：是一个思想实验的模拟，不是真实物理实验，也不是数据。小球在一个形状会变的山谷里，每一步被随机踢一下，按“往谷底滚 + 随机踢”的方程算位置（这就是 Scheffer 那类理论用的最简模型）。右边曲线是算出来的小球位置，持续度是对这条曲线拟合出的一步相关。它只是用来说明原理，大脑是不是这样要看真实数据，这正是右边两篇论文在争的事。',
+       '小球和山谷是什么（他问过）：山谷不是崩溃，山谷是“稳定状态”。左边的谷 = 正常脑状态，右边更深的谷 = 发作。小球 = 大脑此刻的状态，噪声不停地踢它。谷深时踢一下马上滚回谷底，所以正常状态很稳。谷慢慢变浅（点击 1），踢一下要很久才回来，这就是“临界减速”，位置曲线变慢，持续度接近 1。谷完全消失（点击 2），一个小踢就把球推过山脊，掉进右边的发作谷，这一刻才是“突变”。所以：变浅 = 预警信号，翻过去 = 发作。',
+       '为什么留在主线（他定的）：15 和 16 两页都是“潜在方向”，快速过，每页约 50 秒。页面和讲稿只讲“这是什么”和“可以怎么用”，不讲我们的结果。我们的结果在下面背景里，被问到再说。口径：我们这次没做出来，不代表在别的设定下不成立（例如颅内、更长记录、更多发作、按病人预注册方向）。不要展开讲动画细节，点完就走。',
+       '动画是什么（他问过）：临界减速的示意，不是数据，也不是前面第 6 页单位圆里的特征值。小球代表系统状态，被随机推来推去。山谷深，推开后很快滚回，位置曲线抖得快。点击后山谷变浅，推开后很久才回来，曲线变得慢吞吞。对这条曲线拟合一个一步线性映射，它的特征值就是持续度，持续度从约 0.95 升到接近 1，减半所需步数从十几步变成几十步。理论（Scheffer）说系统崩溃前会这样，所以有人期待发作前持续度上升。',
        '我们的结果：SeizeIT2 120 个头皮病人，发作前 10 分钟持续度没有上升，和假发作时间一样（z −0.13 对 −0.10）。SWEC 13 个颅内病人，发作前确实有变化（+0.27），但只有 31% 的病人是上升。结论：没有普遍的临界点，变化因人而异，这支持按病人建模。']))
 
 # 15. one family
@@ -375,34 +398,58 @@ B_FAM = bslide('KSNet, neural fragility and DMD: one operator family', SVG(g),
        '下排：任务换成找发作起源电极（电极级 AUC）。fragility 原代码没有公开，我们按论文开源重做。HUP 56 个病人：经典特征 line length 0.79，我们重做的 fragility 0.81，更丰富的 Koopman 提升（时延嵌入后再拟合 K）也是 0.81，打平。外部 29 个病人：0.71、0.72、0.73。结论和第 13 页一致：起作用的主要是算子，坐标换得更复杂收益很小。',
        '如果时间紧，这页可以移到备用页，它和论文主线（预测）关系较弱。']))
 
-# 16. Trefethen: what eigenvalues miss
+# 16. transient growth (open direction)
 g = ''
-g += IMG(0, 0, 76, 76, 'figs/people/lloyd-trefethen.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['trefethen'], 2) if Q['books'].get('trefethen') else '')
-g += quote(176, 18, Q['trefethen']['lines'], Q['trefethen']['who'], 16.5)
-g += F(0, T(700, 130, 'Two rhythms, each fading on its own.', 17, 600, INK) + T(700, 154, 'Now let the second one feed the first,', 16, 400, INK2)
-       + T(700, 176, 'like a draining tank pouring into another.', 16, 400, INK2) + T(700, 198, 'The lower tank first fills up, then drains.', 16, 400, INK2))
-g += F(1, T(700, 250, 'The eigenvalues do not change at all.', 17, 600, INK) + T(700, 274, 'A feature built on eigenvalues, ours included,', 16, 400, INK2)
-       + T(700, 296, 'cannot see this growth. A seizure may start this way.', 16, 400, INK2))
-g += F(2, keybox(0, 410, 1120, f'Open problem: features that see {kw("transient growth")}, not only eigenvalues'))
-slide('Every rhythm fades, yet the signal can grow first', SVG(g), mark='Open',
-      html_=demo('nonnormal', 0, 100, 660, 300),
-      ref=Q['trefethen']['ref'] + ' | ' + Q['books'].get('tref_ref', 'Trefethen and Embree, Spectra and Pseudospectra, Princeton 2005'),
-      notes=withbg('One open problem I want to leave you with. Trefethen and colleagues showed in 1993 that eigenvalues can mislead. Here are two modes, both decaying, eigenvalues 0.92 and 0.85. Click: couple them, the eigenvalues do not move, yet a small kick first grows about five times and only then decays. Click: an eigenvalue only feature, including ours, is blind to this, and a seizure might start exactly this way. You can drag the slider. Click: features that see transient growth are open territory.',
-      ['这页讲什么（他问过）：一个开放问题。两个模式的特征值都在圆内（0.92 和 0.85，持续度都小于 1，各自都在衰减）。如果两个模式之间有耦合（矩阵非正规，特征向量不正交），一个小扰动会先放大好几倍（图中约 4.8 倍）再衰减。拖动滑块改耦合强度，特征值完全不变，但峰值变了。所以只看特征值的方法（包括 KSNet 和第 13 页的 DMD 特征）看不到这种瞬时放大，而发作可能正是这样被触发的。出处 Trefethen 等 1993 Science，和 Trefethen 与 Embree 的书 Spectra and Pseudospectra。',
+g += IMG(0, 0, 56, 56, 'figs/people/lloyd-trefethen.jpg', 4) + (IMG(64, 0, 40, 56, Q['books']['trefethen'], 2) if Q['books'].get('trefethen') else '')
+g += quote(136, 24, ['… testing for unstable eigenvalues of the linearized problem, but the results of such investigations agree poorly in many cases with experiments.'], Q['trefethen']['who'], 17)
+g += T(700, 108, 'The toy model, in numbers', 18, 600, INK)
+g += T(700, 136, 'A next = <tspan font-weight="600">0.85</tspan> × A', 17, 400, INK) + T(700, 160, 'B next = <tspan font-weight="600">0.92</tspan> × B + ' + f'<tspan font-weight="600" fill="{ACC_T}">1.4</tspan>' + ' × A', 17, 400, INK)
+g += T(925, 149, 'K =', 17, 400, INK) + P('M972,118 L966,118 L966,166 L972,166') + P('M1078,118 L1084,118 L1084,166 L1078,166')
+g += T(978, 136, '0.85', 17, 600, INK) + T(1046, 136, '0', 17, 400, INK2) + T(978, 160, '1.4', 17, 600, ACC_T) + T(1040, 160, '0.92', 17, 600, INK)
+g += bl(188, '0.85 and 0.92 sit on the diagonal of K: its eigenvalues') + bl(211, '1.4 is off the diagonal: no eigenvalue changes with it', ACC_T)
+g += F(0, T(700, 242, 'Why it matters for us', 18, 600, INK) + bl(266, 'KSNet and DMD read only the eigenvalues of K')
+       + bl(289, 'a one way push in the brain would be invisible to them'))
+g += F(1, T(700, 320, 'Seen before, not yet tested for seizures', 18, 600, INK) + bl(344, 'it explains turbulence that eigenvalues miss (1993)')
+       + bl(367, 'cortex amplifies activity patterns this way (2009)') + bl(390, 'most real networks have such one way pushes (2018)')
+       + T(1120, 412, 'our first look, 112 patients: no clear signal yet', 14, 400, INK2, 'end'))
+g += F(2, keybox(0, 422, 1120, f'Worth studying: K already holds it, it has deep roots, and seizures are {kw("barely tested")}', 19))
+slide('Non-normal dynamics: the signal can grow before it fades | Open direction, a quick look', SVG(g) + demo('nonnormal', 0, 100, 660, 310), mark='Open directions',
+      ref=Q['trefethen']['ref'] + ' | Murphy and Miller, Neuron 2009 | Asllani et al., Sci. Adv. 2018',
+      notes=withbg('Second, non-normal dynamics. A toy model, two numbers. A next equals 0.85 times A. B next equals 0.92 times B plus 1.4 times A. As a matrix, 0.85 and 0.92 sit on the diagonal, and for this matrix they are exactly the eigenvalues, how fast each rhythm fades on its own. The 1.4 is off the diagonal, a one way push from A to B, and it does not enter any eigenvalue. Kick A once. Without the push, A fades and B stays at zero. Click: with the push, B grows to almost five times the kick, then fades, and the eigenvalues have not changed. Why this matters for us: KSNet and DMD read only the eigenvalues of K. If the brain has one way pushes, they cannot see this growth. Click: this is not new in science. Trefethen used it to explain why pipe flow turns turbulent when every eigenvalue says stable. Murphy and Miller showed cortex amplifies activity patterns this way. Asllani and colleagues found most real networks have such pushes. For seizures it is barely tested. Click: so it is worth studying. K already holds it, it has deep roots, and the seizure question is open.',
+      ['DMD 到底哪一步是谱分解（他问过）：DMD 是两步。第 1 步“拟合”：从数据求 K，K = X′X⁺，这是回归，不是分解（SVD 只是数值上求伪逆的技巧）。第 2 步“谱分解”：对 K 求特征值和特征向量，K = V Λ V⁻¹（numpy 的 eig）。名字里的 decomposition 指第 2 步：把数据拆成一个个模式。KSNet 也是这两步，只是第 1 步换成训练（编码器和 K 一起学），第 2 步完全一样，对学到的 K 做 eig。所以两者的谱分解相同，区别只在 K 怎么得到、作用在什么坐标上。',
+       'DMD 不是 X*X 吗（他问过）：X*X 出现在 DMD 里，但不是 K 本身。DMD 用两个错开一步的矩阵：X = [x1 … x(m−1)]（现在），X′ = [x2 … xm]（下一步），求 K 使 X′ ≈ K X，最小二乘解 K = X′ X⁺，伪逆 X⁺ 展开就是 X*(X X*)⁻¹，所以 K = X′ X* (X X*)⁻¹，里面有 X X*（协方差）。实际计算先对 X 做截断 SVD（X = U Σ V*），算小矩阵 Ã = U* X′ V Σ⁻¹，Ã 的特征值就是 DMD 特征值（Schmid 2010）。单独对 X*X 或 X X* 求特征分解是 PCA，流体里叫 POD：它只看协方差，不看“下一步”，矩阵是对称的，模式一定互相垂直，也没有频率和时间方向，所以看不到单向推动。DMD 用了 X′（时间往前一步），K 一般不对称，才可能是非正规的。这正好是第 16 页的关键：方向性来自时间顺序。',
+       'DMD 分成两个、我们分成三个吗（他问过）：不是。DMD 和 KSNet 用的是同一种分解，叫谱分解（特征分解）：K = V Λ V⁻¹。Λ 是特征值（对角矩阵），V 的每一列是一个模式形状，V⁻¹ 只是 V 的逆，不是新信息。所以 K 拆成“特征值 + 模式形状”两样。信号再按这个拆成模式之和 x(t) = Σ cᵢ φᵢ λᵢᵗ，每个模式三样：λ（特征值）、φ（形状，V 的一列）、c（幅度，由起点算出：c = V⁻¹ x(0)）。c 不属于 K，属于“此刻的信号”。DMD 和 KSNet 的区别不在分解，而在 K 作用的坐标：DMD 用原始电压，KSNet 用编码器学出的 16 维坐标，所以 KSNet 有 16 个模式。玩具例子：K 是 2×2，两个模式，λ = 0.85 和 0.92，两个形状只差 2.9 度，踢 A 一下时 c 约为 +20 和 −20，互相抵消，总和是 1。',
+       '为什么我们的 K 有这个信息（他问过）：因为两种 K 都是满矩阵。DMD：K = X′X⁺，最小二乘解出所有元素，包括非对角线。KSNet：K 是可学习的 16×16 实数满矩阵（论文特意不用对角矩阵）。满矩阵的非对角元素就是“第 j 个坐标这一步对第 i 个坐标下一步的推动”，单向推动就体现为不对称（K[i][j] ≠ K[j][i]）。分解 K = V Λ V⁻¹：Λ 是特征值（我们读的频率和持续度），V 是模式形状；单向推动全在 V 里（模式不垂直）。如果 K 被限制成对角矩阵或正交旋转加缩放，就是“正规”的，信息就没了，我们没有这样限制。我们丢信息的地方是读特征的那一步：第 13 页 DMD 特征只取主特征值；KSNet 的模式选择按特征值的频率加权，分类器看的是投影到模式上的潜表示，用到了 V 做变换，但没有显式计算放大倍数或模式夹角。所以“K 有、特征没读出来”。读出来只需要对已有的 K 算 max‖K^t‖ 或特征向量条件数，不用重新训练。',
+       'DMD 全称，以及 Koopman 是不是只是频率相加所以看不到互动（他问过）：DMD = Dynamic Mode Decomposition，动态模态分解（Schmid 2010，流体力学），是最朴素的从数据拟合 K 的方法。Koopman 把信号写成若干模式的和：x(t) = Σ c_i φ_i λ_i^t。每个模式有三样东西：特征值 λ_i（频率 + 持续度）、形状 φ_i（在各通道上的分布）、幅度 c_i。所以“只是加和”这个说法一半对：在特征坐标下各模式各走各的，互动不会以“推动”的形式出现，而是藏在模式形状之间的夹角里（形状接近平行，就会出现大幅度的 c_i 互相抵消，抵消被打破就先放大）。完整的 K 里有这个信息。问题出在我们用的特征：KSNet 的频谱和第 13 页的 DMD 特征只保留了 λ（频率和持续度），把形状 φ 和夹角都丢了，所以看不到互动。这正是这页的方向：从同一个 K 里把夹角或放大倍数也读出来。',
+       '特征值为什么不变，是什么技术（他问过）：不是一种技术，是一个数学事实。特征值就是 KSNet 和 DMD 从 K 里读出来的东西（频率 + 持续度），也是我们前面所有页用的特征。本例 K = [[0.85, 0], [1.4, 0.92]] 是三角矩阵，三角矩阵的特征值恰好等于对角线上的数，0.85 和 0.92。推动强度 1.4 在对角线外面，所以不管它是 0 还是 3，特征值都不变。直观说：特征值只描述“每个模式自己衰减多快”，不描述“模式之间往哪个方向推”。看得到瞬时放大的技术有：(1) 最大瞬时放大倍数，算 K 的 t 次方的范数随 t 的最大值，本例 4.8；(2) 伪谱 pseudospectra（Trefethen 和 Embree 的书），看 K 被轻微扰动后特征值能跑多远；(3) 非正规程度，如 Henrici 偏离度、特征向量的条件数（模式越接近平行越大）。neural fragility 本质上也是伪谱一类的量。',
+       '左边是什么在变（他问过）：和 15 页一样，是一个玩具模型的模拟，不是数据，也不是物理实验。只有两个数：A 和 B，代表两个节律（或两个脑区）的活动强度。每一步按 K 更新一次：新 A = 0.85 × 旧 A，新 B = 0.92 × 旧 B + 1.4 × 旧 A。左边两根柱子是“此刻”的 A 和 B，右边曲线是它们随步数的历史（灰 = A，橙 = B），标题里的 step 是走到第几步。开始时 A = 1、B = 0（只踢 A 一下）。没打开推动时：A 慢慢变小，B 一直是 0。点击后打开 A 推 B：B 先涨到 4.8 再落。40 步放完会自动重播。',
+       '为什么对称耦合不会先放大（他问过）：关键看模式之间的夹角。对称矩阵的两个模式互相垂直，任何扰动都能拆成两个垂直的分量，总大小的平方 = 两个分量大小的平方和。每一步每个分量都乘以自己的特征值（小于 1），各自变小，平方和也就只能变小，所以一路下降。例：K = [[0.85, 0.1], [0.1, 0.92]]，特征值变成 0.78 和 0.99（耦合确实改变了特征值），最大放大倍数 0.99，没有放大。非正规时两个模式几乎平行（本例只差 2.9 度）。踢 A 一下 = 两个很大的分量（各约 20）方向几乎相反，互相抵消，总和只有 1。两个分量衰减速度不同（0.85 和 0.92），抵消就被打破，总和先变大到 4.8，最后两个都衰减完才回落。所以“先放大”来自模式不垂直造成的抵消被打破。特征值只告诉每个分量缩多快，不告诉它们之间的夹角，所以看不到。相关工作（PubMed 核对过）：Trefethen 等 1993 Science 用它解释管流在特征值都稳定时仍会湍流；Murphy 和 Miller 2009 Neuron（balanced amplification，兴奋被抑制稳定时，隐藏的前馈连接放大特定活动模式，DOI 10.1016/j.neuron.2009.02.005）；Hennequin、Vogels、Gerstner 2014 Neuron（运动皮层运动时的大幅瞬时活动，DOI 10.1016/j.neuron.2014.04.045）；Asllani、Lambiotte、Carletti 2018 Science Advances（大多数真实网络强非正规，小扰动可在线性稳定系统中被强烈放大，DOI 10.1126/sciadv.aau9403）。另有 Goldman 2009 Neuron，前馈链实现短时记忆。癫痫里最接近的是 Li 等 2021 的 neural fragility（见备用页）。',
+       '这是不是变量间的相互作用（他问过）：是，但关键是“单向的”。写成矩阵 K = [[0.85, 0], [1.4, 0.92]]：对角线是每个变量自己保留多少（自己的衰减），非对角线是互相作用（B 从 A 收到 1.4，A 从 B 收到 0）。三角矩阵的特征值就是对角线，所以 0.85 和 0.92 完全不受这个 1.4 影响，只看特征值就看不到这个相互作用。如果是对称的相互作用（A 推 B 多少，B 就推 A 多少），特征值会变，而且不会出现先放大再衰减（对称矩阵的模式互相垂直，总能量只会单调下降）。所以瞬时放大来自“单向、不对称的相互作用”，数学名词叫非正规（non normal）。脑电里 A 和 B 是 K 的两个模式，比如左颞叶的 theta 节律强度和旁边区域的 gamma 强度，单向作用就是“这一分钟 A 的变化能推高下一分钟的 B，反过来不行”。大脑里这种单向驱动很常见（一个区驱动另一个区，兴奋性神经元驱动抑制性神经元）。',
+       '最白话版（他说还是不懂）：一个房间里两个人。A 喊了一声，他自己的声音每秒变小（保留 85%）。B 本来安静，但 B 每听到 A 一次就跟着喊，而且喊得比 A 大，B 自己的声音也在慢慢变小（保留 92%）。结果：A 喊一声之后，房间先越来越吵（B 最多到 A 那一声的 4.8 倍），然后才安静。如果只看“每个人自己多快安静下来”（85% 和 92%，也就是特征值），你会以为房间一直在变安静，完全看不到中间那段变吵。对应到大脑：A 是一个小的异常放电，B 是它驱动的周围脑区，中间那段“变吵”可能就是发作的起点。KSNet 和 DMD 特征只看特征值，所以看不到。用法：从同一个 K 算“一次小扰动最多能被放大几倍”当新特征，再找放大最多的方向，指出哪个脑区最危险，可以作为刺激的靶点。',
+       '动画怎么看（他说看不懂，重做了）：左边两根柱子是 K 的两个模式 A 和 B（可以理解为两种节律的强度）。A 每步保留 85%，B 每步保留 92%，这就是两个特征值 0.85 和 0.92，都小于 1，单独看都在衰减。开始只踢 A 一下（A = 1）：没有推动时，A 慢慢衰减，B 一直是 0，什么都不发生。点击后打开“A 推 B”：每一步 B 都收到 1.4 × A。逐步数字：第 1 步 B = 1.4，第 2 步 2.48，第 3 步 3.29，第 5 步 4.31，第 8 步约 4.81（峰值，踢的 4.8 倍），之后慢慢衰减（第 15 步 3.98）。原因：A 还没衰减完的时候，一直往 B 里灌，灌入比 B 自己的流失多，所以先涨。等 A 快没了，B 只剩自己的 92%，才开始降。特征值仍是 0.92 和 0.85（三角矩阵的特征值就是对角线，和推动大小无关）。放大的是“信号的总体大小”，在脑电里就是某个模式（某种节律在各通道上的组合）的能量。',
+       '为什么留在主线（他定的）：和上一页一样，作为潜在方向快速过，页面上不放我们的结果。口径：快速检验没看到，不等于不存在，可能需要颅内数据、按病人预注册方向，或把放大量和持续度一起用。',
+       '这页讲什么（他问过）：一个开放问题。两个模式的特征值都在圆内（0.92 和 0.85，持续度都小于 1，各自都在衰减）。如果两个模式之间有耦合（矩阵非正规，特征向量不正交），一个小扰动会先放大好几倍（图中约 4.8 倍）再衰减。打开推动后特征值完全不变，但峰值变了。所以只看特征值的方法（包括 KSNet 和第 13 页的 DMD 特征）看不到这种瞬时放大，而发作可能正是这样被触发的。出处 Trefethen 等 1993 Science，和 Trefethen 与 Embree 的书 Spectra and Pseudospectra。',
        '耦合是什么（他问过）：一个节律的输出会推动另一个节律。数学上 x1 ← 0.92 x1 + c x2，x2 ← 0.85 x2。x2 自己在衰减，但每一步都往 x1 里“倒”一点，x1 一边自己衰减一边被灌入，开始时灌入比流失多，于是先涨后落。类比：两个都在漏水的桶，上面的桶往下面的桶倒水，下面的桶水位先升后降。c 就是倒水的多少（滑块）。c 改变时 K 的特征值仍然是 0.92 和 0.85（三角矩阵的特征值就是对角线），但峰值随 c 变大。这种 K 叫非正规矩阵，它的特征向量不正交。',
        '和癫痫有什么关系（他问过）：这是假设，没有我们的数据。(1) 大脑网络的连接是有方向的，A 区驱动 B 区、兴奋性神经元驱动抑制性神经元，这正是“一个桶往另一个桶倒水”的结构，所以大脑的 K 很可能是非正规的。皮层网络的非正规放大在计算神经科学里有人研究过（如 balanced amplification），但在癫痫预测里很少有人测。(2) 发作起源区像上面的桶，一个小的发作间期放电就是一次小扰动，经过网络耦合被放大，放大到一定程度就可能变成发作。这时每个特征值都在圆内，看起来“稳定”。(3) 这和第 15 页呼应：我们没看到持续度普遍靠近 1（没有临界减速），也许因为发作的路径不是特征值走到 1，而是特征值不变、耦合变强，扰动先被放大。只看特征值的特征（包括 KSNet）对此是盲的。(4) 可以怎么测：从数据拟合的 K 算瞬时放大倍数（K 的 t 次方的范数的最大值），比较发作前和发作间期，并用假发作时间检验。',
+       '我们的初步观察（已从页面去掉，被问到再说）：每个点是一个病人，横轴是“发作前放大倍数是否高于发作间期”的 AUC。橙色是真实发作时间，灰色是把发作时间整天平移后的假发作。真实的点从 0.23 散到 0.91，看起来每个病人模式不同，有人发作前放大变大，有人变小。但假发作时间下散得一样开（标准差 0.141 对 0.145，偏离 0.5 超过 0.15 的病人 27% 对 30%）。所以这种个体差异目前和噪声分不开。更正：之前说“个体层面偏离大于假发作”是我的统计错误，当时把 3 次假发作的 AUC 先平均再比，平均会把数值往 0.5 拉，造成假的差距。逐个比较后差距消失（SWEC 14 人略大，0.111 对 0.074，人太少）。持续度也一样（0.175 对 0.173）。',
+       '快速检验（2026-12-01，探索性，未预注册）：三个数据集（CHB 23、SWEC 16、SeizeIT2 125 人），按病人比较发作前 5 到 35 分钟和发作间期。快尺度 = 10 秒片段内多通道 DMD 的 Henrici 非正规度，慢尺度 = 30 分钟频带功率 DMD 的最大瞬时放大倍数。结果：没有统一方向，平均 AUC 都在 0.45 到 0.54，没有一个显著不同于 0.5，和持续度一样。个体差异和假发作时间一样大（见上一条更正）。要成为结论需要预注册、按病人方向的检验，以及看它和持续度是否独立。如果被问到“你们测过吗”：测过一次快速版本，没有普遍的发作前放大，个体差异也没有超过假发作时间。',
        '用途：作为结尾前的未来方向，例如用伪谱或瞬时增长量做特征。这页没有我们自己的数据。']))
 
 # 17. close
 qr_svg = ''
 try:
     import segno
-    qr_svg = segno.make(URL, error='m').svg_inline(scale=5, dark=INK, light=BG, border=2)
+    qr_svg = segno.make('https://zhiqian.ai/talks', error='m').svg_inline(scale=5, dark=INK, light=BG, border=2)
 except Exception:
     qr_svg = f'<div style="width:190px;height:190px;border:1px dashed {AXIS}"></div>'
+MUSIC_URL = 'https://aquastar.github.io/talks/music-to-brain/2026-12-bibm-dallas/'
+try:
+    qr2_svg = segno.make(MUSIC_URL, error='m').svg_inline(scale=3, dark=INK, light=GROUP, border=1)
+except Exception:
+    qr2_svg = ''
 g = ''
-cols = [('What this talk showed', ['a learned Koopman model gives a readable spectrum', 'random splits reward the clock, fake seizure times catch it', 'Koopman helps as a plug-in, most with few seizures']),
-        ('Open, and where we want partners', ['confirm the one seizure result on 42 new patients', 'features that see transient growth, not only eigenvalues', 'spectra read online in closed loop devices'])]
+cols = [('What this talk showed', ['KSNet learns a readable spectrum of EEG', 'tested patient by patient, every method falls near chance', 'a Koopman feature still adds 2.3% as a plug-in']),
+        ('Open, and where we want partners', ['confirm on new intracranial patients', 'features that see transient growth, not only eigenvalues', 'spectra read online in closed loop devices'])]
 for k, (h, items) in enumerate(cols):
     x = k * 430
     g += T(x, 30, h, 20, 600, INK)
@@ -411,13 +458,15 @@ for k, (h, items) in enumerate(cols):
         g += C(x + 6, 72 + j * 62, 4.5, ACC if k == 1 else AXIS) + T(x + 22, 78 + j * 62, it[:cut], 17, 400, INK)
         if cut < len(it):
             g += T(x + 22, 100 + j * 62, it[cut + 1:], 17, 400, INK)
-g += T(0, 300, 'Talk to us: long intracranial cohorts, and anyone running seizure forecasting trials.', 18, 400, INK2)
+g += R(0, 300, 1120, 118, GROUP, 3) + R(0, 300, 6, 118, ACC, 0)
+g += T(28, 332, 'ALSO AT BIBM, ANOTHER TALK', 13, 600, ACC_T, 'start', 'letter-spacing="2"')
+g += T(28, 368, 'The Music That Plays the Brain', 28, 400, INK)
+g += T(28, 400, 'How music moves brain rhythms, and how EEG can steer the music. AI4BioSig workshop, Reunion E to F', 16, 400, INK2)
 SLIDES.append(f'''<section class="close"><span class="mark">Close</span>
-  <h2>Koopman helps most where labels are scarce</h2><div class="sub">if the test is honest</div>
+  <h2>Koopman helps, if the test is honest</h2>
   {SVG(g)}
-  <div class="qr">{qr_svg}<div class="qr-cap">Slides: scan, or zhiqian.ai, then Talks</div></div>
-  <div class="ref">Andrzejak et al., Phys. Rev. E 2003 | Trefethen et al., Science 1993 | Liang et al., IEEE JBHI 2023 | Cook et al., Lancet Neurol. 2013</div>
-  <aside class="notes">Three things. A learned Koopman model gives a readable spectrum. A random split rewards the clock, and fake seizure times catch it. Under the honest test Koopman helps as a plug-in, most when a patient has few seizures. Open: confirm that on 42 new intracranial patients, build features that see transient growth, and read spectra online in closed loop devices, as Liang and colleagues began. If you have long intracranial cohorts or run forecasting trials, come and talk. The QR code has the slides.</aside>
+  <div class="qr">{qr_svg}<div class="qr-cap">zhiqian.ai/talks</div></div>
+  <aside class="notes">Three things. KSNet learns a readable spectrum of EEG. Tested patient by patient, on their own past, every method falls near chance, ours included. And a simple Koopman feature still adds as a plug-in. If you have long intracranial recordings or run forecasting trials, I would love to talk. The QR code, zhiqian.ai/talks, has the slides of both talks. And if you like music, I also give a talk at the AI4BioSig workshop, on how music moves brain rhythms and how EEG can steer the music. Thank you.</aside>
 </section>''')
 
 # ---------------- backups ----------------
@@ -451,8 +500,7 @@ def attach(idx, *bs):
     SLIDES[idx] = '<section>' + SLIDES[idx] + ''.join(bs) + '</section>'
 attach(9, B_SPEC, B_MODES)  # KSNet method: paper figures below it
 attach(11, B_LADDER, B_CLOCK, B_FAKE, B_STRICT)
-attach(13, B_HUP)
-attach(14, B_FAM)
+attach(13, B_HUP, B_FAM)
 
 # ---------------- page ----------------
 FONTS = ''.join(f'@font-face{{font-family:"et-book";src:url(figs/fonts/{f}) format("woff");font-weight:{w};font-style:{s};font-display:swap}}'
@@ -499,6 +547,8 @@ html,body,.reveal-viewport{{background:{BG} !important}}
 @media (prefers-reduced-motion:reduce){{.reveal section.cover .eig{{animation:none !important}}}}
 .reveal section.close .qr{{position:absolute;right:50px;top:190px;width:230px;text-align:center}}
 .reveal section.close .qr svg{{width:210px;height:210px}}
+.reveal section.close .qr2{{position:absolute;right:120px;top:478px;line-height:0}}
+.reveal section.close .qr2 svg{{width:98px;height:98px}}
 .reveal section.close .qr-cap{{font:400 17px/1.3 {FONT};color:{INK2};margin-top:8px}}
 .reveal .ov-grid{{position:fixed;inset:0;z-index:50;background:{BG};display:none;overflow:auto;padding:24px;box-sizing:border-box}}
 .reveal .ov-grid.on{{display:block}}
