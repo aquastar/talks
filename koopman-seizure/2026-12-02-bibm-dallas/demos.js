@@ -255,7 +255,7 @@
     function draw() {
       g.clearRect(0, 0, W, H);
       txt(g, 'A toy: a ball in a landscape', 0, 22, 17, C.ink, 'left', 600);
-      txt(g, 'ball = brain state, kicked around by noise', 0, 44, 14, C.ink2);
+      txt(g, 'simulated: ball = brain state, kicked by noise', 0, 44, 14, C.ink2);
       txt(g, tipped ? 'the valley is gone: the ball falls into a seizure' : k > 0.5 ? 'deep valley: kicks fade fast' : 'shallow valley: kicks fade slowly', 0, 68, 15, tipped || k < 0.5 ? C.accT : C.ink2, 'left', 600);
       g.beginPath(); g.strokeStyle = C.ink2; g.lineWidth = 2;
       for (var u = -2.3; u <= 5.41; u += 0.05) { var px = cx + u * sx, py = Y(u); if (u === -2.3) g.moveTo(px, py); else g.lineTo(px, py); }
@@ -293,8 +293,8 @@
     function sim(cp) { var a = 1, b = 0, A = [], B = []; for (var k = 0; k <= N; k++) { A.push(a); B.push(b); var nb = l1 * b + cp * a; a = l2 * a; b = nb; } return [A, B]; }
     function draw() {
       g.clearRect(0, 0, W, H);
-      var s = sim(coup), A = s[0], B = s[1], i = Math.min(N, Math.floor(t)), by = H - 90, bh = Math.min(200, H - 140), bw = 64;
-      txt(g, 'Kick A once, then watch, step ' + i, 0, 22, 17, C.ink, 'left', 600);
+      var s = sim(coup), A = s[0], B = s[1], i = Math.min(N, Math.floor(t)), by = H - 90, bh = Math.min(200, H - 170), bw = 64;
+      txt(g, 'A toy model, not data: two rhythms A and B', 0, 22, 17, C.ink, 'left', 600); txt(g, 'kick A once, then step forward, step ' + i, 0, 44, 14, C.ink2);
       [[30, A[i], 'A', 'keeps 85%', C.slate], [190, B[i], 'B', 'keeps 92%', C.acc]].forEach(function (q) {
         g.strokeStyle = C.rule; g.lineWidth = 1; g.strokeRect(q[0], by - bh, bw, bh);
         var hh = Math.min(MX, q[1]) / MX * bh; g.fillStyle = q[4]; g.fillRect(q[0], by - hh, bw, hh);
@@ -314,9 +314,9 @@
       [[A, C.slate], [B, C.acc]].forEach(function (q) {
         g.beginPath(); g.strokeStyle = q[1]; g.lineWidth = 2.5;
         for (var k = 0; k <= i; k++) { if (k) g.lineTo(X(k), P(q[0][k])); else g.moveTo(X(k), P(q[0][k])); }
-        g.stroke(); dot(g, X(i), P(q[0][i]), 5, q[1]);
+        g.stroke(); dot(g, X(i), P(q[0][i]), 5, q[1]); txt(g, q[1] === C.acc ? 'B' : 'A', X(i) + 9, P(q[0][i]) - 7, 16, q[1], 'left', 600);
       });
-      txt(g, 'steps', x1, y0 + 20, 13, C.ink2, 'right');
+      txt(g, 'steps', x1, y0 + 20, 13, C.ink2, 'right'); txt(g, 'strength', x0 + 6, y1 + 4, 13, C.ink2);
       var pk = Math.max.apply(null, B);
       if (pk > 1.05 && i >= 8) txt(g, 'B grows to ×' + pk.toFixed(1) + ', then fades', x1, y1 - 14, 20, C.accT, 'right', 600);
       txt(g, 'persistence of the two modes of K: 0.85 and 0.92, with or without the push', 0, H - 8, 15, C.ink2);
