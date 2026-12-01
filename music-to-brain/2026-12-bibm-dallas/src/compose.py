@@ -16,7 +16,7 @@ head, tail = src[:i0], src[i1:]
 
 head = re.sub(r'<title>.*?</title>', '<title>The Music That Plays the Brain</title>', head, count=1, flags=re.S)
 tail = tail.replace("var CH=[['0','Overview'],['1','1 Language'],['2','2 Music'],['4','Close']];",
-                    "var CH=[['0','Opening'],['1','Why now'],['2','Read'],['3','Model'],['4','Write'],['5','Close']];")
+                    "var CH=[['0','Opening'],['2','Read'],['3','Model'],['4','Write'],['5','Close']];")
 tail = re.sub(r"var NAMES=\{[^}]*\}", "var NAMES={'0':'Opening','1':'Why now','2':'Read','3':'Model','4':'Write','5':'Close'}", tail, count=1)
 
 # ---------- pick slides from the colloquium, flattening its vertical stacks ----------
@@ -138,7 +138,7 @@ def mapfig(active=None, notes3=False):
     c = lambda k: ACC if active == k else SLATE
     m = lambda k: 'aho' if active == k else 'ah'
     g = ''
-    g += f'<rect x="90" y="110" width="250" height="150" rx="6" fill="{TINT}"/>' + T(215, 170, 'Music', 26, INK, 'middle') + T(215, 205, 'notes, sound, a song', 18, MUT, 'middle')
+    g += f'<rect x="90" y="110" width="250" height="150" rx="6" fill="#fff" stroke="{TINT}" stroke-width="3"/><image href="figs/fur_elise_opening.png" x="98" y="128" width="234" height="80" preserveAspectRatio="xMidYMid meet"/>' + T(215, 236, 'Music: a score, a sound, a song', 17, MUT, 'middle')
     g += f'<g transform="translate(640,92) scale(.29)">{BRAIN}</g>' + T(770, 300, 'Brain', 26, INK, 'middle') + T(770, 326, 'EEG, MEG, fMRI, ECoG', 18, MUT, 'middle')
     g += f'<path d="M340,165 C470,105 560,105 650,145" fill="none" stroke="{c("model")}" stroke-width="3" marker-end="url(#{m("model")})"/>' + T(495, 72, 'Model', 22, c('model'), 'middle', 600) + T(495, 96, 'predict the brain from the music', 17, MUT, 'middle')
     g += f'<path d="M660,270 C560,340 450,340 340,240" fill="none" stroke="{c("read")}" stroke-width="3" marker-end="url(#{m("read")})"/>' + T(500, 352, 'Read', 22, c('read'), 'middle', 600) + T(500, 376, 'decode the music from the brain', 17, MUT, 'middle')
@@ -235,7 +235,7 @@ S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBF
     <h1 style="font-family:et-book,Georgia,serif;font-weight:400;font-size:74px;line-height:1.05;color:{INK};margin:22px 0 0;text-transform:none;white-space:nowrap">The Music That<br>Plays the <span style="color:#F76902">Brain</span></h1>
     <div style="width:120px;height:3px;background:#F76902;margin:30px 0 24px"></div>
     <p style="font-family:et-book,Georgia,serif;font-size:26px;color:{INK};margin:0">Zhiqian Chen</p>
-    <p style="font-family:et-book,Georgia,serif;font-size:20px;color:{MUT};margin:4px 0 0">Department of Computer Science</p>
+    <p style="font-family:et-book,Georgia,serif;font-size:20px;color:{MUT};margin:4px 0 0">Department of Computer Science<br>Golisano College of Computing and Information Sciences</p>
   </div>
   <div style="flex:0 0 520px">{cover_art()}</div>
   </div>
@@ -251,9 +251,9 @@ S.append(sec(0, 'People with advanced dementia still sing the hymns of their you
 
 S.append(oldk('Same notes, same sound', 0))
 
-S.append(sec(0, 'Music to brain is three steps, and this talk walks all three',
-    mapfig(None, notes3=True) + keybox('AI can now set the music to a ' + kw('dose') + ', and the brain can ' + kw('grade') + ' it.', 4, '.1em'),
-    '', 'The map of the talk, it comes back at each part. Music on the left, the brain on the right. Model goes over the top, predict the brain from the music. Read comes back underneath, decode the music from the brain. Write is the dial on the music, dashed because it is the open step. Click by click, the three findings. One: sound moves the brain, but in the trials the music was never set. Two: a small graph of which note follows which tracks the listening brain. Three: generators give us the dial, and the brain can be the judge. Click: the one line to remember.'))
+S.append(sec(0, 'From here to music as medicine takes three steps: read, model, write',
+    mapfig(None) + keybox('Each part answers one question. First: can we ' + kw('see') + ' music in the brain?', None, '.1em'),
+    '', 'The map of the talk, it comes back at each part. Music on the left, here the opening of Fur Elise, the brain on the right. Read comes back underneath: decode the music from the brain. Model goes over the top: predict the brain from the music. Write is the dial on the music, dashed because it is the open step: set the music for a brain response and check it. We start with Read.'))
 
 # Part 1. Why now
 S.append(pick('Part 2. Hearing loss: a quiet epidemic', 1).replace('Part 2. Hearing loss', 'Part 1. Hearing loss', 1))
@@ -296,14 +296,25 @@ S.append(sec(1, 'What works sets the music from a body signal, in a closed loop'
 S.append(landmark(2, 'read', 'Part 2. Read: can we hear the music in the brain?',
     'Few trials treat the music itself as a variable. Before we set it, can we even ' + kw('see') + ' it in the brain?',
     'Landmark. We are at Read, the bottom arrow: from brain activity back to the music. Start with the most famous example, then the state of the art and the one control everyone should show.'))
+_steps = row(card('1 · Who', '29 patients', 'with epilepsy, electrodes on the brain surface for surgery planning', w=230),
+              card('2 · Listen', 'one song', 'Another Brick in the Wall, Part 1, about 3 minutes', w=230),
+              card('3 · Learn', 'brain to sound', 'a model maps electrode activity to the song\'s spectrogram', w=230),
+              card('4 · Play back', 'audio', 'the predicted spectrogram is turned back into sound', w=230), top=6).replace('font-size:46px','font-size:30px').replace('font-size:21px','font-size:18px')
 S.append(sec(2, 'Pink Floyd, played back from electrodes on the brains of 29 patients',
-    two(img('bellier_spec_orig.png', 560, 'Spectrogram of the song as heard') + '<div style="height:8px"></div>' + img('bellier_spec_recon.png', 560, 'Spectrogram decoded from the brain'),
+    _steps + two(img('bellier_spec_orig.png', 430, 'Spectrogram of the song as heard') + '<div style="height:6px"></div>' + img('bellier_spec_recon.png', 430, 'Spectrogram decoded from the brain'),
         btn('heard', 'bellier_original.mp3', 'pf_heard') + '<br>' + btn('decoded from the brain', 'bellier_nonlinear.mp3', 'pf_dec')
-        + line('Rhythm and melody survive. The decoder learned only this one song.', 20, MUT, 18)),
-    ref(a('Bellier et al., PLoS Biology 2023', 'https://doi.org/10.1371/journal.pbio.3002176')),
-    'Play the heard clip, then the decoded one. Twenty nine epilepsy patients with electrodes on the brain heard Another Brick in the Wall, and a decoder turned their brain activity back into sound. Honest line: it was trained on this one song. So we can read music back out of the brain. Today is about the other direction: can music be set so that it plays the brain? Spectrograms from Bellier et al. 2023, CC BY.'))
+        + line('Rhythm and melody survive. The decoder learned only this one song.', 20, MUT, 14), lw=430),
+    ref(a('Bellier et al., PLoS Biology 2023', 'https://doi.org/10.1371/journal.pbio.3002176') + ': a song reconstructed from intracranial recordings with nonlinear decoding'),
+    'How it was done, left to right. Twenty nine epilepsy patients had electrode grids on the brain surface to plan surgery. They listened to Another Brick in the Wall, Part 1. A model learned to predict the song spectrogram from the electrode activity, and the predicted spectrogram was turned back into audio. Play the heard clip, then the decoded one. Honest line: it was trained and tested on this one song. Spectrograms from Bellier et al. 2023, CC BY.'))
 S.append(colk('The brain keeps enough of the music to rebuild it', 2))
-S.append(oldk('From brain scans, an AI composer', 2))
+S.append(sec(2, 'From fMRI, an AI composer makes music that matches what people heard',
+    img('denk2023_fig1.png', 1060, 'Brain2Music pipeline: music, fMRI, linear regression, music embedding, MusicLM, reconstruction').replace('max-height:340px;object-fit:cover', 'max-height:200px;object-fit:contain;margin:0 auto')
+    + two(btn('what they heard', 'b2m_heard1.mp3', 'b2a') + '<br>' + btn('made from their brain scan', 'b2m_recon1.mp3', 'b2b')
+          + line('5 people in a scanner, 540 clips across 10 genres.', 19, MUT, 10),
+          line('<b>85%</b> of generated clips sit closer to the clip that was heard than to another clip (chance 50%), measured in the music embedding.', 21, INK, 0)
+          + line('Genre, instruments and mood carry over. Timing and tempo often do not.', 20, MUT, 10), lw=430),
+    ref(a('Denk, Takagi et al., Nat Commun 2025 (Brain2Music)', 'https://doi.org/10.1038/s41467-025-66731-7') + ': music generated from fMRI matches the heard music in genre and mood'),
+    'The pipeline, left to right, is the paper figure: music, the fMRI response, a linear map to a 128 number music embedding (MuLan), and MusicLM turns the embedding into sound. Five people were scanned while listening to 540 clips. Play 5 seconds of each: the authors\' best example. The 85 percent: is the generated clip closer to the true clip than to another clip, judged in the embedding the decoder aims at, chance 50. In a low level audio space it is about 66 percent.'))
 S.append(oldk('Your auditory cortex has a population', 2))
 _g1, _h1 = hbars([('EEG plus generator', 0.60, True, '0.60'), ('same generator, no EEG', 0.38, False, '0.38'), ('EEG, simple regression', 0.26, False, '0.26')], 0.8, w=300, lab_w=250, bh=34, gap=14, top=50, size=18)
 _g2, _h2 = hbars([('fMRI conditioned', 85.4, True, '85.4%'), ('shuffled within category', 73.6, False, '73.6%'), ('shuffled freely', 53.4, False, '53.4%')], 100, w=280, lab_w=250, bh=34, gap=14, top=50, chance=50, size=18)
@@ -348,7 +359,7 @@ S.append(sec(3, 'Imagine a march, and the brain adds a beat the sound does not h
     + keybox('Listening is ' + kw('predicting') + '. To measure it note by note, we need a model of it.', None, '.6em'),
     ref(a('Nozaradan et al., J Neurosci 2011', 'https://doi.org/10.1523/JNEUROSCI.0411-11.2011')),
     'Audience moment. Ask the room to imagine a steady beat as a march, one two, one two. Nozaradan and colleagues 2011, frequency tagging: listening to a 2.4 Hz pulse, the EEG spectrum has a peak at 2.4 Hz. Imagining a march adds a peak at 1.2 Hz, a waltz adds 0.8 and 1.6 Hz. The meter exists only in the brain. Schematic of the paper\'s finding. Bridge: the brain predicts. To measure prediction note by note we need a model of it, and the simplest model is a graph.'))
-S.append(pick('A tiny graph is enough to represent a piece of music', 3).replace('A tiny graph is enough to represent a piece of music', 'The simplest model of expectation is a graph: which note follows which', 1))
+S.append(re.sub(r'<span class="status[^"]*">[^<]*</span>', '', pick('A tiny graph is enough to represent a piece of music', 3)).replace('A tiny graph is enough to represent a piece of music', 'The simplest model of expectation is a graph: which note follows which', 1))
 S.append(pick('Fold 88 keys into 12 scale degrees', 3))
 S.append(pick("Occam's razor: the simplest graph already names the tradition", 3))
 S.append(colk('Richer nodes beat longer memory', 3))
@@ -372,11 +383,11 @@ _d = dots(29, 29, 40, 80, cols=10) + T(40, 40, '107 pop songs, 29 listeners', 19
 _d += dots(21, 19, 380, 80, cols=7) + T(380, 40, 'Bach chorales, 21 musicians', 19, INK, 'start', 600)
 _bg, _bh = hbars([('trained model', 0.090, True, '0.090'), ('same model, random weights', 0.004, False, 'about 0')], 0.12, w=190, lab_w=0, bh=30, gap=40, top=80, size=17)
 _bg = _bg.replace(f'x="-12"', 'x="0"')
-_bars = ''.join([T(640, 40, 'Trained vs untrained, pop', 19, INK, 'start', 600),
-                 f'<rect x="640" y="80" width="{0.090 / 0.12 * 300:.0f}" height="30" fill="{ACC}"/>', T(640 + 0.090 / 0.12 * 300 + 10, 101, '0.090 trained', 17, INK),
+_bars = ''.join([T(640, 40, 'Mean correlation, pop listeners', 19, INK, 'start', 600),
+                 f'<rect x="640" y="80" width="{0.090 / 0.12 * 300:.0f}" height="30" fill="{ACC}"/>', T(640 + 0.090 / 0.12 * 300 + 10, 101, 'r = 0.090, trained', 17, INK),
                  f'<rect x="640" y="150" width="4" height="30" fill="#ACA39A"/>', T(654, 171, 'about 0, random weights', 17, MUT)])
 S.append(sec(3, 'A brain readout learned on Bach predicts pop listeners with no refitting',
-    svgfig(1000, 200, _d + T(40, 190, 'filled: correlation above 0, readout frozen from 20 Bach listeners', 16, MUT) + f'<g class="fragment" data-fragment-index="1">{_bars}</g>', 1000)
+    svgfig(1000, 200, _d + T(40, 190, 'each dot is one listener, filled if the predicted EEG correlates positively with that listener\'s EEG', 16, MUT) + f'<g class="fragment" data-fragment-index="1">{_bars}</g>', 1000)
     + keybox('The brain tracks what the model ' + kw('learned') + ', not its architecture.', 2, '.6em'),
     ref('Chen et al., music model and EEG, in progress. Data: Di Liberto 2020, OpenNeuro ds005876, Marion 2021'),
     'Our own work, in progress, preregistered. We read one direction from the middle layer of a symbolic music model on 20 people listening to Bach piano, freeze it, and apply it to other people and other music. Every dot is a listener, filled means the frozen readout predicts that person\'s EEG. 29 of 29 listeners of 107 pop songs, 19 of 21 musicians hearing Bach chorales. Click: the same network with random weights, 0.090 against about 0. Say plainly: per note the correlations are small, the strength is how consistent they are across people. Novelty check: frozen cross dataset transfer has no precedent we found.', st='In progress'))
@@ -457,6 +468,45 @@ S.append(f'''<section data-ch="5">
 </section>''')
 
 
+
+# ---------- final order (his review 2026-12-01): exciting demos first, then why it matters, then the map ----------
+def _t(x):
+    if 'class="title full"' in x[:200]: return '__cover__'
+    if 'fulldemo' in x[:300]: return '__eegdemo__'
+    return title(x)
+def _find(pref):
+    hits = [k for k, x in enumerate(S) if _t(x).startswith(pref)]
+    assert hits, pref
+    return S[hits[0]]
+def _setch(x, ch):
+    return re.sub(r'data-ch="[^"]*"', f'data-ch="{ch}"', x, count=1)
+def _retitle(x, old, new):
+    assert old in x, old
+    return x.replace(old, new, 1)
+def _backups(main, *bs):
+    bs = [re.sub(r'<section([^>]*)>', lambda m: '<section' + (m.group(1).replace('class="', 'class="backup ') if 'class="' in m.group(1) else m.group(1) + ' class="backup"') + '>', b, count=1) for b in bs]
+    if main.count('<section') > 1:
+        k = main.rstrip().rfind('</section>')
+        return main[:k] + '\n'.join(bs) + '\n' + main[k:]
+    return stack(main, *bs)
+OPEN = ['__cover__', 'People with advanced dementia', 'Listeners do not hear which note', 'Change one chord', 'Imagine a march',
+        'A music generator is a language model', 'Do music generation models encode music theory?']
+new = [_setch(_find(t), 0) for t in OPEN]
+new.append(_setch(_retitle(_find('Part 1. Hearing loss'), 'Part 1. Hearing loss', 'Hearing loss'), 0))
+new.append(_setch(_backups(_find('Music already acts on the brain, as medicine'), _find('The biggest, best controlled trials'), _find('What works sets the music')), 0))
+new.append(_setch(_find('From here to music as medicine'), 0))
+new.append(_retitle(_find('Part 2. Read'), 'Part 2. Read', 'Part 1. Read'))
+new += [_find('Pink Floyd'), _find('From fMRI'),
+        _backups(_find('The brain is read as a graph'), _find('The brain keeps enough'), _find('Your auditory cortex'), _find('Decoded music sounds right'))]
+new.append(_retitle(_find('Part 3. Model'), 'Part 3. Model: what does the listening brain expect?', 'Part 2. Model: can a model predict what the brain expects?'))
+for t in ['The simplest model of expectation', 'Fold 88', "Occam", 'Richer nodes', 'The longest memory', 'A note transition graph', 'Past about eight notes',
+          'MusicGen is a next token', 'Inside a music generator, music theory has a shape', "A music AI&#39;s layers" if any(_t(x).startswith("A music AI&#39;s") for x in S) else "A music AI's layers",
+          'Predict the next word', 'Averaged over hundreds', '__eegdemo__', 'A brain readout learned on Bach']:
+    new.append(_find(t))
+w0 = [k for k, x in enumerate(S) if _t(x).startswith('Part 4. Write')][0]
+new.append(_retitle(S[w0], 'Part 4. Write', 'Part 3. Write'))
+new += S[w0 + 1:]
+S = new
 import hashlib
 def _ver(f): return hashlib.md5(open(os.path.join(DECK, 'figs', f), 'rb').read()).hexdigest()[:8]
 S = [x.replace('data-src="figs/far-from-home-en.html"', 'data-src="figs/far-from-home-en.html?v=' + _ver('far-from-home-en.html') + '"').replace('data-src="figs/fe-chain.html?autoplay=1"', 'data-src="figs/fe-chain.html?autoplay=1&v=' + _ver('fe-chain.html') + '"') for x in S]
@@ -464,7 +514,7 @@ body = '\n\n'.join(S)
 body = body.replace('<section data-ch="3">\n  <h2>Listeners do not hear which note it is.', '<section data-ch="3" data-background-color="#F4F0EA">\n  <h2>Listeners do not hear which note it is.', 1)
 body = body.replace('class="status progress"', 'class="status prog"').replace('Early layers fit primary auditory cortex. Late layers fit sites farther out', 'Early layers fit primary auditory cortex, late layers fit sites beyond it').replace('#7D55C7', SLATE)
 body = body.replace('<text x="220" y="50" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >A tiny classifier', '<text x="220" y="44" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >A tiny classifier').replace('<text x="220" y="68" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >reads music theory', '<text x="220" y="66" font-size="16.5" font-weight="600" fill="#1F1E1B" text-anchor="middle" >reads music theory')
-head = head.replace('</head>', '<style>.reveal .status.prog{background:#F76902}\n.reveal h2{max-width:none !important}\n' + '\n'.join(KSCSS) + '</style>\n</head>', 1)
+head = head.replace('</head>', '<style>.reveal .status.prog{background:#F76902}\n.reveal .status{display:none !important}\n.reveal h2{max-width:none !important}\n' + '\n'.join(KSCSS) + '</style>\n</head>', 1)
 FFJS = '''<script>
 (function(){function post(k){var s=Reveal.getCurrentSlide(),f=s&&s.querySelector('iframe.ffh');if(f&&f.contentWindow)f.contentWindow.postMessage({ffstep:k},'*');}
 function pos(e){return Array.prototype.indexOf.call(Reveal.getCurrentSlide().querySelectorAll('.ffstep'),e.fragment)+1;}
