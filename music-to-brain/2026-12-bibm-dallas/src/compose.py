@@ -546,12 +546,13 @@ _facts = ('<div class="fragment" data-fragment-index="1" style="position:absolut
           '<div style="font-size:15px;line-height:1.4"><b>Directions</b> 20 minutes a day. Adjust each ingredient weekly from the listener\'s brain and heart response.</div>'
           '<div style="border-top:1px solid #111;margin:4px 0"></div>'
           '<div style="font-size:15px;line-height:1.4"><b>Monitoring</b> EEG and heart rate at every session</div></div>')
-S.append(sec(1, 'Music trials grew sixfold, but only one in twenty reports results',
+S.append(sec(1, 'Trials grew sixfold, but few define the music or record the brain',
     '<div style="display:flex;gap:26px;align-items:center;justify-content:center">' + _registry()
-    + '<div style="width:330px">' + card('with posted results', '132 of 2,621', 'about 5% of all music intervention studies', w=300) + card('record EEG or HRV', '264', 'about 10% mention a brain or heart signal', w=300) + '</div></div>'
+    + '<div style="width:330px">' + card('record EEG or HRV', '264 of 2,624', 'about 10% mention a brain or heart signal', w=300)
+    + '<p style="font-family:et-book,Georgia,serif;font-size:18px;color:#5F5D50;line-height:1.35;margin:10px 8px 0;text-align:left">Only 236, about 9%, even mention a tempo. Of 1,541 completed, about 8% posted results.</p></div></div>'
     + keybox('Music works. Nobody knows the ' + kw('active ingredient') + '. Almost nobody records the brain.', None, '.3em') + _facts,
-    ref('ClinicalTrials.gov API, query intervention = music, run 2026-12-01: an upper bound, since music as a control also matches'),
-    'Click at the end: an imagined drug facts label for music, what this work aims for. Every ingredient is a setting a generator can hold, each with a dose and a purpose, adjusted from the listener\'s brain and heart response. It is a goal, not a product. Our own count from the ClinicalTrials.gov registry, December 1, 2026. Studies with music as an intervention, by start year: 58 in 2014, 335 in 2025, about six times more. Of 2,621 in total, only 132 have posted results, about one in twenty. Only 264, about one in ten, mention EEG or heart rate variability. These are upper bounds, because music as a control or background also matches the query. The box is the conclusion of this part: music works, nobody knows the active ingredient, almost nobody records the brain. That is the opening for this room.'))
+    ref('ClinicalTrials.gov API, intervention = music, 2026-12-01: counts of studies whose record mentions EEG or HRV, or tempo, bpm or beats per minute, upper bounds'),
+    'Click at the end: an imagined drug facts label for music, what this work aims for. Every ingredient is a setting a generator can hold, each with a dose and a purpose, adjusted from the listener\'s brain and heart response. It is a goal, not a product. The point is not that there are few trials or few successes, research fails often anyway. It is that the trials cannot add up: the music is not defined as a variable, and almost none measure the brain or body, so nobody can tell which part of the music did the work or for whom. The posted results count is weak evidence, since posting is mostly not required for behavioral trials, so say it only in passing: of 1,541 completed studies, 120, about 8 percent, posted results (registry query December 1, 2026). Our own count from the ClinicalTrials.gov registry, December 1, 2026. Studies with music as an intervention, by start year: 58 in 2014, 335 in 2025, about six times more. Of 2,621 in total, only 132 have posted results, about one in twenty. Only 264, about one in ten, mention EEG or heart rate variability. These are upper bounds, because music as a control or background also matches the query. The box is the conclusion of this part: music works, nobody knows the active ingredient, almost nobody records the brain. That is the opening for this room.'))
 def _ladder():
     steps = [('Brain scan', ['dopamine released', 'at the peak'], 'PET, 2011', False), ('Drug, both ways', ['levodopa up,', 'risperidone down'], 'n = 27, 2019', True),
              ('Brain stimulation', ['TMS turns pleasure', 'up or down'], '2018', True), ('Opioid blocker', ['naltrexone dulls', 'the emotion'], 'double blind, 2017', True),
@@ -759,7 +760,7 @@ _s10 = sec(1, 'Music already acts on the brain, as medicine',
     ref(a('Särkämö 2008', 'https://doi.org/10.1093/brain/awn013'), a('Ghai 2018', 'https://doi.org/10.1038/s41598-017-16232-5'), a('Bradt 2013', 'https://doi.org/10.1002/14651858.CD006908.pub2'), a('Bradt 2014', 'https://doi.org/10.1002/14651858.CD006902.pub3'), a('Erkkilä 2011', 'https://doi.org/10.1192/bjp.bp.110.085431'), a('Särkämö 2014', 'https://doi.org/10.1093/geront/gnt100')),
     'Six landmark studies, one per card, two clicks for the two rows. Stroke: Särkämö 2008 in Brain, 60 patients in the acute phase randomized to their own music, audiobooks or nothing, daily for two months. Verbal memory and focused attention recovered more with music, and mood was better. Parkinson: Ghai 2018, a meta analysis of 50 studies and 1,892 people, walking to an auditory beat gives faster, longer steps. Surgery: the Cochrane review by Bradt 2013, 26 trials and 2,051 patients, recorded music lowers preoperative anxiety by about 5.7 points on the state anxiety scale, and one large trial found music more effective than midazolam. Intensive care: Bradt 2014, 14 trials, 805 ventilated patients, anxiety down 1.11 standard deviations, breathing rate and blood pressure down. Depression: Erkkilä 2011, 79 adults, 20 sessions of improvisational music therapy added to standard care, odds of response about three times higher at 3 months. Dementia: Särkämö 2014, 89 person with dementia and caregiver pairs, 10 weeks of singing or listening coaching with familiar songs: better mood, orientation and memory. Click: the honest caveat, Cochrane downgrades most of this because trials are small and blinding is impossible. Photo: Stiftung Universitaetsmedizin Essen, via Wikimedia Commons, CC BY-SA 4.0.')
 new.append(_setch(_backups(_s10, _find('The biggest, best controlled trials'), _find('What works sets the music')), 0))
-new += [_setch(_find('Music lowers pain after surgery'), 0), _setch(_find('Famous small trials'), 0), _setch(_find('Music trials grew sixfold'), 0)]
+new += [_setch(_find('Music lowers pain after surgery'), 0), _setch(_find('Famous small trials'), 0), _setch(_find('Trials grew sixfold'), 0)]
 new.append(_setch(colk('How NIH came to fund music and health', 0), 0))
 new.append(_setch(_find('From here to music as medicine'), 0))
 new.append(_retitle(_find('Part 2. Read'), 'Part 2. Read', 'Part 1. Read'))
@@ -772,7 +773,7 @@ for t in ['Pleasure peaks where surprise meets certainty', 'The simplest model o
     new.append(_find(t))
 w0 = [k for k, x in enumerate(S) if _t(x).startswith('Part 4. Write')][0]
 new.append(_retitle(S[w0], 'Part 4. Write', 'Part 3. Write'))
-rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Music trials grew', 'Musical pleasure has a', 'The body reads music', 'Pleasure peaks where'))]
+rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'Pleasure peaks where'))]
 pred = _find('Prediction: the more natural')
 new.append(_find('A metronome hidden'))
 for x in rest:
@@ -833,6 +834,14 @@ Reveal.on('fragmenthidden',function(e){if(e.fragment.classList.contains('ffstep'
 </script>
 '''
 tail = tail.replace('</body>', FFJS + ANIMJS + '</body>', 1)
+tail = tail.replace("var CHN={'0':'Overview','1':'Part 1. Language','2':'Part 2. Music','3':'Part 3. Beyond','4':'Close'};", "var CHN={'0':'Opening','2':'Part 1. Read','3':'Part 2. Model','4':'Part 3. Write','5':'Close'};", 1)
+tail = tail.replace("Reveal.configure({keyboard:{27:function(){toggle();}", "window.toggleGrid=toggle;Reveal.configure({keyboard:{27:function(){toggle();}", 1)
+assert 'window.toggleGrid' in tail and "'5':'Close'" in tail
+GRIDBTN = ('<button id="gridbtn" aria-label="All slides" onclick="window.toggleGrid&&window.toggleGrid()" '
+           'style="position:fixed;left:10px;bottom:30px;z-index:40;width:44px;height:44px;border:0;border-radius:8px;background:rgba(31,30,27,.06);'
+           'color:#5F5D50;font-size:22px;line-height:44px;cursor:pointer;opacity:.55;touch-action:manipulation">&#9638;</button>\n'
+           '<style>#gridbtn:hover{opacity:1}body.on-title #gridbtn,body.thumbs #gridbtn,body.fulldemo-on #gridbtn{display:none}</style>\n')
+tail = tail.replace('<div id="footer">', GRIDBTN + '<div id="footer">', 1)
 LOGO = '<img id="ritlogo" src="figs/rit_logo_full.svg" alt="RIT" style="position:fixed;top:14px;right:26px;height:20px;z-index:25;opacity:.9;pointer-events:none;transition:opacity .3s">\n<style>body.on-title #ritlogo,body.thumbs #ritlogo{opacity:0 !important}</style>\n'
 tail = tail.replace('<div id="footer">', LOGO + '<div id="footer">', 1)
 html = head + '\n\n' + body + '\n\n</div></div>\n' + tail
