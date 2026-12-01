@@ -288,7 +288,7 @@
   REG.nonnormal = function (el) {
     var c = canvasFor(el), g = c.g, W = c.w, H = c.h, coup = 0, target = 0, raf = 0, on = false, l1 = 0.92, l2 = 0.85;
     var sl = document.createElement('input'); sl.type = 'range'; sl.min = 0; sl.max = 3; sl.step = 0.05; sl.value = 0; sl.className = 'demo-range';
-    sl.style.cssText = 'position:absolute;left:330px;bottom:4px;width:150px';
+    sl.style.cssText = 'position:absolute;left:330px;bottom:0px;width:200px;margin:0';
     el.appendChild(sl); sl.oninput = function () { target = +sl.value; };
     function norms(cp) { var x = [0, 1], out = []; for (var k = 0; k <= 60; k++) { out.push(Math.hypot(x[0], x[1])); x = [l1 * x[0] + cp * x[1], l2 * x[1]]; } return out; }
     function draw() {
@@ -305,7 +305,7 @@
       var pkv = Math.max.apply(null, nv);
       txt(g, 'size of the disturbance over 60 steps', x0 + 10, y1 + 8, 15, C.ink2);
       txt(g, 'peak ×' + pkv.toFixed(1), x1, y1 + 32, 26, pkv > 1.05 ? C.accT : C.ink, 'right', 600);
-      txt(g, 'how much one feeds the other: ' + coup.toFixed(2) + ', drag', x1, H - 12, 15, C.ink2, 'right');
+      txt(g, 'how much one feeds the other: ' + coup.toFixed(2), x0, H - 32, 15, C.ink2); txt(g, 'drag', x0 + 214, H - 8, 15, C.ink2);
     }
     function loop() { if (!on) return; coup += (target - coup) * 0.06; draw(); raf = requestAnimationFrame(loop); }
     return { start: function () { on = true; loop(); }, stop: function () { on = false; cancelAnimationFrame(raf); },
