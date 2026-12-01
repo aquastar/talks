@@ -248,68 +248,87 @@
 
   // ===== D3: a ball in a flattening valley (critical slowing down) =====
   REG.tip = function (el) {
-    var c = canvasFor(el), g = c.g, W = c.w, H = c.h, r = DM.rng(5), k = 1, kT = 1, xs = [], xv = 0, raf = 0, on = false;
-    var dt = 0.05, sig = 0.35;
+    var c = canvasFor(el), g = c.g, W = c.w, H = c.h, r = DM.rng(5), k = 1, kT = 1, xs = [], xv = 0, raf = 0, on = false, tipped = false;
+    var dt = 0.05, sig = 0.35, UH = 1.8, UR = 3.6, D = 2.2, cx = 95, sx = 36, sy = 40, base = H - 120;
+    function V(u) { var vh = 0.5 * k * UH * UH; if (u <= UH) return 0.5 * k * u * u; var z = (u - UR) / (UR - UH); return vh - D * (1 - z * z); }
+    function Y(u) { return base - V(u) * sy; }
     function draw() {
       g.clearRect(0, 0, W, H);
-      var cx = 150, base = H - 70, sx = 60, sy = 55;
+      txt(g, 'A toy: a ball in a landscape', 0, 22, 17, C.ink, 'left', 600);
+      txt(g, 'ball = brain state, kicked around by noise', 0, 44, 14, C.ink2);
+      txt(g, tipped ? 'the valley is gone: the ball falls into a seizure' : k > 0.5 ? 'deep valley: kicks fade fast' : 'shallow valley: kicks fade slowly', 0, 72, 15, tipped || k < 0.5 ? C.accT : C.ink2, 'left', 600);
       g.beginPath(); g.strokeStyle = C.ink2; g.lineWidth = 2;
-      for (var u = -2.3; u <= 2.3; u += 0.05) { var px = cx + u * sx, py = base - 0.5 * k * u * u * sy; if (u === -2.3) g.moveTo(px, py); else g.lineTo(px, py); }
+      for (var u = -2.3; u <= 5.41; u += 0.05) { var px = cx + u * sx, py = Y(u); if (u === -2.3) g.moveTo(px, py); else g.lineTo(px, py); }
       g.stroke();
-      var bx = cx + Math.max(-2.3, Math.min(2.3, xv)) * sx, by = base - 0.5 * k * xv * xv * sy - 11;
-      dot(g, bx, by, 11, C.acc);
-      txt(g, 'Critical slowing down, a toy', 0, 22, 17, C.ink, 'left', 600);
-      txt(g, 'ball = state of the system, kicked at random', 0, 44, 14, C.ink2);
-      txt(g, k > 0.5 ? 'deep valley: it rolls back fast' : 'shallow valley: it rolls back slowly', cx, H - 22, 15, k > 0.5 ? C.ink2 : C.accT, 'center');
-      // trace
-      var x0 = 320, x1 = W - 10, mid = H / 2 - 20;
+      txt(g, 'normal', cx, base + 26, 15, C.ink2, 'center');
+      txt(g, 'seizure', cx + UR * sx, Y(UR) + 26, 15, C.accT, 'center', 600);
+      var u0 = tipped ? xv : Math.max(-2.3, Math.min(UH - 0.05, xv));
+      dot(g, cx + u0 * sx, Y(u0) - 11, 11, C.acc);
+      var x0 = 340, x1 = W - 10, mid = H / 2 - 30;
+      txt(g, 'position of the ball over time', x0, 22, 15, C.ink2);
       line(g, x0, mid, x1, mid, C.rule, 1);
       g.beginPath(); g.strokeStyle = C.ink2; g.lineWidth = 1.2;
-      xs.forEach(function (v, i) { var px = x0 + i / 300 * (x1 - x0), py = mid - Math.max(-3, Math.min(3, v)) * 32; if (i) g.lineTo(px, py); else g.moveTo(px, py); });
+      xs.forEach(function (v, i) { var px = x0 + i / 300 * (x1 - x0), py = mid - Math.max(-3, Math.min(3, v)) * 30; if (i) g.lineTo(px, py); else g.moveTo(px, py); });
       g.stroke();
-      // lag one autocorrelation = leading eigenvalue of the fitted linear map
       var n = xs.length, ac = 0;
       if (n > 50) { var m = 0, i; for (i = 0; i < n; i++) m += xs[i]; m /= n; var num = 0, den = 0; for (i = 1; i < n; i++) num += (xs[i] - m) * (xs[i - 1] - m); for (i = 0; i < n; i++) den += (xs[i] - m) * (xs[i] - m); ac = num / den; }
-      txt(g, 'position of the ball over time', x0, 22, 15, C.ink2);
       var acc = Math.max(0, Math.min(0.999, ac)), hl = acc > 0 ? Math.log(0.5) / Math.log(acc) : 0;
-      txt(g, 'persistence ' + acc.toFixed(2), x0, H - 40, 26, acc > 0.95 ? C.accT : C.ink, 'left', 600);
-      txt(g, 'a kick takes ' + Math.round(hl) + ' steps to fade by half', x0, H - 16, 15, C.ink2);
+      txt(g, 'persistence ' + acc.toFixed(2), x0, H - 60, 26, acc > 0.95 ? C.accT : C.ink, 'left', 600);
+      txt(g, 'a kick takes ' + Math.round(hl) + ' steps to fade by half', x0, H - 34, 15, C.ink2);
     }
     function loop() {
       if (!on) return;
       k += (kT - k) * 0.01;
-      for (var s = 0; s < 2; s++) { xv += -k * xv * dt + sig * Math.sqrt(dt) * DM.gauss(r); xs.push(xv); if (xs.length > 300) xs.shift(); }
+      if (tipped) { xv += (UR - xv) * 0.04; }
+      else for (var s = 0; s < 2; s++) { xv += -k * xv * dt + sig * Math.sqrt(dt) * DM.gauss(r); xv = Math.max(-2.3, Math.min(UH - 0.05, xv)); xs.push(xv); if (xs.length > 300) xs.shift(); }
       draw(); raf = requestAnimationFrame(loop);
     }
-    return { start: function () { on = true; loop(); }, stop: function () { on = false; cancelAnimationFrame(raf); }, step: function (f) { kT = f >= 0 ? 0.04 : 1; }, draw: draw };
+    return { start: function () { on = true; loop(); }, stop: function () { on = false; cancelAnimationFrame(raf); },
+      step: function (f) { kT = f >= 0 ? 0.04 : 1; var tp = f >= 1; if (tipped && !tp) xv = 0; tipped = tp; }, draw: draw };
   };
 
   // ===== D4: all eigenvalues decay, the signal still grows first (non normal operator) =====
   REG.nonnormal = function (el) {
-    var c = canvasFor(el), g = c.g, W = c.w, H = c.h, coup = 0, target = 0, raf = 0, on = false, l1 = 0.92, l2 = 0.85;
-    var sl = document.createElement('input'); sl.type = 'range'; sl.min = 0; sl.max = 3; sl.step = 0.05; sl.value = 0; sl.className = 'demo-range';
-    sl.style.cssText = 'position:absolute;left:330px;bottom:0px;width:200px;margin:0';
-    el.appendChild(sl); sl.oninput = function () { target = +sl.value; };
-    function norms(cp) { var x = [0, 1], out = []; for (var k = 0; k <= 60; k++) { out.push(Math.hypot(x[0], x[1])); x = [l1 * x[0] + cp * x[1], l2 * x[1]]; } return out; }
+    var c = canvasFor(el), g = c.g, W = c.w, H = c.h, coup = 0, target = 0, raf = 0, on = false, l1 = 0.92, l2 = 0.85, t = 0, N = 40, hold = 0, MX = 5;
+    function sim(cp) { var a = 1, b = 0, A = [], B = []; for (var k = 0; k <= N; k++) { A.push(a); B.push(b); var nb = l1 * b + cp * a; a = l2 * a; b = nb; } return [A, B]; }
     function draw() {
       g.clearRect(0, 0, W, H);
-      var cx = 120, cy = H / 2 - 20, R = 95;
-      unitCircle(g, cx, cy, R); dot(g, cx + l1 * R, cy, 7, C.acc); dot(g, cx + l2 * R, cy, 7, C.acc);
-      txt(g, 'persistence 0.92 and 0.85', cx, cy + R + 36, 15, C.ink2, 'center'); txt(g, 'they never move', cx, cy + R + 56, 15, C.ink2, 'center');
-      var x0 = 330, x1 = W - 20, y0 = H - 60, y1 = 20, nv = norms(coup), mx = 7;
+      var s = sim(coup), A = s[0], B = s[1], i = Math.min(N, Math.floor(t)), by = H - 90, bh = 200, bw = 64;
+      txt(g, 'Kick A once, then watch, step ' + i, 0, 22, 17, C.ink, 'left', 600);
+      [[30, A[i], 'A', 'keeps 85%', C.slate], [190, B[i], 'B', 'keeps 92%', C.acc]].forEach(function (q) {
+        g.strokeStyle = C.rule; g.lineWidth = 1; g.strokeRect(q[0], by - bh, bw, bh);
+        var hh = Math.min(MX, q[1]) / MX * bh; g.fillStyle = q[4]; g.fillRect(q[0], by - hh, bw, hh);
+        txt(g, q[1].toFixed(2), q[0] + bw / 2, by - hh - 8, 15, C.ink, 'center');
+        txt(g, q[2], q[0] + bw / 2, by + 24, 20, q[4], 'center', 600); txt(g, q[3] + ' per step', q[0] + bw / 2, by + 44, 14, C.ink2, 'center');
+      });
+      if (coup > 0.05) {
+        var ax0 = 30 + bw + 8, ax1 = 190 - 8, ay = by - bh / 2;
+        line(g, ax0, ay, ax1, ay, C.acc, 2.5); g.beginPath(); g.moveTo(ax1, ay); g.lineTo(ax1 - 10, ay - 6); g.lineTo(ax1 - 10, ay + 6); g.closePath(); g.fillStyle = C.acc; g.fill();
+        txt(g, 'A pushes B', (ax0 + ax1) / 2, ay - 12, 15, C.accT, 'center', 600);
+      }
+      var x0 = 340, x1 = W - 10, y0 = by, y1 = 50;
+      function P(v) { return y0 - Math.min(MX, v) / MX * (y0 - y1); }
+      function X(k) { return x0 + k / N * (x1 - x0); }
       line(g, x0, y0, x1, y0, C.axis, 1); line(g, x0, y0, x0, y1, C.axis, 1);
-      var yOne = y0 - 1 / mx * (y0 - y1); line(g, x0, yOne, x1, yOne, C.rule, 1, [4, 4]); txt(g, 'start size', x1, yOne - 6, 13, C.ink2, 'right');
-      g.beginPath(); g.strokeStyle = C.acc; g.lineWidth = 2.5;
-      nv.forEach(function (v, k) { var px = x0 + k / 60 * (x1 - x0), py = y0 - Math.min(mx, v) / mx * (y0 - y1); if (k) g.lineTo(px, py); else g.moveTo(px, py); });
-      g.stroke();
-      var pkv = Math.max.apply(null, nv);
-      txt(g, 'size of the disturbance over 60 steps', x0 + 10, y1 + 8, 15, C.ink2);
-      txt(g, 'peak ×' + pkv.toFixed(1), x1, y1 + 32, 26, pkv > 1.05 ? C.accT : C.ink, 'right', 600);
-      txt(g, 'how much one feeds the other: ' + coup.toFixed(2), x0, H - 32, 15, C.ink2); txt(g, 'drag', x0 + 214, H - 8, 15, C.ink2);
+      line(g, x0, P(1), x1, P(1), C.rule, 1, [4, 4]); txt(g, 'size of the kick', x1, P(1) - 6, 13, C.ink2, 'right');
+      [[A, C.slate], [B, C.acc]].forEach(function (q) {
+        g.beginPath(); g.strokeStyle = q[1]; g.lineWidth = 2.5;
+        for (var k = 0; k <= i; k++) { if (k) g.lineTo(X(k), P(q[0][k])); else g.moveTo(X(k), P(q[0][k])); }
+        g.stroke(); dot(g, X(i), P(q[0][i]), 5, q[1]);
+      });
+      txt(g, 'steps', x1, y0 + 20, 13, C.ink2, 'right');
+      var pk = Math.max.apply(null, B);
+      if (pk > 1.05 && i >= 8) txt(g, 'B grows to ×' + pk.toFixed(1) + ', then fades', x1, y1 - 14, 20, C.accT, 'right', 600);
+      txt(g, 'persistence of the two modes of K: 0.85 and 0.92, with or without the push', 0, H - 8, 15, C.ink2);
     }
-    function loop() { if (!on) return; coup += (target - coup) * 0.06; draw(); raf = requestAnimationFrame(loop); }
+    function loop() {
+      if (!on) return;
+      coup += (target - coup) * 0.15;
+      if (t < N) t += 0.12; else if (++hold > 90) { hold = 0; t = 0; }
+      draw(); raf = requestAnimationFrame(loop);
+    }
     return { start: function () { on = true; loop(); }, stop: function () { on = false; cancelAnimationFrame(raf); },
-      step: function (f) { target = f >= 0 ? 1.4 : 0; sl.value = target; }, draw: draw };
+      step: function (f) { var nt = f >= 0 ? 1.4 : 0; if (nt !== target) { t = 0; hold = 0; } target = nt; }, draw: draw };
   };
 
   // ===== D0: cover, real EEG around a seizure drawn in delay coordinates, slowly turning =====

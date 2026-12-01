@@ -339,18 +339,21 @@ slide('Fewer seizures to learn from, more Koopman helps | Exploratory, the split
       ref='Our analysis of round 11 scores, split after the fact. Confirmation on HUP Phase II (ieeg.org) is being set up',
       notes='The most interesting pattern, flagged as exploratory. Split SeizeIT2 patients by how much the model could learn from. One seizure before testing, 41 patients: Koopman 0.57, the CNN 0.47, below chance. Click: with two or more, the gap closes. Click: one seizure is the common clinical case, a new patient. Click: why it makes sense. An eigenvalue relative to the patient two hours ago has no units and needs almost no labels. We split after seeing the data, so it is a hypothesis, now under test on 42 HUP intracranial patients.')
 
-# 14. critical slowing
+# 14. critical slowing (open direction)
 g = ''
-g += IMG(0, 0, 76, 76, 'figs/people/marten-scheffer.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['scheffer'], 2) if Q['books'].get('scheffer') else '')
-g += quote(176, 22, Q['scheffer']['lines'], Q['scheffer']['who'], 17.5)
-g += F(0, quote(712, 128, Q['maturana']['lines'], Q['maturana']['who'], 17) + quote(712, 190, Q['wilkat']['lines'], Q['wilkat']['who'], 17))
-g += F(1, L(700, 250, 1120, 250, RULE) + T(700, 276, 'Ours, 120 scalp patients (SeizeIT2)', 16.5, 600, INK) + T(700, 298, 'no rise before onset, same as at fake seizure times', 15.5, 400, INK))
-g += F(2, T(700, 334, 'Ours, 13 intracranial patients (SWEC)', 16.5, 600, INK) + T(700, 356, 'persistence rises before onset', 15.5, 400, INK) + T(700, 376, 'in only 31% of patients', 15.5, 400, INK))
-g += F(3, keybox(0, 410, 1120, f'Not found as a common rule. It may still hold {kw("per patient")}, inside the skull.'))
-slide('A tipping point before seizures? | Open direction: not found in our data, may hold per patient', SVG(g) + demo('tip', 0, 100, 660, 300), mark='Open directions', status='pre',
-      ref=Q['scheffer']['ref'] + ' | Maturana et al., Nat. Commun. 2020 | Wilkat, Rings, Lehnertz, Chaos 2019',
-      notes=withbg('Two ideas I want to leave you with, as potential directions. First, critical slowing down. Scheffer and colleagues showed that many complex systems, from lakes to the climate to markets, can tip suddenly into a new state. Before they tip, they recover more and more slowly from small kicks. Watch the ball. In a deep valley a kick fades fast. As the valley flattens, the ball takes longer and longer to roll back. In Koopman terms, the persistence of the leading eigenvalue creeps toward one. Click: whether brains do this before seizures is still debated. Why it could matter: if a seizure is such a tipping point, persistence read from K is an early warning that needs no seizure labels, tracked per patient over hours and days. And a device could probe it actively, give the brain a tiny stimulation pulse and measure how fast it recovers. [Click three more times, no need to comment.]',
-      ['为什么留在主线（他定的）：15 和 16 两页都是“潜在方向”，快速过，每页约 50 秒。讲稿只讲“这是什么”和“可以怎么用”，不讲我们的结果。页面上的结果行点出来但不评论，被问到再用下面的背景回答。口径：我们这次没做出来，不代表在别的设定下不成立（例如颅内、更长记录、更多发作、按病人预注册方向）。不要展开讲动画细节，点完就走。',
+g += T(700, 40, 'What it is', 20, 600, INK)
+g += T(700, 72, 'Before a system tips into a new state,', 17, 400, INK) + T(700, 96, 'it recovers more and more slowly from kicks.', 17, 400, INK)
+g += T(700, 128, 'In Koopman terms: persistence creeps to 1.', 17, 400, INK2)
+g += F(2, T(700, 200, 'How it could help', 20, 600, ACC_T) + T(700, 232, 'an early warning that needs no seizure labels,', 17, 400, INK)
+       + T(700, 256, 'tracked per patient over hours and days', 17, 400, INK) + T(700, 290, 'or a device that sends a tiny pulse', 17, 400, INK)
+       + T(700, 314, 'and times how fast the brain recovers', 17, 400, INK)
+       + T(700, 352, 'First look: no common rise before onset,', 15, 400, INK2) + T(700, 372, 'a rise in a third of intracranial patients', 15, 400, INK2)
+       + keybox(0, 410, 1120, f'Potential: persistence of K as a {kw("label free")} early warning'))
+slide('A tipping point before seizures? | Open direction, a quick look', SVG(g) + demo('tip', 0, 10, 660, 370) + steps(2), mark='Open directions',
+      ref='Scheffer et al., Nature 2009',
+      notes=withbg('Two ideas I want to leave you with, as potential directions. First, a tipping point. Think of the brain state as a ball in a landscape, kicked around by noise. The left valley is the normal state, the right valley is a seizure. In a deep valley, a kick fades fast. Click: as the valley flattens, the ball takes longer and longer to roll back. Scheffer and colleagues call this critical slowing down. In Koopman terms, persistence creeps toward one. Click: and once the valley is gone, a small kick is enough, the ball falls into the seizure. Click: how it could help. Persistence read from K is an early warning that needs no seizure labels, tracked per patient over hours and days. And a device could probe it actively: send a tiny pulse and time how fast the brain recovers.',
+      ['小球和山谷是什么（他问过）：山谷不是崩溃，山谷是“稳定状态”。左边的谷 = 正常脑状态，右边更深的谷 = 发作。小球 = 大脑此刻的状态，噪声不停地踢它。谷深时踢一下马上滚回谷底，所以正常状态很稳。谷慢慢变浅（点击 1），踢一下要很久才回来，这就是“临界减速”，位置曲线变慢，持续度接近 1。谷完全消失（点击 2），一个小踢就把球推过山脊，掉进右边的发作谷，这一刻才是“突变”。所以：变浅 = 预警信号，翻过去 = 发作。',
+       '为什么留在主线（他定的）：15 和 16 两页都是“潜在方向”，快速过，每页约 50 秒。页面和讲稿只讲“这是什么”和“可以怎么用”，不讲我们的结果。我们的结果在下面背景里，被问到再说。口径：我们这次没做出来，不代表在别的设定下不成立（例如颅内、更长记录、更多发作、按病人预注册方向）。不要展开讲动画细节，点完就走。',
        '动画是什么（他问过）：临界减速的示意，不是数据，也不是前面第 6 页单位圆里的特征值。小球代表系统状态，被随机推来推去。山谷深，推开后很快滚回，位置曲线抖得快。点击后山谷变浅，推开后很久才回来，曲线变得慢吞吞。对这条曲线拟合一个一步线性映射，它的特征值就是持续度，持续度从约 0.95 升到接近 1，减半所需步数从十几步变成几十步。理论（Scheffer）说系统崩溃前会这样，所以有人期待发作前持续度上升。',
        '我们的结果：SeizeIT2 120 个头皮病人，发作前 10 分钟持续度没有上升，和假发作时间一样（z −0.13 对 −0.10）。SWEC 13 个颅内病人，发作前确实有变化（+0.27），但只有 31% 的病人是上升。结论：没有普遍的临界点，变化因人而异，这支持按病人建模。']))
 
@@ -379,35 +382,25 @@ B_FAM = bslide('KSNet, neural fragility and DMD: one operator family', SVG(g),
        '下排：任务换成找发作起源电极（电极级 AUC）。fragility 原代码没有公开，我们按论文开源重做。HUP 56 个病人：经典特征 line length 0.79，我们重做的 fragility 0.81，更丰富的 Koopman 提升（时延嵌入后再拟合 K）也是 0.81，打平。外部 29 个病人：0.71、0.72、0.73。结论和第 13 页一致：起作用的主要是算子，坐标换得更复杂收益很小。',
        '如果时间紧，这页可以移到备用页，它和论文主线（预测）关系较弱。']))
 
-# 16. Trefethen: what eigenvalues miss
+# 16. transient growth (open direction)
 g = ''
-g += IMG(0, 0, 76, 76, 'figs/people/lloyd-trefethen.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['trefethen'], 2) if Q['books'].get('trefethen') else '')
-g += quote(176, 18, Q['trefethen']['lines'], Q['trefethen']['who'], 16.5)
-g += F(0, T(700, 130, 'Two rhythms, each fading on its own.', 17, 600, INK) + T(700, 154, 'Now let the second one feed the first,', 16, 400, INK2)
-       + T(700, 176, 'like a draining tank pouring into another.', 16, 400, INK2) + T(700, 198, 'The lower tank first fills up, then drains.', 16, 400, INK2))
-g += F(0, T(700, 222, 'The eigenvalues do not change at all.', 16, 600, INK))
-NN = json.load(open(os.path.join(HERE, 'nn_sz2.json')))
-def nx(v): return 790 + (min(max(v, 0.2), 1.0) - 0.2) / 0.8 * 330
-obs = T(700, 262, 'First look: growth before seizures, SeizeIT2, 112 patients', 15, 600, INK)
-obs += L(nx(0.5), 272, nx(0.5), 350, RULE, 1)
-_jr = __import__('random').Random(3)
-for row, (key, lab, col) in enumerate([('real', 'real seizures', ACC), ('fake', 'fake times', SLATE)]):
-    y = 292 + row * 34
-    obs += T(700, y + 5, lab, 14, 600 if row == 0 else 400, ACC_T if row == 0 else INK2)
-    obs += ''.join(C(round(nx(v), 1), round(y + _jr.uniform(-7, 7), 1), 2.6, col, 'fill-opacity="0.55"') for v in NN[key])
-for v in (0.2, 0.5, 0.8):
-    obs += T(nx(v), 366, f'{v:.1f}', 13, 400, INK2, 'middle')
-obs += T(nx(0.8) + 22, 366, 'AUC per patient', 13, 400, INK2) + T(700, 388, 'Patients differ, but no more than at fake seizure times.', 14.5, 400, INK)
-g += F(1, obs)
-g += F(2, keybox(0, 410, 1120, f'Not found in a quick test, not ruled out: features that see {kw("transient growth")}'))
-slide('Every rhythm fades, yet the signal can grow first | Open direction: not found in a quick test, not ruled out', SVG(g) + demo('nonnormal', 0, 100, 660, 300), mark='Open directions', status='pre',
-      ref=Q['trefethen']['ref'] + ' | ' + Q['books'].get('tref_ref', 'Trefethen and Embree, Spectra and Pseudospectra, Princeton 2005'),
-      notes=withbg('Second, transient growth. Eigenvalues tell how each rhythm fades on its own, not how rhythms push each other. Here are two rhythms, each fading, persistence 0.92 and 0.85. Click: now let the second feed the first, like a draining tank pouring into another. The lower tank first fills, then drains. A small kick first grows about five times, and the eigenvalues have not moved at all. Drag the slider: more feeding, more growth, same eigenvalues. Trefethen called this non normal dynamics. Brain networks are directed, one region drives another, so this structure is natural there. How could it apply? From the same K we already fit, we can read more than eigenvalues: how much a small kick can grow, and in which direction. That could flag a brain that amplifies small discharges into a seizure, and point to the region where a push is most dangerous, a target for stimulation or surgery. [Click twice more, no need to comment.]',
-      ['为什么留在主线（他定的）：和上一页一样，作为潜在方向快速过。口径：快速检验没看到，不等于不存在，可能需要颅内数据、按病人预注册方向，或把放大量和持续度一起用。',
-       '这页讲什么（他问过）：一个开放问题。两个模式的特征值都在圆内（0.92 和 0.85，持续度都小于 1，各自都在衰减）。如果两个模式之间有耦合（矩阵非正规，特征向量不正交），一个小扰动会先放大好几倍（图中约 4.8 倍）再衰减。拖动滑块改耦合强度，特征值完全不变，但峰值变了。所以只看特征值的方法（包括 KSNet 和第 13 页的 DMD 特征）看不到这种瞬时放大，而发作可能正是这样被触发的。出处 Trefethen 等 1993 Science，和 Trefethen 与 Embree 的书 Spectra and Pseudospectra。',
+g += T(700, 40, 'What it is', 20, 600, INK)
+g += T(700, 72, 'Each rhythm fades on its own: A keeps 85%,', 17, 400, INK) + T(700, 96, 'B keeps 92% per step. These are K’s modes.', 17, 400, INK)
+g += F(0, T(700, 130, 'Now let A push B. One small kick in A', 17, 400, INK) + T(700, 154, 'first grows almost 5 times in B, then fades.', 17, 400, INK)
+       + T(700, 188, 'The eigenvalues do not change at all.', 17, 600, INK))
+g += F(1, T(700, 240, 'How it could help', 20, 600, ACC_T) + T(700, 272, 'read from K how much a kick can grow,', 17, 400, INK)
+       + T(700, 296, 'not only how fast each rhythm fades', 17, 400, INK) + T(700, 330, 'find the region where a small push', 17, 400, INK)
+       + T(700, 354, 'grows most: a target for stimulation', 17, 400, INK))
+g += F(2, T(700, 386, 'First look, 112 patients: no clear signal yet', 15, 400, INK2) + keybox(0, 410, 1120, f'Potential: features of K that see {kw("transient growth")}, not only eigenvalues'))
+slide('Every rhythm fades, yet the signal can grow first | Open direction, a quick look', SVG(g) + demo('nonnormal', 0, 10, 660, 370), mark='Open directions',
+      ref='Trefethen, Trefethen, Reddy, Driscoll, Science 1993 | Trefethen and Embree, Spectra and Pseudospectra, Princeton 2005',
+      notes=withbg('Second, transient growth. Eigenvalues tell how fast each rhythm fades on its own. They do not tell how rhythms push each other. Two rhythms, A and B. Kick A once. A fades, B stays at zero, everything is calm. Click: now let A push B, every step B receives a bit of A. B fills up, almost five times the size of the kick, and only then fades. The eigenvalues have not moved, 0.85 and 0.92, so an eigenvalue feature, ours included, sees nothing. Trefethen called this non normal dynamics. Brain regions drive each other in one direction, so this structure is natural in the brain. Click: how it could help. From the same K, we can read how much a small kick can grow, and in which direction, which points to the region where a small push is most dangerous. Click: features that see transient growth are open territory.',
+      ['动画怎么看（他说看不懂，重做了）：左边两根柱子是 K 的两个模式 A 和 B（可以理解为两种节律的强度）。A 每步保留 85%，B 每步保留 92%，这就是两个特征值 0.85 和 0.92，都小于 1，单独看都在衰减。开始只踢 A 一下（A = 1）：没有推动时，A 慢慢衰减，B 一直是 0，什么都不发生。点击后打开“A 推 B”：每一步 B 都收到 1.4 × A。逐步数字：第 1 步 B = 1.4，第 2 步 2.48，第 3 步 3.29，第 5 步 4.31，第 8 步约 4.81（峰值，踢的 4.8 倍），之后慢慢衰减（第 15 步 3.98）。原因：A 还没衰减完的时候，一直往 B 里灌，灌入比 B 自己的流失多，所以先涨。等 A 快没了，B 只剩自己的 92%，才开始降。特征值仍是 0.92 和 0.85（三角矩阵的特征值就是对角线，和推动大小无关）。放大的是“信号的总体大小”，在脑电里就是某个模式（某种节律在各通道上的组合）的能量。',
+       '为什么留在主线（他定的）：和上一页一样，作为潜在方向快速过，页面上不放我们的结果。口径：快速检验没看到，不等于不存在，可能需要颅内数据、按病人预注册方向，或把放大量和持续度一起用。',
+       '这页讲什么（他问过）：一个开放问题。两个模式的特征值都在圆内（0.92 和 0.85，持续度都小于 1，各自都在衰减）。如果两个模式之间有耦合（矩阵非正规，特征向量不正交），一个小扰动会先放大好几倍（图中约 4.8 倍）再衰减。打开推动后特征值完全不变，但峰值变了。所以只看特征值的方法（包括 KSNet 和第 13 页的 DMD 特征）看不到这种瞬时放大，而发作可能正是这样被触发的。出处 Trefethen 等 1993 Science，和 Trefethen 与 Embree 的书 Spectra and Pseudospectra。',
        '耦合是什么（他问过）：一个节律的输出会推动另一个节律。数学上 x1 ← 0.92 x1 + c x2，x2 ← 0.85 x2。x2 自己在衰减，但每一步都往 x1 里“倒”一点，x1 一边自己衰减一边被灌入，开始时灌入比流失多，于是先涨后落。类比：两个都在漏水的桶，上面的桶往下面的桶倒水，下面的桶水位先升后降。c 就是倒水的多少（滑块）。c 改变时 K 的特征值仍然是 0.92 和 0.85（三角矩阵的特征值就是对角线），但峰值随 c 变大。这种 K 叫非正规矩阵，它的特征向量不正交。',
        '和癫痫有什么关系（他问过）：这是假设，没有我们的数据。(1) 大脑网络的连接是有方向的，A 区驱动 B 区、兴奋性神经元驱动抑制性神经元，这正是“一个桶往另一个桶倒水”的结构，所以大脑的 K 很可能是非正规的。皮层网络的非正规放大在计算神经科学里有人研究过（如 balanced amplification），但在癫痫预测里很少有人测。(2) 发作起源区像上面的桶，一个小的发作间期放电就是一次小扰动，经过网络耦合被放大，放大到一定程度就可能变成发作。这时每个特征值都在圆内，看起来“稳定”。(3) 这和第 15 页呼应：我们没看到持续度普遍靠近 1（没有临界减速），也许因为发作的路径不是特征值走到 1，而是特征值不变、耦合变强，扰动先被放大。只看特征值的特征（包括 KSNet）对此是盲的。(4) 可以怎么测：从数据拟合的 K 算瞬时放大倍数（K 的 t 次方的范数的最大值），比较发作前和发作间期，并用假发作时间检验。',
-       '页面上的初步观察（他要的）：每个点是一个病人，横轴是“发作前放大倍数是否高于发作间期”的 AUC。橙色是真实发作时间，灰色是把发作时间整天平移后的假发作。真实的点从 0.23 散到 0.91，看起来每个病人模式不同，有人发作前放大变大，有人变小。但假发作时间下散得一样开（标准差 0.141 对 0.145，偏离 0.5 超过 0.15 的病人 27% 对 30%）。所以这种个体差异目前和噪声分不开。更正：之前说“个体层面偏离大于假发作”是我的统计错误，当时把 3 次假发作的 AUC 先平均再比，平均会把数值往 0.5 拉，造成假的差距。逐个比较后差距消失（SWEC 14 人略大，0.111 对 0.074，人太少）。持续度也一样（0.175 对 0.173）。',
+       '我们的初步观察（已从页面去掉，被问到再说）：每个点是一个病人，横轴是“发作前放大倍数是否高于发作间期”的 AUC。橙色是真实发作时间，灰色是把发作时间整天平移后的假发作。真实的点从 0.23 散到 0.91，看起来每个病人模式不同，有人发作前放大变大，有人变小。但假发作时间下散得一样开（标准差 0.141 对 0.145，偏离 0.5 超过 0.15 的病人 27% 对 30%）。所以这种个体差异目前和噪声分不开。更正：之前说“个体层面偏离大于假发作”是我的统计错误，当时把 3 次假发作的 AUC 先平均再比，平均会把数值往 0.5 拉，造成假的差距。逐个比较后差距消失（SWEC 14 人略大，0.111 对 0.074，人太少）。持续度也一样（0.175 对 0.173）。',
        '快速检验（2026-12-01，探索性，未预注册）：三个数据集（CHB 23、SWEC 16、SeizeIT2 125 人），按病人比较发作前 5 到 35 分钟和发作间期。快尺度 = 10 秒片段内多通道 DMD 的 Henrici 非正规度，慢尺度 = 30 分钟频带功率 DMD 的最大瞬时放大倍数。结果：没有统一方向，平均 AUC 都在 0.45 到 0.54，没有一个显著不同于 0.5，和持续度一样。个体差异和假发作时间一样大（见上一条更正）。要成为结论需要预注册、按病人方向的检验，以及看它和持续度是否独立。如果被问到“你们测过吗”：测过一次快速版本，没有普遍的发作前放大，个体差异也没有超过假发作时间。',
        '用途：作为结尾前的未来方向，例如用伪谱或瞬时增长量做特征。这页没有我们自己的数据。']))
 
