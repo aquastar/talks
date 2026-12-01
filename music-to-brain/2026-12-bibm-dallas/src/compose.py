@@ -616,6 +616,25 @@ S.append(sec(2, 'The body reads music too, and heart rate shows it best',
         + '<p style="font-family:et-book,Georgia,serif;font-size:21px;color:#5F5D50;line-height:1.35;margin:0;text-align:left">A wristband records it, all day, outside the lab.</p></div>', lw=600),
     ref(a('de Witte et al., Health Psychol Rev 2020', 'https://doi.org/10.1080/17437199.2019.1627897') + ': 104 RCTs, music lowers body and felt stress', a('Bernardi et al., Heart 2006', 'https://doi.org/10.1136/hrt.2005.064600') + ': tempo drives heart rate, silence drops it below baseline'),
     'Read is not only electrodes on the brain. The bars turn each effect size into the share of people without music that the average listener beat, 50 percent means no effect: felt stress 0.55 becomes 71 percent, heart rate 0.46 becomes 68, hormones 0.35 becomes 64, blood pressure 0.34 becomes 63. Felt stress is a questionnaire, so it sits apart, among body signals heart rate shows it best. de Witte and colleagues 2020 pooled 104 randomized trials and 9,617 people: music lowers stress, and the largest body signal is heart rate, effect size 0.46, blood pressure 0.34, hormones 0.35, felt stress 0.55. Bernardi 2006, 12 musicians and 12 controls: faster music raises breathing, blood pressure and heart rate, and a 2 minute silence drops them below the starting level. The most relaxing moment was the silence. A wristband reads this. Photo: PamD, Wikimedia Commons, CC BY-SA 4.0.'))
+_cols = ['Heart', 'Skin conductance', 'Brain (EEG)']
+_tiers = [('Everyday', ['smartwatch: heart rate, less reliable beat to beat when moving', 'rarely on consumer devices', 'headband (Muse): 4 electrodes, forehead and ears']),
+          ('Research wearable', ['chest strap ECG (Polar H10) or ECG patch (Bittium Faros): every beat', 'wristband (Empatica EmbracePlus) or finger sensor (Shimmer3 GSR+)', 'around the ear (cEEGrid), wireless caps (LiveAmp, Smartfones): 8 to 64 channels']),
+          ('Lab', ['multi lead ECG', 'finger electrodes on a lab amplifier (BIOPAC)', '64 to 256 channels (BioSemi, EGI), shielded room'])]
+_dg = ('<div style="display:grid;grid-template-columns:170px repeat(3,1fr);gap:8px;margin:6px 30px 0;font-family:et-book,Georgia,serif;text-align:left">'
+       + '<div></div>' + ''.join(f'<div style="font:600 15px Fira Sans,sans-serif;letter-spacing:.04em;color:#C45200;text-transform:uppercase;padding:0 12px">{c}</div>' for c in _cols)
+       + ''.join(f'<div class="fragment" data-fragment-index="{k}" style="font-size:21px;font-weight:600;color:#1F1E1B;align-self:center;text-align:right;padding-right:6px">{t}</div>'
+                 + ''.join(f'<div class="fragment" data-fragment-index="{k}" style="background:{"#FDEFE3" if t == "Research wearable" else "#F4F1EC"};border-radius:4px;padding:10px 12px;font-size:18px;line-height:1.3;color:#1F1E1B">{c}</div>' for c in cells)
+                 for k, (t, cells) in enumerate(_tiers))
+       + '</div>')
+S.append(sec(2, 'Research grade devices: cleaner signals, worn outside the lab',
+    _dg + '<div class="fragment" data-fragment-index="2" style="display:flex;gap:10px;justify-content:center;margin:12px 30px 0">' + ''.join(
+        f'<figure style="margin:0;width:200px"><img src="figs/{f_}" alt="{c_}" style="width:200px;height:112px;object-fit:cover;border-radius:4px;display:block;margin:0">'
+        f'<figcaption style="font-family:et-book,Georgia,serif;font-size:15px;color:#5F5D50;text-align:center;margin-top:3px">{c_}</figcaption></figure>'
+        for f_, c_ in [('photo_wearable.jpg', 'wristband'), ('chest_strap.jpg', 'chest strap ECG'), ('eeg_headband.jpg', 'EEG headband'), ('eeg_cap.jpg', 'EEG cap'), ('eeg_highdensity.jpg', 'high density EEG')]
+        if os.path.exists(os.path.join(DECK, 'figs', f_))) + '</div>'
+    + keybox('For music note by note: ' + kw('EEG') + '. For a daily dose: a ' + kw('chest strap') + ' or a research wristband.', 3, '.6em'),
+    ref('Device names are examples, not endorsements', a('Debener et al., Sci Rep 2015', 'https://doi.org/10.1038/srep16743') + ': EEG from printed electrodes around the ear, recorded on a smartphone'),
+    'Three tiers for the three signals this talk uses. Everyday: a smartwatch reads heart rate well at rest, beat to beat timing is less reliable when the wrist moves, skin conductance is rare, and consumer EEG headbands such as Muse have four electrodes on the forehead and behind the ears. Research wearables, the middle row and the sweet spot for music medicine: a chest strap ECG such as the Polar H10 or an ECG patch such as Bittium Faros gives every heartbeat, a research wristband such as Empatica EmbracePlus or a Shimmer3 finger sensor gives skin conductance, and for EEG there are printed electrodes around the ear, cEEGrid, and wireless caps such as Brain Products LiveAmp or mBrainTrain Smartfones with 8 to 64 channels. Lab: 64 to 256 channel systems such as BioSemi or EGI in a shielded room. Click by click, one tier at a time. The point: to follow music note by note we need EEG, to dose music every day a chest strap or wristband is enough. Names are examples, not endorsements, check current models before the talk.'))
 def _saddle():
     g = ''
     N = 9
@@ -784,7 +803,7 @@ new += [_setch(_find('Music lowers pain after surgery'), 0), _setch(_find('Famou
 new.append(_setch(colk('How NIH came to fund music and health', 0), 0))
 new.append(_setch(_find('From here to music as medicine'), 0))
 new.append(_retitle(_find('Part 2. Read'), 'Part 2. Read', 'Part 1. Read'))
-new += [_find('Pink Floyd'), _find('From fMRI'), _find('The body reads music too'),
+new += [_find('Pink Floyd'), _find('From fMRI'), _find('The body reads music too'), _find('Research grade devices'),
         _backups(_find('The brain is read as a graph'), _find('The brain keeps enough'), _find('Your auditory cortex'), _find('Decoded music sounds right'))]
 new.append(_retitle(_find('Part 3. Model'), 'Part 3. Model: what does the listening brain expect?', 'Part 2. Model: can a model predict what the brain expects?'))
 for t in ['Pleasure peaks where surprise meets certainty', 'The simplest model of expectation', 'Fold 88', "Occam", 'Richer nodes', 'The longest memory', 'A note transition graph', 'Past about eight notes',
@@ -793,7 +812,7 @@ for t in ['Pleasure peaks where surprise meets certainty', 'The simplest model o
     new.append(_find(t))
 w0 = [k for k, x in enumerate(S) if _t(x).startswith('Part 4. Write')][0]
 new.append(_retitle(S[w0], 'Part 4. Write', 'Part 3. Write'))
-rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'Pleasure peaks where'))]
+rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Research grade devices', 'A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'Pleasure peaks where'))]
 pred = _find('Prediction: the more natural')
 new.append(_find('A metronome hidden'))
 for x in rest:
