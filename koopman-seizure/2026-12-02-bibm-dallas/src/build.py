@@ -459,14 +459,14 @@ for k, (h, items) in enumerate(cols):
         if cut < len(it):
             g += T(x + 22, 100 + j * 62, it[cut + 1:], 17, 400, INK)
 g += R(0, 300, 1120, 118, GROUP, 3) + R(0, 300, 6, 118, ACC, 0)
-g += T(28, 332, 'ALSO AT BIBM, A KEYNOTE', 13, 600, ACC_T, 'start', 'letter-spacing="2"')
+g += T(28, 332, 'ALSO AT BIBM, ANOTHER TALK', 13, 600, ACC_T, 'start', 'letter-spacing="2"')
 g += T(28, 368, 'The Music That Plays the Brain', 28, 400, INK)
 g += T(28, 400, 'How music moves brain rhythms, and how EEG can steer the music. AI4BioSig workshop, Reunion E to F', 16, 400, INK2)
 SLIDES.append(f'''<section class="close"><span class="mark">Close</span>
   <h2>Koopman helps, if the test is honest</h2>
   {SVG(g)}
   <div class="qr">{qr_svg}<div class="qr-cap">zhiqian.ai/talks</div></div>
-  <aside class="notes">Three things. KSNet learns a readable spectrum of EEG. Tested patient by patient, on their own past, every method falls near chance, ours included. And a simple Koopman feature still adds as a plug-in. If you have long intracranial recordings or run forecasting trials, I would love to talk. The QR code, zhiqian.ai/talks, has the slides of both talks. And if you like music, I also give a keynote at the AI4BioSig workshop, on how music moves brain rhythms and how EEG can steer the music. Thank you.</aside>
+  <aside class="notes">Three things. KSNet learns a readable spectrum of EEG. Tested patient by patient, on their own past, every method falls near chance, ours included. And a simple Koopman feature still adds as a plug-in. If you have long intracranial recordings or run forecasting trials, I would love to talk. The QR code, zhiqian.ai/talks, has the slides of both talks. And if you like music, I also give a talk at the AI4BioSig workshop, on how music moves brain rhythms and how EEG can steer the music. Thank you.</aside>
 </section>''')
 
 # ---------------- backups ----------------
