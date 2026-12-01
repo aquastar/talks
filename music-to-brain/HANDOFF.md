@@ -4,6 +4,13 @@ Moved 2026-11-16 from aquastar/music-to-brain into aquastar/talks/music-to-brain
 
 Updated 2026-11-15 (evening). Title chosen by him: "Music That Plays the Brain" (no subtitle).
 
+## 2026-12-01 draft 5 (start here)
+- Deck: music-to-brain/2026-12-bibm-dallas/, 49 main slides, build python3 -I src/compose.py, checks tools/orphan_check.js and tools/overlap_check.js (both 0).
+- Order: Opening (hymns, how far from home demo, chord, march, pleasure causal ladder, helix, chord map), Why now (hearing loss, music as medicine, surgery pain forest, small trials shrink, registry 5% results, NIH history), map, Read, Model, Write.
+- New slides from the music medicine research (reports/音乐医学代表性工作.md in the session, notes in research_notes/音乐医学代表性工作/): surgery forest, small vs big trials, registry, causal ladder, heart rate, Cheung saddle, metronome RAS, EEG closed loop for sleep.
+- Advisor (Fable) suggestions not taken because he decided otherwise: helix and chord map stay in the opening, NIH history stays in the main line. Taken: closing line on the registry slide, heart rate in Read, Prediction slide to backup.
+- Verify before the talk: Ferreri, Mas-Herrero, Mallik effect sizes (abstracts only), Putkinen 2025 binding direction, Li 2025 n, Movive FDA listing, HOPE numbers.
+
 ## 2026-11-26 draft 1 from the colloquium (start here)
 - Deck: music-to-brain/2026-12-bibm-dallas/ (day TBD, rename to YYYY-MM-DD before the link goes out). Build: python3 -I music-to-brain/2026-12-bibm-dallas/src/compose.py. Thumbs: NODE_PATH=$(npm root -g) node tools/thumbs.js, then python3 tools/thumbs_resize.py (needs reveal.js 5.1.0 in /tmp/claude-0/rv).
 - compose.py takes the colloquium index.html (head, CSS, scripts, music slides by headline) and adds new slides. 30 main slides, outline in 2026-12-01-bibm-dallas/docs/outline-v2.md, rail: Opening, Why now, Read, Model, Write, Close.

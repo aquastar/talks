@@ -469,6 +469,122 @@ S.append(f'''<section data-ch="5">
 
 
 
+# ---------- slides from the music medicine research (2026-12-01) ----------
+def _forest():
+    rows = [('Pain after surgery', -0.77, -0.99, -0.56, True), ('Anxiety', -0.68, None, None, False), ('Painkiller use', -0.37, None, None, False),
+            ('Pain under general anesthesia', -0.41, None, None, True), ('Days in hospital', 0.0, None, None, False)]
+    x0, x1, lo, hi = 360, 980, -1.2, 0.4
+    X = lambda v: x0 + (v - lo) / (hi - lo) * (x1 - x0)
+    g = f'<line x1="{X(0):.0f}" y1="30" x2="{X(0):.0f}" y2="330" stroke="#1F1E1B" stroke-width="1.5"/>' + T(X(0), 352, 'no effect', 16, MUT, 'middle')
+    g += T(X(-0.8), 352, 'music better', 16, MUT, 'middle')
+    for k, (lab, v, a_, b_, hl) in enumerate(rows):
+        y = 60 + k * 60
+        g += T(x0 - 20, y + 6, lab, 20, INK if hl else MUT, 'end', 600 if hl else 400)
+        if a_ is not None: g += f'<line x1="{X(a_):.0f}" y1="{y}" x2="{X(b_):.0f}" y2="{y}" stroke="{ACC}" stroke-width="3"/>'
+        g += f'<rect x="{X(v) - 8:.0f}" y="{y - 8}" width="16" height="16" fill="{ACC if hl else SLATE}"/>' + T(X(v) + (16 if v > -0.1 else -14), y - 14, ('no difference' if v == 0 else f'{v:.2f}'), 17, INK, 'start' if v > -0.1 else 'end')
+    return svgfig(1000, 370, g, 900)
+S.append(sec(1, 'Music lowers pain after surgery, even when the patient is asleep',
+    _forest() + keybox('Yet in both meta analyses, ' + kw('which music') + ' was played barely mattered.', None, '.2em'),
+    ref(a('Hole et al., Lancet 2015', 'https://doi.org/10.1016/S0140-6736(15)60169-6') + ': 73 RCTs, music reduces postoperative pain, anxiety and analgesic use', a('Kühlmann et al., Br J Surg 2018', 'https://doi.org/10.1002/bjs.10853') + ': 92 RCTs, 7,385 patients, effect holds under general anesthesia'),
+    'The strongest evidence in all of music medicine. Hole and colleagues, Lancet 2015, 73 randomized trials: music lowers pain after surgery, standardized mean difference minus 0.77, anxiety minus 0.68, painkiller use minus 0.37, and patients were more satisfied, but days in hospital did not change. Kuhlmann 2018, 92 trials and 7,385 patients: the effect on pain holds even under general anesthesia, minus 0.41, when the patient cannot consciously listen. Then the catch, on the box: neither meta analysis found that the choice of music, or its timing, mattered. So we do not know what the active ingredient is. Effect sizes are in standard deviation units, a dash means no confidence interval shown here.'))
+def _pairs():
+    import math
+    rows = [('Tinnitus, notched music', 16, True, 100, False), ('Autism, music therapy', 51, True, 364, False),
+            ('Epilepsy, Mozart K448', 29, True, 207, False), ('Dementia, music therapy', 42, True, 1021, False)]
+    X = lambda n: 380 + (math.log10(n) - 1) / (math.log10(1500) - 1) * 560
+    g = ''
+    for n_ in (10, 100, 1000):
+        g += f'<line x1="{X(n_):.0f}" y1="30" x2="{X(n_):.0f}" y2="300" stroke="#E4E0D9"/>' + T(X(n_), 322, f'{n_:,}', 16, MUT, 'middle')
+    g += T(660, 350, 'people in the trial (log scale)', 17, MUT, 'middle')
+    for k, (lab, n1, p1, n2, p2) in enumerate(rows):
+        y = 60 + k * 64
+        g += T(360, y + 6, lab, 20, INK, 'end')
+        g += f'<line x1="{X(n1):.0f}" y1="{y}" x2="{X(n2):.0f}" y2="{y}" stroke="#ACA39A" stroke-width="2" stroke-dasharray="5 5"/>'
+        g += f'<circle cx="{X(n1):.0f}" cy="{y}" r="11" fill="{ACC}"/><circle cx="{X(n2):.0f}" cy="{y}" r="11" fill="#fff" stroke="{SLATE}" stroke-width="3"/>'
+    g += f'<circle cx="400" cy="380" r="9" fill="{ACC}"/>' + T(418, 386, 'small trial, positive', 17, INK) + f'<circle cx="640" cy="380" r="9" fill="#fff" stroke="{SLATE}" stroke-width="3"/>' + T(658, 386, 'larger or stricter trial, null', 17, INK)
+    return svgfig(1000, 400, g, 900)
+S.append(sec(1, 'Famous small trials shrink when someone runs the big one',
+    _pairs(),
+    ref(a('Okamoto 2010', 'https://doi.org/10.1073/pnas.0911268107') + ' then ' + a('Stein 2016', 'https://doi.org/10.1186/s12883-016-0558-7'), a('Sharda 2018', 'https://doi.org/10.1038/s41398-018-0287-3') + ' then ' + a('TIME-A, JAMA 2017', 'https://doi.org/10.1001/jama.2017.9478'), a('Hughes 1998', 'https://doi.org/10.1177/155005949802900301') + ' then ' + a('Oberleiter 2023', 'https://doi.org/10.1038/s41598-023-30206-w'), a('Ridder 2013', 'https://doi.org/10.1080/13607863.2013.790926') + ' then ' + a('MIDDEL 2025', 'https://doi.org/10.1016/j.lanhl.2025.100783')),
+    'Four conditions, one pattern. Tinnitus: music with the tinnitus band notched out lowered loudness and auditory cortex activity in 8 versus 8 people, Okamoto 2010 in PNAS, then a 100 person double blind trial found no effect on the main outcome. Autism: positive small trials, Sharda 2018 had 51 children, then TIME-A in JAMA, 364 children in 9 countries, difference 0.06, p 0.88. Epilepsy: the Mozart sonata K448 cut epileptic discharges in 23 of 29 recordings in Hughes 1998, the first formal meta analysis in 2023, 8 studies and 207 people, found no significant effect. Dementia: Ridder 2013, 42 people, agitation down, then MIDDEL with 1,021 residents, no change. The x axis is the number of people, log scale. The 29 for Hughes counts recordings, not people.'))
+def _registry():
+    yrs = [(2014, 58), (2016, 75), (2018, 153), (2020, 132), (2022, 236), (2023, 272), (2024, 290), (2025, 335)]
+    g = ''
+    for k, (y_, n_) in enumerate(yrs):
+        x = 40 + k * 70; h = n_ / 335 * 230
+        g += f'<rect x="{x}" y="{280 - h:.0f}" width="46" height="{h:.0f}" fill="{SLATE}"/>' + T(x + 23, 272 - h, str(n_), 16, INK, 'middle') + T(x + 23, 304, str(y_), 16, MUT, 'middle')
+    g += T(40, 340, 'music intervention studies registered, by start year', 17, MUT)
+    return svgfig(600, 360, g, 600)
+S.append(sec(1, 'Music trials grew sixfold, but only one in twenty reports results',
+    '<div style="display:flex;gap:26px;align-items:center;justify-content:center">' + _registry()
+    + '<div style="width:330px">' + card('with posted results', '132 of 2,621', 'about 5% of all music intervention studies', w=300) + card('record EEG or HRV', '264', 'about 10% mention a brain or heart signal', w=300) + '</div></div>'
+    + keybox('Music works. Nobody knows the ' + kw('active ingredient') + '. Almost nobody records the brain.', None, '.3em'),
+    ref('ClinicalTrials.gov API, query intervention = music, run 2026-12-01: an upper bound, since music as a control also matches'),
+    'Our own count from the ClinicalTrials.gov registry, December 1, 2026. Studies with music as an intervention, by start year: 58 in 2014, 335 in 2025, about six times more. Of 2,621 in total, only 132 have posted results, about one in twenty. Only 264, about one in ten, mention EEG or heart rate variability. These are upper bounds, because music as a control or background also matches the query. The box is the conclusion of this part: music works, nobody knows the active ingredient, almost nobody records the brain. That is the opening for this room.'))
+def _ladder():
+    steps = [('Brain scan', ['dopamine released', 'at the peak'], 'PET, 2011', False), ('Drug, both ways', ['levodopa up,', 'risperidone down'], 'n = 27, 2019', True),
+             ('Brain stimulation', ['TMS turns pleasure', 'up or down'], '2018', True), ('Opioid blocker', ['naltrexone dulls', 'the emotion'], 'double blind, 2017', True),
+             ('Opioid scan', ['first PET of the', 'opioid receptors'], '2025', False)]
+    g = ''
+    for k, (h_, d_, w_, causal) in enumerate(steps):
+        x = 10 + k * 200; y = 230 - k * 42
+        g += f'<rect x="{x}" y="{y}" width="188" height="130" rx="5" fill="{TINT}" stroke="{ACC if causal else "none"}" stroke-width="2.5"/>'
+        g += T(x + 94, y + 32, h_, 20, INK, 'middle', 600) + T(x + 94, y + 62, d_[0], 17, MUT, 'middle') + T(x + 94, y + 84, d_[1], 17, MUT, 'middle') + T(x + 94, y + 114, w_, 16, MUT, 'middle')
+    g += T(10, 400, 'Every step was read out with skin conductance or heart rate. Orange: causal tests in people.', 18, INK)
+    return svgfig(1010, 415, g, 960)
+S.append(sec(0, 'Musical pleasure has a volume knob, and we know three of its wires',
+    _ladder(),
+    ref(a('Salimpoor 2011', 'https://doi.org/10.1038/nn.2726'), a('Ferreri 2019', 'https://doi.org/10.1073/pnas.1811878116') + ': dopamine drugs move musical pleasure both ways', a('Mas-Herrero 2018', 'https://doi.org/10.1038/s41562-017-0241-z'), a('Mallik 2017', 'https://doi.org/10.1038/srep41952'), a('Putkinen 2025', 'https://doi.org/10.1007/s00259-025-07232-z')),
+    'A causal ladder, five steps. Salimpoor 2011: PET shows dopamine released at the emotional peak of music. Ferreri 2019, PNAS, 27 people, double blind, three sessions: levodopa raised pleasure and how much people would pay for music, risperidone lowered both. Mas-Herrero 2018: magnetic stimulation of left prefrontal cortex turned pleasure, skin conductance and willingness to pay up or down against sham. Mallik 2017: the opioid blocker naltrexone dulled emotional responses to music. Putkinen 2025: the first PET of mu opioid receptors during pleasurable music, binding tracked the number of chills (do not say music releases opioids, the direction needs the full paper). Every step read out with skin conductance or heart rate, signals this room records every day.'))
+def _bodybars():
+    rows = [('Felt stress', 0.55), ('Heart rate', 0.46), ('Hormones', 0.35), ('Blood pressure', 0.34)]
+    g, h = hbars([(l, v, l == 'Heart rate', f'd = {v:.2f}') for l, v in rows], 0.7, w=360, lab_w=200, bh=38, gap=18, top=40)
+    return svgfig(640, h, T(200, 24, 'effect of music on stress, 104 RCTs', 17, MUT) + g, 600)
+S.append(sec(2, 'The body reads music too: heart rate is its clearest signal',
+    two(_bodybars(), line('Faster tempo raises breathing, blood pressure and heart rate.', 21, INK, 0)
+        + line('In a 2 minute silence, all three drop below the starting level.', 21, INK, 12)
+        + line('A wristband can record it.', 21, MUT, 12), lw=600),
+    ref(a('de Witte et al., Health Psychol Rev 2020', 'https://doi.org/10.1080/17437199.2019.1627897') + ': 104 RCTs, 9,617 people, music lowers physiological and felt stress', a('Bernardi et al., Heart 2006', 'https://doi.org/10.1136/hrt.2005.064600') + ': tempo drives breathing and heart rate, silence drops them below baseline'),
+    'Read is not only electrodes on the brain. de Witte and colleagues 2020 pooled 104 randomized trials and 9,617 people: music lowers stress, and the largest body signal is heart rate, effect size 0.46, blood pressure 0.34, hormones 0.35, felt stress 0.55. Bernardi 2006, 12 musicians and 12 controls: faster music raises breathing, blood pressure and heart rate, and a 2 minute silence drops them below the starting level. The most relaxing moment was the silence. A wristband reads this.'))
+def _saddle():
+    g = ''
+    N = 9
+    for i in range(N):
+        for j in range(N):
+            u = i / (N - 1); sp = j / (N - 1)
+            v = (1 - u) * sp + u * (1 - sp)
+            g += f'<rect x="{80 + i * 34}" y="{20 + (N - 1 - j) * 34}" width="34" height="34" fill="{ACC}" fill-opacity="{0.08 + 0.8 * v:.2f}"/>'
+    g += T(233, 350, 'uncertainty before the chord', 17, MUT, 'middle') + f'<text x="40" y="173" font-size="17" fill="{MUT}" text-anchor="middle" transform="rotate(-90 40 173)" font-family="et-book,Georgia,serif">surprise of the chord</text>'
+    g += T(233, 375, 'schematic of the paper\'s result, darker = more pleasure', 15, MUT, 'middle')
+    return svgfig(420, 390, g, 400)
+S.append(sec(3, 'Pleasure peaks where surprise meets certainty',
+    two(_saddle(), line('80,000 chords from Billboard pop songs, each scored by a model for uncertainty and surprise.', 21, INK, 0)
+        + line('Liked most: a surprise when you felt sure, or a sure chord when you felt lost.', 21, INK, 12)
+        + line('The same two numbers a music generator computes for every note.', 21, MUT, 12), lw=420),
+    ref(a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067') + ': pleasure depends on the interaction of uncertainty and surprise, tracked in amygdala, hippocampus and auditory cortex'),
+    'Cheung and colleagues 2019: a statistical model scored 80,000 chords from Billboard songs for uncertainty, how unsure you are before the chord, and surprise, how unexpected the chord is. Pleasure was highest in two corners: low uncertainty with high surprise, and high uncertainty with low surprise. Amygdala, hippocampus and auditory cortex tracked this interaction. The heat map is a schematic of the finding, not the data. Bridge: where do these numbers come from? From a model of which note follows which.'))
+S.append(sec(4, 'A metronome hidden in music made patients walk faster, and it lasted',
+    two(img('gait_rehab.jpg', 300, 'Gait training'),
+        btn('a metronome at 72 beats per minute', 'metronome_72bpm.mp3', 'met')
+        + line('<b>Parkinson\'s</b>, 15 patients, 3 weeks: walking speed gained 25% more than self paced training, and after the tape stopped they kept the pace within 2%.', 20, INK, 14)
+        + line('<b>Stroke</b>, 20 patients, 6 weeks: walking speed +164% against +107% with standard therapy.', 20, INK, 10)
+        + line('Today: an FDA cleared stroke device, with a Parkinson\'s version reported cleared in 2025.', 20, MUT, 10), lw=300),
+    ref(a('Thaut et al., Mov Disord 1996', 'https://doi.org/10.1002/mds.870110213') + ': rhythmic cues in music improve Parkinsonian gait', a('Thaut et al., J Neurol Sci 1997', 'https://doi.org/10.1016/s0022-510x(97)00146-9') + ': same in stroke'),
+    'The one place where music became an approved medicine, and it is one parameter, the beat. Thaut 1996: 15 people with Parkinson disease trained at home for 3 weeks with a metronome embedded in music, walking speed gained 25 percent more than self paced training, and after the tape stopped they reproduced the last tempo within 2 percent. Thaut 1997, stroke, 20 patients: speed up 164 percent against 107 with standard therapy. That line led to MedRhythms: the stroke device is FDA cleared with a Medicare code, the Parkinson version was reported as a Class II listing in 2025 (news report, not checked in the FDA database). Play the metronome.'))
+S.append(sec(4, 'Close the loop on EEG, then switch the loop off as the control',
+    svgfig(1000, 230,
+        f'<rect x="20" y="60" width="200" height="80" rx="6" fill="{TINT}"/>' + T(120, 95, 'EEG during sleep onset', 18, INK, 'middle') + T(120, 120, 'alpha to theta ratio', 16, MUT, 'middle')
+        + f'<path d="M222,100 L330,100" stroke="{SLATE}" stroke-width="3" marker-end="url(#ah)"/>'
+        + f'<circle cx="385" cy="100" r="50" fill="#fff" stroke="{ACC}" stroke-width="3"/><line x1="385" y1="100" x2="413" y2="72" stroke="{ACC}" stroke-width="3"/>' + T(385, 178, 'tempo and volume', 17, INK, 'middle')
+        + f'<path d="M440,100 L548,100" stroke="{SLATE}" stroke-width="3" marker-end="url(#ah)"/>'
+        + f'<rect x="552" y="60" width="200" height="80" rx="6" fill="{TINT}"/>' + T(652, 95, 'AI style music', 18, INK, 'middle') + T(652, 120, 'played to the sleeper', 16, MUT, 'middle')
+        + f'<path d="M652,140 C652,215 120,215 120,145" fill="none" stroke="{SLATE}" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ah)"/>'
+        + T(800, 85, 'Control: the same music,', 18, INK) + T(800, 110, 'loop switched off', 18, INK) + T(800, 140, 'Better: insomnia score,', 17, MUT) + T(800, 162, 'sleep quality, time to sleep', 17, MUT), 980)
+    + row(card('Marketing claims', '7x, 4x', 'focus and mood claims from music apps, no independent controlled data found', w=330, dim=True),
+          card('Controlled evidence', '3 products', 'rhythm for walking, sound for tinnitus, one EEG loop for sleep', w=330), top=10)
+    + keybox('Every loop so far uses a ' + kw('hand written rule') + '. None learns what to change.', None, '.3em'),
+    ref(a('Li et al., Sleep Medicine 2025', 'https://doi.org/10.1016/j.sleep.2025.106693') + ': EEG neurofeedback adapts AI music and improves insomnia against the same music without feedback'),
+    'The best controlled closed loop study we found. Li and colleagues, Sleep Medicine 2025: EEG alpha to theta ratio sets the tempo and volume of AI style transferred music during sleep onset, and the control is the same music with the loop switched off, so the loop itself is tested. Insomnia severity, sleep quality and time to fall asleep improved. The abstract does not give the sample size, call it promising, not settled. Below: apps claim 7 times more focus or 4 times better mood, marketing with no independent controlled data we could find. Every published loop uses a hand written rule from signal to music. None learns which parameter to change, and that is the Write problem.'))
 # ---------- final order (his review 2026-12-01): exciting demos first, then why it matters, then the map ----------
 def _t(x):
     if 'class="title full"' in x[:200]: return '__cover__'
@@ -498,23 +614,32 @@ def _backups(main, *bs):
         return main[:k] + '\n'.join(bs) + '\n' + main[k:]
     return stack(main, *bs)
 OPEN = ['__cover__', 'People with advanced dementia', 'Listeners do not hear which note', 'Change one chord', 'Imagine a march',
-        'A music generator is a language model', 'Do music generation models encode music theory?']
+        'Musical pleasure has a volume knob', 'A music generator is a language model', 'Do music generation models encode music theory?']
 new = [_setch(_find(t), 0) for t in OPEN]
 new.append(_setch(_photo(_retitle(_find('Part 1. Hearing loss'), 'Part 1. Hearing loss', 'Hearing loss'), 'photo_hearing_aid.jpg', 'An older veteran wearing a hearing aid', 'DoD photo by Navy Chief Petty Officer Carlos M. Vazquez II, via Wikimedia Commons, CC BY 2.0.'), 0))
 new.append(_setch(_backups(_photo(_find('Music already acts on the brain, as medicine'), 'photo_music_therapy.jpg', 'A music therapist and a child on a hospital bed', 'Stiftung Universitaetsmedizin Essen, via Wikimedia Commons, CC BY-SA 4.0.', w=360), _find('The biggest, best controlled trials'), _find('What works sets the music')), 0))
+new += [_setch(_find('Music lowers pain after surgery'), 0), _setch(_find('Famous small trials shrink'), 0), _setch(_find('Music trials grew sixfold'), 0)]
 new.append(_setch(colk('How NIH came to fund music and health', 0), 0))
 new.append(_setch(_find('From here to music as medicine'), 0))
 new.append(_retitle(_find('Part 2. Read'), 'Part 2. Read', 'Part 1. Read'))
-new += [_find('Pink Floyd'), _find('From fMRI'),
+new += [_find('Pink Floyd'), _find('From fMRI'), _find('The body reads music too'),
         _backups(_find('The brain is read as a graph'), _find('The brain keeps enough'), _find('Your auditory cortex'), _find('Decoded music sounds right'))]
 new.append(_retitle(_find('Part 3. Model'), 'Part 3. Model: what does the listening brain expect?', 'Part 2. Model: can a model predict what the brain expects?'))
-for t in ['The simplest model of expectation', 'Fold 88', "Occam", 'Richer nodes', 'The longest memory', 'A note transition graph', 'Past about eight notes',
+for t in ['Pleasure peaks where surprise meets certainty', 'The simplest model of expectation', 'Fold 88', "Occam", 'Richer nodes', 'The longest memory', 'A note transition graph', 'Past about eight notes',
           'MusicGen is a next token', 'Inside a music generator, music theory has a shape', "A music AI&#39;s layers" if any(_t(x).startswith("A music AI&#39;s") for x in S) else "A music AI's layers",
           'Predict the next word', 'Averaged over hundreds', '__eegdemo__', 'A brain readout learned on Bach']:
     new.append(_find(t))
 w0 = [k for k, x in enumerate(S) if _t(x).startswith('Part 4. Write')][0]
 new.append(_retitle(S[w0], 'Part 4. Write', 'Part 3. Write'))
-new += S[w0 + 1:]
+rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Music trials grew', 'Musical pleasure has a', 'The body reads music', 'Pleasure peaks where'))]
+pred = _find('Prediction: the more natural')
+new.append(_find('A metronome hidden'))
+for x in rest:
+    if _t(x).startswith('Close the loop: the brain'):
+        new.append(_find('Close the loop on EEG'))
+    if _t(x).startswith('One day a music therapy'):
+        x = _backups(x, pred)
+    new.append(x)
 S = new
 import hashlib
 def _ver(f): return hashlib.md5(open(os.path.join(DECK, 'figs', f), 'rb').read()).hexdigest()[:8]
