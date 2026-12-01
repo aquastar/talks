@@ -530,12 +530,28 @@ def _registry():
         g += f'<rect x="{x}" y="{280 - h:.0f}" width="46" height="{h:.0f}" fill="{SLATE}"/>' + T(x + 23, 272 - h, str(n_), 16, INK, 'middle') + T(x + 23, 304, str(y_), 16, MUT, 'middle')
     g += T(40, 340, 'music intervention studies registered, by start year', 17, MUT)
     return svgfig(600, 360, g, 600)
+_ing = [('Tempo, 72 beats per minute', 'paces walking'), ('Predictability, order 2 melody', 'easy to follow'),
+        ('Surprise, 1 unexpected note per phrase', 'a pleasure peak'), ('Timbre, piano and voice', 'familiar sound'), ('Loudness, 60 dB', 'comfortable')]
+_facts = ('<div class="fragment" data-fragment-index="1" style="position:absolute;right:40px;top:118px;width:500px;z-index:6;background:#fff;border:3px solid #111;padding:10px 16px 12px;'
+          'font-family:Helvetica,Arial,sans-serif;color:#111;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.18)">'
+          '<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:34px;font-weight:800;letter-spacing:-.01em">Music Facts</div>'
+          '<div style="font-size:13px;font-style:italic;color:#C45200">imagined, the goal</div></div>'
+          '<div style="border-top:8px solid #111;margin:4px 0 4px"></div>'
+          '<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700"><span>Active ingredients (per 20 minute session)</span><span>Purpose</span></div>'
+          '<div style="border-top:1px solid #111;margin:3px 0 2px"></div>'
+          + ''.join(f'<div style="display:flex;font-size:15.5px;line-height:1.55"><span style="white-space:nowrap">{a_}</span><span style="flex:1;border-bottom:1.5px dotted #888;margin:0 6px 6px"></span><span style="white-space:nowrap">{b_}</span></div>' for a_, b_ in _ing)
+          + '<div style="border-top:4px solid #111;margin:6px 0 4px"></div>'
+          '<div style="font-size:15px;line-height:1.4"><b>Uses</b> one listener, one goal: walking, mood, sleep</div>'
+          '<div style="border-top:1px solid #111;margin:4px 0"></div>'
+          '<div style="font-size:15px;line-height:1.4"><b>Directions</b> 20 minutes a day. Adjust each ingredient weekly from the listener\'s brain and heart response.</div>'
+          '<div style="border-top:1px solid #111;margin:4px 0"></div>'
+          '<div style="font-size:15px;line-height:1.4"><b>Monitoring</b> EEG and heart rate at every session</div></div>')
 S.append(sec(1, 'Music trials grew sixfold, but only one in twenty reports results',
     '<div style="display:flex;gap:26px;align-items:center;justify-content:center">' + _registry()
     + '<div style="width:330px">' + card('with posted results', '132 of 2,621', 'about 5% of all music intervention studies', w=300) + card('record EEG or HRV', '264', 'about 10% mention a brain or heart signal', w=300) + '</div></div>'
-    + keybox('Music works. Nobody knows the ' + kw('active ingredient') + '. Almost nobody records the brain.', None, '.3em'),
+    + keybox('Music works. Nobody knows the ' + kw('active ingredient') + '. Almost nobody records the brain.', None, '.3em') + _facts,
     ref('ClinicalTrials.gov API, query intervention = music, run 2026-12-01: an upper bound, since music as a control also matches'),
-    'Our own count from the ClinicalTrials.gov registry, December 1, 2026. Studies with music as an intervention, by start year: 58 in 2014, 335 in 2025, about six times more. Of 2,621 in total, only 132 have posted results, about one in twenty. Only 264, about one in ten, mention EEG or heart rate variability. These are upper bounds, because music as a control or background also matches the query. The box is the conclusion of this part: music works, nobody knows the active ingredient, almost nobody records the brain. That is the opening for this room.'))
+    'Click at the end: an imagined drug facts label for music, what this work aims for. Every ingredient is a setting a generator can hold, each with a dose and a purpose, adjusted from the listener\'s brain and heart response. It is a goal, not a product. Our own count from the ClinicalTrials.gov registry, December 1, 2026. Studies with music as an intervention, by start year: 58 in 2014, 335 in 2025, about six times more. Of 2,621 in total, only 132 have posted results, about one in twenty. Only 264, about one in ten, mention EEG or heart rate variability. These are upper bounds, because music as a control or background also matches the query. The box is the conclusion of this part: music works, nobody knows the active ingredient, almost nobody records the brain. That is the opening for this room.'))
 def _ladder():
     steps = [('Brain scan', ['dopamine released', 'at the peak'], 'PET, 2011', False), ('Drug, both ways', ['levodopa up,', 'risperidone down'], 'n = 27, 2019', True),
              ('Brain stimulation', ['TMS turns pleasure', 'up or down'], '2018', True), ('Opioid blocker', ['naltrexone dulls', 'the emotion'], 'double blind, 2017', True),
