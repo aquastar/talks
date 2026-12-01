@@ -138,17 +138,17 @@
     var tx0 = 10, tx1 = 590, ty = 36, th = 110, R = 112, cx = 850, cy = 32 + R;
     var yA = 178, hA = 58, yB = 268, hB = 68;
     var win = 4, m = 10, t = 0, playing = false, last = 0, raf = 0, trail = [], TRACK = [];
-    function rhythms(poles) { return poles.filter(function (q) { return q[1] >= -1e-9; }).map(function (q) { return { f: Math.abs(Math.atan2(q[1], q[0])) * fs / (2 * Math.PI), r: Math.hypot(q[0], q[1]) }; }); }
+    function rhythms(poles) { return poles.filter(function (q) { return q[1] >= -1e-9; }).map(function (q) { return { f: Math.abs(Math.atan2(q[1], q[0])) * fs / (2 * Math.PI), d: -Math.log(Math.hypot(q[0], q[1])) * fs }; }); }
     for (var tt = 0; tt <= T - win; tt += 0.5) {
       var sg = x.slice(Math.round(tt * fs), Math.round(tt * fs) + win * fs), aa = DM.arfit(sg, m, 1e-2), pp = DM.roots(aa), pk0 = DM.peak(aa, pp, fs, 0.5, 20), q0 = pp[pk0.i];
-      TRACK.push({ t: tt, r: pk0.r, f: Math.abs(Math.atan2(q0[1], q0[0])) * fs / (2 * Math.PI), all: rhythms(pp) });
+      TRACK.push({ t: tt, d: -Math.log(pk0.r) * fs, f: Math.abs(Math.atan2(q0[1], q0[0])) * fs / (2 * Math.PI), all: rhythms(pp) });
     }
     var btn = document.createElement('button'); btn.className = 'demo-btn'; btn.textContent = 'Pause'; btn.style.cssText = 'position:absolute;left:' + (tx1 - 64) + 'px;top:0px';
     el.appendChild(btn);
     btn.onclick = function () { playing = !playing; btn.textContent = playing ? 'Pause' : 'Play'; if (playing) { last = 0; raf = requestAnimationFrame(loop); } };
     c.cv.addEventListener('click', function (e) { var r = c.cv.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width); if (px >= tx0 && px <= tx1) { t = Math.max(0, Math.min(T - win, (px - tx0) / (tx1 - tx0) * T - win / 2)); trail = []; draw(); } });
     function X(s) { return tx0 + s / T * (tx1 - tx0); }
-    function YA(r) { return yA + hA - (Math.max(0.5, Math.min(1.0, r)) - 0.5) / 0.5 * hA; }
+    function YA(d) { return yA + hA - Math.max(0, Math.min(40, d)) / 40 * hA; }
     var LF0 = Math.log(0.5), LF1 = Math.log(32);
     function YB(f) { return yB + hB - (Math.log(Math.max(0.5, Math.min(32, f))) - LF0) / (LF1 - LF0) * hB; }
     function chart(y0, h, ticks, Y, label, unit, key) {
@@ -174,7 +174,7 @@
       g.globalAlpha = 0.22; g.fillStyle = C.acc; g.fillRect(X(t), ty - 4, X(t + win) - X(t), th + 8); g.globalAlpha = 1;
       g.strokeStyle = C.acc; g.lineWidth = 1.5; g.strokeRect(X(t), ty - 4, X(t + win) - X(t), th + 8);
       // the two tracks: radius and frequency of every rhythm over time, the strongest in orange
-      chart(yA, hA, [0.6, 0.8, 1.0], YA, 'radius |λ|: closer to 1, the rhythm lasts longer', '', 'r');
+      chart(yA, hA, [0, 20, 40], YA, 'decay rate of each rhythm: lower = lasts longer', ' /s', 'd');
       chart(yB, hB, [1, 3, 10, 30], YB, 'frequency of each rhythm', ' Hz', 'f');
       for (var s2 = -50; s2 <= 40; s2 += 10) { var xx = X(s2 + onset); line(g, xx, yB + hB, xx, yB + hB + 5, C.axis, 1); txt(g, (s2 > 0 ? '+' : s2 < 0 ? '−' : '') + Math.abs(s2) + ' s', xx, yB + hB + 21, 14, C.ink2, 'center'); }
       // dmd on the current window
@@ -188,7 +188,7 @@
       var rel = t + win / 2 - onset, pf = Math.abs(Math.atan2(p[1], p[0])) * fs / (2 * Math.PI);
       txt(g, 'all 10 eigenvalues of this window’s K', cx, 18, 16, C.ink2, 'center');
       txt(g, (rel >= 0 ? '+' : '−') + Math.abs(rel).toFixed(0) + ' s from onset', cx, cy + R + 34, 20, rel >= 0 ? C.accT : C.ink, 'center', 600);
-      txt(g, 'strongest rhythm: ' + pf.toFixed(1) + ' Hz, |λ| ' + pk.r.toFixed(2), cx, cy + R + 58, 16, C.accT, 'center');
+      txt(g, 'strongest rhythm: ' + pf.toFixed(1) + ' Hz, decay rate ' + (-Math.log(pk.r) * fs).toFixed(1) + ' /s', cx, cy + R + 58, 16, C.accT, 'center');
       txt(g, 'orange: the strongest rhythm (most power), gray: the others', cx, cy + R + 82, 14, C.ink2, 'center');
     }
     function loop(ts) {
@@ -410,9 +410,10 @@
       dot(g, px, cy + lam.r * Math.sin(lam.a) * R, 7, C.acc, 0.45); dot(g, px, py, 10, C.acc);
       txt(g, 'drag the orange dot', cx, cy + R + 34, 15, C.ink2, 'center');
       var rx = 410;
-      var fate = lam.r < 0.995 ? 'fades: ×' + lam.r.toFixed(2) + ' per step' : lam.r > 1.005 ? 'grows: ×' + lam.r.toFixed(2) + ' per step' : 'neither grows nor fades';
-      txt(g, 'radius r = ' + lam.r.toFixed(2), rx, 40, 22, C.accT, 'left', 600); txt(g, fate, rx + 200, 40, 21, C.ink);
-      txt(g, 'angle θ = ' + lam.a.toFixed(2), rx, 74, 22, C.slate, 'left', 600); txt(g, 'one cycle every ' + (2 * Math.PI / lam.a).toFixed(1) + ' steps', rx + 200, 74, 21, C.ink);
+      var dk = -Math.log(lam.r), fate = lam.r < 0.995 ? 'fades ' + Math.round((1 - lam.r) * 100) + '% per step' : lam.r > 1.005 ? 'negative: it grows' : '0: lasts forever';
+      txt(g, 'decay rate ' + (Math.abs(dk) < 0.005 ? '0' : dk.toFixed(2).replace('-', '\u2212')), rx, 40, 22, C.accT, 'left', 600); txt(g, Math.abs(dk) < 0.005 ? 'lasts forever' : fate, rx + 230, 40, 21, C.ink);
+      txt(g, 'frequency', rx, 74, 22, C.slate, 'left', 600); txt(g, 'one cycle every ' + (2 * Math.PI / lam.a).toFixed(1) + ' steps', rx + 230, 74, 21, C.ink);
+      txt(g, 'radius r = ' + lam.r.toFixed(2) + ', angle θ = ' + lam.a.toFixed(2), rx, 100, 15, C.ink2);
       // the matrix behind it: a generic 2 by 2 K (a rotation and scaling seen in skewed coordinates), so its entries do not show the eigenvalue directly
       var ka = lam.r * Math.cos(lam.a), kb = lam.r * Math.sin(lam.a), mx0 = 950, mx1 = W - 24;
       var S = [[1, 0.6], [0.2, 1]], dS = 0.88, Si = [[1 / dS, -0.6 / dS], [-0.2 / dS, 1 / dS]], M = [[ka, -kb], [kb, ka]];
@@ -530,14 +531,14 @@
       g.strokeStyle = C.rule; g.lineWidth = 1; g.strokeRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
       txt(g, view.s > 300 ? 'zoomed in near 1' : 'the unit circle', vx0 + 8, vy1 - 10, 13, C.ink2);
       var tx = 480, y = 40;
-      txt(g, 'r', tx, y, 22, C.ink, 'left', 600, true); txt(g, 'distance from center: how long the rhythm lasts', tx + 26, y, 19, C.ink2);
-      txt(g, 'θ', tx, y + 34, 22, C.ink, 'left', 600, true); txt(g, 'angle: how fast it oscillates', tx + 26, y + 34, 19, C.ink2);
+      txt(g, 'radius: decay rate, closer to 1 = slower decay', tx, y, 19, C.ink2);
+      txt(g, 'angle: frequency, larger = faster', tx, y + 34, 19, C.ink2);
       if (step >= 2) {
-        var la = Math.log(0.5) / Math.log(A[1][0]), lb = Math.log(0.5) / Math.log(B[1][0]);
+        var la = Math.log(0.5) / Math.log(A[1][0]), lb = Math.log(0.5) / Math.log(B[1][0]), da = -Math.log(A[1][0]) * fs, db = -Math.log(B[1][0]) * fs;
         txt(g, 'In the seizure', tx, y + 96, 19, C.accT, 'left', 600);
-        txt(g, '1. moves out: r ' + A[1][0].toFixed(2) + ' to ' + B[1][0].toFixed(2) + ', lasts ' + (lb / la).toFixed(1) + '× longer', tx, y + 130, 19, mR > 0.5 ? C.accT : C.ink2, 'left', 600);
+        txt(g, '1. moves out: decay rate ' + da.toFixed(0) + ' to ' + db.toFixed(0) + ' per s, lasts ' + (lb / la).toFixed(1) + '× longer', tx, y + 130, 19, mR > 0.5 ? C.accT : C.ink2, 'left', 600);
       }
-      if (step >= 3) txt(g, '2. turns: θ ' + deg(A[1][1]) + ' to ' + deg(B[1][1]) + ', ' + hz(A[1][1]) + ' to ' + hz(B[1][1]), tx, y + 164, 19, mT > 0.5 ? C.accT : C.ink2, 'left', 600);
+      if (step >= 3) txt(g, '2. turns: frequency ' + hz(A[1][1]).replace(' Hz', '') + ' to ' + hz(B[1][1]), tx, y + 164, 19, mT > 0.5 ? C.accT : C.ink2, 'left', 600);
     }
     function loop() {
       if (!live) return;
