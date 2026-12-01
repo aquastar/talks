@@ -345,8 +345,8 @@ slide('Fewer seizures to learn from, more Koopman helps | Exploratory, the split
 
 # 14. critical slowing (open direction)
 g = ''
-g += IMG(0, 0, 76, 76, 'figs/people/marten-scheffer.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['scheffer'], 2) if Q['books'].get('scheffer') else '')
-g += quote(176, 22, Q['scheffer']['lines'], Q['scheffer']['who'], 17.5)
+g += IMG(0, 0, 56, 56, 'figs/people/marten-scheffer.jpg', 4) + (IMG(64, 0, 40, 56, Q['books']['scheffer'], 2) if Q['books'].get('scheffer') else '')
+g += quote(136, 24, ['Complex dynamical systems … can have tipping points at which a sudden shift to a contrasting dynamical regime may occur.'], Q['scheffer']['who'], 17)
 _top = g
 g = ''
 g += T(660, 118, 'Two long intracranial studies disagree', 18, 600, INK)
@@ -400,8 +400,8 @@ B_FAM = bslide('KSNet, neural fragility and DMD: one operator family', SVG(g),
 
 # 16. transient growth (open direction)
 g = ''
-g += IMG(0, 0, 76, 76, 'figs/people/lloyd-trefethen.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['trefethen'], 2) if Q['books'].get('trefethen') else '')
-g += quote(176, 18, Q['trefethen']['lines'], Q['trefethen']['who'], 16.5)
+g += IMG(0, 0, 56, 56, 'figs/people/lloyd-trefethen.jpg', 4) + (IMG(64, 0, 40, 56, Q['books']['trefethen'], 2) if Q['books'].get('trefethen') else '')
+g += quote(136, 24, ['… testing for unstable eigenvalues of the linearized problem, but the results of such investigations agree poorly in many cases with experiments.'], Q['trefethen']['who'], 17)
 g += T(700, 108, 'The toy model, in numbers', 18, 600, INK)
 g += T(700, 136, 'A next = <tspan font-weight="600">0.85</tspan> × A', 17, 400, INK) + T(700, 160, 'B next = <tspan font-weight="600">0.92</tspan> × B + ' + f'<tspan font-weight="600" fill="{ACC_T}">1.4</tspan>' + ' × A', 17, 400, INK)
 g += T(925, 149, 'K =', 17, 400, INK) + P('M972,118 L966,118 L966,166 L972,166') + P('M1078,118 L1084,118 L1084,166 L1078,166')
@@ -416,7 +416,8 @@ g += F(2, keybox(0, 422, 1120, f'Worth studying: K already holds it, it has deep
 slide('Non-normal dynamics: the signal can grow before it fades | Open direction, a quick look', SVG(g) + demo('nonnormal', 0, 100, 660, 310), mark='Open directions',
       ref=Q['trefethen']['ref'] + ' | Murphy and Miller, Neuron 2009 | Asllani et al., Sci. Adv. 2018',
       notes=withbg('Second, non-normal dynamics. A toy model, two numbers. A next equals 0.85 times A. B next equals 0.92 times B plus 1.4 times A. As a matrix, 0.85 and 0.92 sit on the diagonal, and for this matrix they are exactly the eigenvalues, how fast each rhythm fades on its own. The 1.4 is off the diagonal, a one way push from A to B, and it does not enter any eigenvalue. Kick A once. Without the push, A fades and B stays at zero. Click: with the push, B grows to almost five times the kick, then fades, and the eigenvalues have not changed. Why this matters for us: KSNet and DMD read only the eigenvalues of K. If the brain has one way pushes, they cannot see this growth. Click: this is not new in science. Trefethen used it to explain why pipe flow turns turbulent when every eigenvalue says stable. Murphy and Miller showed cortex amplifies activity patterns this way. Asllani and colleagues found most real networks have such pushes. For seizures it is barely tested. Click: so it is worth studying. K already holds it, it has deep roots, and the seizure question is open.',
-      ['特征值为什么不变，是什么技术（他问过）：不是一种技术，是一个数学事实。特征值就是 KSNet 和 DMD 从 K 里读出来的东西（频率 + 持续度），也是我们前面所有页用的特征。本例 K = [[0.85, 0], [1.4, 0.92]] 是三角矩阵，三角矩阵的特征值恰好等于对角线上的数，0.85 和 0.92。推动强度 1.4 在对角线外面，所以不管它是 0 还是 3，特征值都不变。直观说：特征值只描述“每个模式自己衰减多快”，不描述“模式之间往哪个方向推”。看得到瞬时放大的技术有：(1) 最大瞬时放大倍数，算 K 的 t 次方的范数随 t 的最大值，本例 4.8；(2) 伪谱 pseudospectra（Trefethen 和 Embree 的书），看 K 被轻微扰动后特征值能跑多远；(3) 非正规程度，如 Henrici 偏离度、特征向量的条件数（模式越接近平行越大）。neural fragility 本质上也是伪谱一类的量。',
+      ['DMD 全称，以及 Koopman 是不是只是频率相加所以看不到互动（他问过）：DMD = Dynamic Mode Decomposition，动态模态分解（Schmid 2010，流体力学），是最朴素的从数据拟合 K 的方法。Koopman 把信号写成若干模式的和：x(t) = Σ c_i φ_i λ_i^t。每个模式有三样东西：特征值 λ_i（频率 + 持续度）、形状 φ_i（在各通道上的分布）、幅度 c_i。所以“只是加和”这个说法一半对：在特征坐标下各模式各走各的，互动不会以“推动”的形式出现，而是藏在模式形状之间的夹角里（形状接近平行，就会出现大幅度的 c_i 互相抵消，抵消被打破就先放大）。完整的 K 里有这个信息。问题出在我们用的特征：KSNet 的频谱和第 13 页的 DMD 特征只保留了 λ（频率和持续度），把形状 φ 和夹角都丢了，所以看不到互动。这正是这页的方向：从同一个 K 里把夹角或放大倍数也读出来。',
+       '特征值为什么不变，是什么技术（他问过）：不是一种技术，是一个数学事实。特征值就是 KSNet 和 DMD 从 K 里读出来的东西（频率 + 持续度），也是我们前面所有页用的特征。本例 K = [[0.85, 0], [1.4, 0.92]] 是三角矩阵，三角矩阵的特征值恰好等于对角线上的数，0.85 和 0.92。推动强度 1.4 在对角线外面，所以不管它是 0 还是 3，特征值都不变。直观说：特征值只描述“每个模式自己衰减多快”，不描述“模式之间往哪个方向推”。看得到瞬时放大的技术有：(1) 最大瞬时放大倍数，算 K 的 t 次方的范数随 t 的最大值，本例 4.8；(2) 伪谱 pseudospectra（Trefethen 和 Embree 的书），看 K 被轻微扰动后特征值能跑多远；(3) 非正规程度，如 Henrici 偏离度、特征向量的条件数（模式越接近平行越大）。neural fragility 本质上也是伪谱一类的量。',
        '左边是什么在变（他问过）：和 15 页一样，是一个玩具模型的模拟，不是数据，也不是物理实验。只有两个数：A 和 B，代表两个节律（或两个脑区）的活动强度。每一步按 K 更新一次：新 A = 0.85 × 旧 A，新 B = 0.92 × 旧 B + 1.4 × 旧 A。左边两根柱子是“此刻”的 A 和 B，右边曲线是它们随步数的历史（灰 = A，橙 = B），标题里的 step 是走到第几步。开始时 A = 1、B = 0（只踢 A 一下）。没打开推动时：A 慢慢变小，B 一直是 0。点击后打开 A 推 B：B 先涨到 4.8 再落。40 步放完会自动重播。',
        '为什么对称耦合不会先放大（他问过）：关键看模式之间的夹角。对称矩阵的两个模式互相垂直，任何扰动都能拆成两个垂直的分量，总大小的平方 = 两个分量大小的平方和。每一步每个分量都乘以自己的特征值（小于 1），各自变小，平方和也就只能变小，所以一路下降。例：K = [[0.85, 0.1], [0.1, 0.92]]，特征值变成 0.78 和 0.99（耦合确实改变了特征值），最大放大倍数 0.99，没有放大。非正规时两个模式几乎平行（本例只差 2.9 度）。踢 A 一下 = 两个很大的分量（各约 20）方向几乎相反，互相抵消，总和只有 1。两个分量衰减速度不同（0.85 和 0.92），抵消就被打破，总和先变大到 4.8，最后两个都衰减完才回落。所以“先放大”来自模式不垂直造成的抵消被打破。特征值只告诉每个分量缩多快，不告诉它们之间的夹角，所以看不到。相关工作（PubMed 核对过）：Trefethen 等 1993 Science 用它解释管流在特征值都稳定时仍会湍流；Murphy 和 Miller 2009 Neuron（balanced amplification，兴奋被抑制稳定时，隐藏的前馈连接放大特定活动模式，DOI 10.1016/j.neuron.2009.02.005）；Hennequin、Vogels、Gerstner 2014 Neuron（运动皮层运动时的大幅瞬时活动，DOI 10.1016/j.neuron.2014.04.045）；Asllani、Lambiotte、Carletti 2018 Science Advances（大多数真实网络强非正规，小扰动可在线性稳定系统中被强烈放大，DOI 10.1126/sciadv.aau9403）。另有 Goldman 2009 Neuron，前馈链实现短时记忆。癫痫里最接近的是 Li 等 2021 的 neural fragility（见备用页）。',
        '这是不是变量间的相互作用（他问过）：是，但关键是“单向的”。写成矩阵 K = [[0.85, 0], [1.4, 0.92]]：对角线是每个变量自己保留多少（自己的衰减），非对角线是互相作用（B 从 A 收到 1.4，A 从 B 收到 0）。三角矩阵的特征值就是对角线，所以 0.85 和 0.92 完全不受这个 1.4 影响，只看特征值就看不到这个相互作用。如果是对称的相互作用（A 推 B 多少，B 就推 A 多少），特征值会变，而且不会出现先放大再衰减（对称矩阵的模式互相垂直，总能量只会单调下降）。所以瞬时放大来自“单向、不对称的相互作用”，数学名词叫非正规（non normal）。脑电里 A 和 B 是 K 的两个模式，比如左颞叶的 theta 节律强度和旁边区域的 gamma 强度，单向作用就是“这一分钟 A 的变化能推高下一分钟的 B，反过来不行”。大脑里这种单向驱动很常见（一个区驱动另一个区，兴奋性神经元驱动抑制性神经元）。',
