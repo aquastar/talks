@@ -592,15 +592,30 @@ S.append(sec(0, 'Musical pleasure has a volume knob, and we know three of its wi
     ref(a('Salimpoor 2011', 'https://doi.org/10.1038/nn.2726'), a('Ferreri 2019', 'https://doi.org/10.1073/pnas.1811878116') + ': dopamine drugs move musical pleasure both ways', a('Mas-Herrero 2018', 'https://doi.org/10.1038/s41562-017-0241-z'), a('Mallik 2017', 'https://doi.org/10.1038/srep41952'), a('Putkinen 2025', 'https://doi.org/10.1007/s00259-025-07232-z')),
     'Click through the five steps, each click shows what was done. Salimpoor 2011: PET shows dopamine released at the emotional peak of music. Ferreri 2019, PNAS, 27 people, double blind, three sessions: levodopa raised pleasure and how much people would pay for music, risperidone lowered both. Mas-Herrero 2018: magnetic stimulation of left prefrontal cortex turned pleasure, skin conductance and willingness to pay up or down against sham. Mallik 2017: the opioid blocker naltrexone dulled emotional responses to music. Putkinen 2025: the first PET of mu opioid receptors during pleasurable music, binding tracked the number of chills (do not say music releases opioids, the direction needs the full paper). Every step read out with skin conductance or heart rate, signals this room records every day. Photos in the detail cards: PET scanner as before. Levodopa tablets: Sue Snell, Wellcome Collection, CC BY 4.0. TMS session: Adindva1, via Wikimedia Commons, CC BY-SA 4.0. Naltrexone: Mahamaya1, via Wikimedia Commons, CC BY-SA 3.0. PET brain slice: National Cancer Institute, public domain, a glucose PET shown for illustration, not the opioid tracer of the 2025 study.'))
 def _bodybars():
-    rows = [('Felt stress', 0.55), ('Heart rate', 0.46), ('Hormones', 0.35), ('Blood pressure', 0.34)]
-    g, h = hbars([(l, v, l == 'Heart rate', f'd = {v:.2f}') for l, v in rows], 0.7, w=360, lab_w=200, bh=38, gap=18, top=40)
-    return svgfig(640, h, T(200, 24, 'effect of music on stress, 104 RCTs', 17, MUT) + g, 600)
-S.append(sec(2, 'The body reads music too: heart rate is its clearest signal',
+    from math import erf, sqrt
+    pct = lambda d: round(50 * (1 + erf(d / sqrt(2))))
+    x0, W = 190, 360
+    X = lambda p: x0 + (p - 50) / 30 * W
+    g = ''
+    for p_ in (60, 70, 80):
+        g += f'<line x1="{X(p_):.0f}" y1="40" x2="{X(p_):.0f}" y2="330" stroke="#D7D2CB" stroke-width="1.5" stroke-dasharray="4 4"/>' + T(X(p_), 30, f'{p_}%', 16, MUT, 'middle')
+    g += f'<line x1="{x0}" y1="40" x2="{x0}" y2="330" stroke="#1F1E1B" stroke-width="1.5"/>' + T(x0, 30, '50%', 16, INK, 'middle', 600)
+    def bar(y, lab, d, col, bold):
+        p_ = pct(d)
+        return (T(x0 - 12, y + 7, lab, 20, INK if bold else MUT, 'end', 600 if bold else 400)
+                + f'<rect x="{x0}" y="{y - 15}" width="{X(p_) - x0:.0f}" height="30" rx="2" fill="{col}"/>' + T(X(p_) + 10, y + 7, f'{p_}%', 19, INK, 'start', 600 if bold else 400))
+    g += T(0, 72, 'How it feels', 15, MUT, 'start', 600) + bar(100, 'Felt stress', 0.55, '#ACA39A', False)
+    g += T(0, 160, 'The body', 15, ACC, 'start', 600)
+    g += bar(190, 'Heart rate', 0.46, ACC, True) + bar(240, 'Hormones', 0.35, SLATE, False) + bar(290, 'Blood pressure', 0.34, SLATE, False)
+    g += T(x0 + W / 2, 362, 'average listener calmer than this share of people without music', 15, MUT, 'middle')
+    return svgfig(600, 372, g, 580)
+S.append(sec(2, 'The body reads music too, and heart rate shows it best',
     two(_bodybars(), line('Faster tempo raises breathing, blood pressure and heart rate.', 21, INK, 0)
         + line('In a 2 minute silence, all three drop below the starting level.', 21, INK, 12)
-        + line('A wristband can record it.', 21, MUT, 12) + '<img src="figs/photo_wearable.jpg" alt="A heart rate band on a wrist" style="height:220px;border-radius:4px;margin-top:14px">', lw=600),
-    ref(a('de Witte et al., Health Psychol Rev 2020', 'https://doi.org/10.1080/17437199.2019.1627897') + ': 104 RCTs, 9,617 people, music lowers physiological and felt stress', a('Bernardi et al., Heart 2006', 'https://doi.org/10.1136/hrt.2005.064600') + ': tempo drives breathing and heart rate, silence drops them below baseline'),
-    'Read is not only electrodes on the brain. de Witte and colleagues 2020 pooled 104 randomized trials and 9,617 people: music lowers stress, and the largest body signal is heart rate, effect size 0.46, blood pressure 0.34, hormones 0.35, felt stress 0.55. Bernardi 2006, 12 musicians and 12 controls: faster music raises breathing, blood pressure and heart rate, and a 2 minute silence drops them below the starting level. The most relaxing moment was the silence. A wristband reads this. Photo: PamD, Wikimedia Commons, CC BY-SA 4.0.'))
+        + '<div style="display:flex;gap:16px;align-items:center;margin-top:14px"><img src="figs/photo_wearable.jpg" alt="A heart rate band on a wrist" style="height:280px;width:200px;object-fit:cover;border-radius:4px;margin:0">'
+        + '<p style="font-family:et-book,Georgia,serif;font-size:21px;color:#5F5D50;line-height:1.35;margin:0;text-align:left">A wristband records it, all day, outside the lab.</p></div>', lw=600),
+    ref(a('de Witte et al., Health Psychol Rev 2020', 'https://doi.org/10.1080/17437199.2019.1627897') + ': 104 RCTs, music lowers body and felt stress', a('Bernardi et al., Heart 2006', 'https://doi.org/10.1136/hrt.2005.064600') + ': tempo drives heart rate, silence drops it below baseline'),
+    'Read is not only electrodes on the brain. The bars turn each effect size into the share of people without music that the average listener beat, 50 percent means no effect: felt stress 0.55 becomes 71 percent, heart rate 0.46 becomes 68, hormones 0.35 becomes 64, blood pressure 0.34 becomes 63. Felt stress is a questionnaire, so it sits apart, among body signals heart rate shows it best. de Witte and colleagues 2020 pooled 104 randomized trials and 9,617 people: music lowers stress, and the largest body signal is heart rate, effect size 0.46, blood pressure 0.34, hormones 0.35, felt stress 0.55. Bernardi 2006, 12 musicians and 12 controls: faster music raises breathing, blood pressure and heart rate, and a 2 minute silence drops them below the starting level. The most relaxing moment was the silence. A wristband reads this. Photo: PamD, Wikimedia Commons, CC BY-SA 4.0.'))
 def _saddle():
     g = ''
     N = 9
