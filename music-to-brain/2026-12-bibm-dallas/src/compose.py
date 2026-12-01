@@ -648,13 +648,18 @@ def _saddle():
             g += f'<rect x="{80 + i * 34}" y="{20 + (N - 1 - j) * 34}" width="34" height="34" fill="{ACC}" fill-opacity="{0.08 + 0.8 * v:.2f}"/>'
     g += T(233, 350, 'uncertainty before the chord', 17, MUT, 'middle') + f'<text x="40" y="173" font-size="17" fill="{MUT}" text-anchor="middle" transform="rotate(-90 40 173)" font-family="et-book,Georgia,serif">surprise of the chord</text>'
     g += T(233, 375, 'schematic of the paper\'s result, darker = more pleasure', 15, MUT, 'middle')
+    g += T(80, 340, 'low', 14, MUT, 'start') + T(386, 340, 'high', 14, MUT, 'end') + T(70, 326, 'low', 14, MUT, 'end') + T(70, 32, 'high', 14, MUT, 'end')
+    g += f'<circle cx="104" cy="44" r="16" fill="#fff"/>' + T(104, 50, '1', 18, ACC, 'middle', 700)
+    g += f'<circle cx="362" cy="302" r="16" fill="#fff"/>' + T(362, 308, '2', 18, ACC, 'middle', 700)
     return svgfig(420, 390, g, 400)
 S.append(sec(3, 'Pleasure peaks where surprise meets certainty',
     two(_saddle(), line('80,000 chords from Billboard pop songs, each scored by a model for uncertainty and surprise.', 21, INK, 0)
         + line('Liked most: a surprise when you felt sure, or a sure chord when you felt lost.', 21, INK, 12)
-        + line('The same two numbers a music generator computes for every note.', 21, MUT, 12), lw=420),
+        + '<div style="margin-top:16px">' + btn('1 · sure, then surprised', 'pleasure_sure_surprise.mp3', 'plz1') + '<br>' + btn('2 · lost, then sure', 'pleasure_lost_sure.mp3', 'plz2') + '</div>'
+        + line('Chords synthesized for this talk, one for each dark corner.', 16, MUT, 6)
+        + line('The same two numbers a music generator computes for every note.', 21, MUT, 14), lw=420),
     ref(a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067') + ': pleasure depends on the interaction of uncertainty and surprise, tracked in amygdala, hippocampus and auditory cortex'),
-    'Cheung and colleagues 2019: a statistical model scored 80,000 chords from Billboard songs for uncertainty, how unsure you are before the chord, and surprise, how unexpected the chord is. Pleasure was highest in two corners: low uncertainty with high surprise, and high uncertainty with low surprise. Amygdala, hippocampus and auditory cortex tracked this interaction. The heat map is a schematic of the finding, not the data. Bridge: where do these numbers come from? From a model of which note follows which.'))
+    'Play both. 1, sure then surprised: a clear C major progression, and where the ear expects the return home after G7, an A flat major chord arrives instead. 2, lost then sure: diminished and augmented chords that hide the key, then a plain G7 to C. Both synthesized for the talk on the paper\'s principle, not the paper\'s stimuli. Cheung and colleagues 2019: a statistical model scored 80,000 chords from Billboard songs for uncertainty, how unsure you are before the chord, and surprise, how unexpected the chord is. Pleasure was highest in two corners: low uncertainty with high surprise, and high uncertainty with low surprise. Amygdala, hippocampus and auditory cortex tracked this interaction. The heat map is a schematic of the finding, not the data. Bridge: where do these numbers come from? From a model of which note follows which.'))
 S.append(sec(4, 'A metronome hidden in music made patients walk faster, and it lasted',
     two('<div style="display:flex;gap:10px">' + img('gait_rehab.jpg', 200, 'Gait training') + img('metronome.jpg', 130, 'A mechanical metronome') + '</div>',
         btn('a metronome at 72 beats per minute', 'metronome_72bpm.mp3', 'met')
