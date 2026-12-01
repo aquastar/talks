@@ -288,21 +288,30 @@ B_STRICT = bslide('Under the strict test, everything scores 0.48 to 0.64', SVG(g
 
 # 12. Koopman as a plug-in
 g = ''
-g += T(0, 14, 'SeizeIT2, 73 patients. Each system averages calibrated scores, no fitted weights.', 15, 400, INK2)
-rows = [('CNN alone', 0.560, AXIS, False), ('CNN + foundation model + same feature, no Koopman', 0.571, AXIS, False),
-        ('CNN + foundation model + band power', 0.587, AXIS, False), ('CNN + foundation model + Koopman feature', 0.594, ACC, True)]
+CARDS13 = [('2D CNN', 'reads a spectrogram of each 10 s clip', 'after Truong et al. 2018', False),
+           ('EEG foundation model', 'CBraMod, ICLR 2025, state of the art', 'pretrained on public EEG, kept frozen', False),
+           ('Band power', 'how strong each rhythm is, 6 bands', 'delta to high gamma, the classic feature', False),
+           ('Koopman feature: DMD', 'top eigenvalue of K fit to 30 min', 'of band power. Not KSNet', True)]
+for k, (a_, b_, c_, hot) in enumerate(CARDS13):
+    x = k * 285
+    g += R(x, 0, 268, 96, TINT if hot else GROUP, 3, 'fill-opacity="0.55"' if hot else '') + R(x, 0, 5, 96, ACC if hot else AXIS, 0)
+    g += T(x + 16, 30, a_, 18, 600, ACC_T if hot else INK) + T(x + 16, 56, b_, 14.5, 400, INK) + T(x + 16, 78, c_, 14.5, 400, INK2)
+g += T(0, 134, 'SeizeIT2, 73 patients, strict test. Scores are averaged, no weights fitted.', 15, 400, INK2)
+rows = [('2D CNN alone', 0.560, AXIS, False), ('2D CNN + foundation model + band power', 0.587, AXIS, False),
+        ('2D CNN + foundation model + same feature, no K', 0.571, AXIS, False), ('2D CNN + foundation model + DMD feature', 0.594, ACC, True)]
 for k, (lab, v, col, b) in enumerate(rows):
-    inner = hbar(0, 40 + k * 50, lab, f'{v:.3f}', 0.45, 0.65, 330, col, b, lw=420, val=v)
-    g += F(1, inner) if k == 3 else inner
-g += axis_ticks(420, 40 + 4 * 50 + 4, 330, 0.45, 0.65, [0.45, 0.5, 0.55, 0.6, 0.65], label='calibrated AUC')
-g += F(2, bignum(890, 80, '+0.023', 'over the identical feature', 'built without Koopman'))
-g += F(2, T(890, 176, '90% CI +0.004 to +0.041', 14.5, 400, INK2) + T(890, 198, 'Holm p 0.046, preregistered', 14.5, 400, INK2)
-       + T(890, 220, 'on fake seizures: −0.020', 14.5, 400, INK2))
-g += F(3, keybox(0, 400, 1120, f'Koopman does not need to win alone: it {kw("adds")} to a CNN and a foundation model'))
-slide('As a plug-in, the Koopman feature still adds | Added to a CNN and a foundation model', SVG(g), mark='Where Koopman helps', status='prog',
+    inner = hbar(0, 150 + k * 40, lab, f'{v:.3f}', 0.45, 0.65, 300, col, b, lw=400, val=v, h=24, size=16)
+    g += F(0, inner) if k == 3 else inner
+g += axis_ticks(400, 150 + 4 * 40 + 2, 300, 0.45, 0.65, [0.45, 0.5, 0.55, 0.6, 0.65], label='calibrated AUC')
+g += F(1, bignum(860, 190, '+0.023', 'from fitting K itself', 'same input, same windows') + T(860, 290, '90% CI +0.004 to +0.041, preregistered', 14.5, 400, INK2))
+g += F(2, keybox(0, 400, 1120, f'DMD does not need to win alone: it {kw("adds")} to a CNN and a foundation model'))
+slide('As a plug-in, the Koopman feature still adds | Added to a 2D CNN and an EEG foundation model', SVG(g), mark='Where Koopman helps', status='prog',
       ref='Our round 11, preregistered, development set (these patients were seen in earlier rounds)',
-      notes=withbg('So we stopped asking Koopman to win alone. Each system averages calibrated scores, nothing to fit. The Koopman feature is the leading DMD eigenvalue of band power, relative to the same patient two hours earlier. Click: added to CNN plus foundation model, 0.594. Click: against the identical feature without Koopman, plus 0.023, interval above zero, Holm p 0.046, preregistered, and it does worse on fake seizures, as it should. Caveat: these patients were seen in earlier rounds. Click.',
-      ['四个组件是什么（他问过）：(1) CNN：Truong 2018 风格，把每个 10 秒片段做对数短时傅里叶谱图（1 秒窗，1 到 128 Hz，去掉工频），输入一个小的 2D CNN，每个病人单独训练，每个 walk forward 窗口重训一次。它是已发表方法里在严格测试下最强的。(2) foundation model：CBraMod（ICLR 2025），在大规模公开脑电 TUEG 上预训练，我们冻结不动，每个片段取 400 维嵌入，再给每个病人训练一个 L1 逻辑回归。(3) band power：6 个频带的对数功率取通道中位数，加上“在本次录音里的时间”，每个病人一个逻辑回归，再叠加一个只用其他病人训练的先验（xstack）。(4) Koopman 特征：见下一条。',
+      notes=withbg('Four ingredients. A 2D CNN that reads a spectrogram of each clip. An EEG foundation model, CBraMod from ICLR 2025, the current state of the art, which we keep frozen. Band power, how strong each brain rhythm is. And our Koopman feature. To be clear, this is plain DMD, not KSNet: fit K to the last 30 minutes of band power and take its top eigenvalue. Each system averages calibrated scores, nothing to fit. Click: add the DMD feature to the CNN and the foundation model, 0.594. Compare it with the same input and the same windows but no K, 0.571. Click: fitting K adds 0.023, preregistered. Click: DMD does not need to win alone. Under the strict test, it is the operator, not the learned coordinates, that helps.',
+      ['每个病人怎么训练（他问过）：以 CNN 为例。一个病人的录音按时间排好。第 1 次发作之前什么都不做。到第 2 次发作时，用第 2 次发作之前的全部数据训练一个模型，然后用它给第 2 次到第 3 次发作之间的每个片段打分。到第 3 次发作时，用第 3 次之前的全部数据重新训练，再给第 3 次到第 4 次之间打分。以此类推。所以是每发作一次就重训一次，每个病人有好几个模型。所有方法都用同样的切分。',
+       '数据怎么接进去：每个 10 秒片段是一个样本。2D CNN 输入这个片段的频谱图（每个通道一张，1 到 128 Hz）。foundation model 输入原始脑电（重采样到 200 Hz），输出 400 维向量，上面接逻辑回归。band power 是每个片段 6 个数（各通道取中位数）。DMD 特征看过去 30 分钟的 band power 序列，每个片段得到主特征值的持续度和频率两个数。',
+       'band power 是什么（他问过）：把脑电分成 6 个频率段（0.5 到 4 Hz delta、4 到 8 theta、8 到 13 alpha、13 到 30 beta、30 到 55 低 gamma、65 到 110 高 gamma），算每段的平均功率再取对数，也就是每种节律有多强。脑电里最经典、最常用的特征。',
+       '四个组件是什么（他问过）：(1) CNN：Truong 2018 风格，把每个 10 秒片段做对数短时傅里叶谱图（1 秒窗，1 到 128 Hz，去掉工频），输入一个小的 2D CNN，每个病人单独训练，每个 walk forward 窗口重训一次。它是已发表方法里在严格测试下最强的。(2) foundation model：CBraMod（ICLR 2025），在大规模公开脑电 TUEG 上预训练，我们冻结不动，每个片段取 400 维嵌入，再给每个病人训练一个 L1 逻辑回归。(3) band power：6 个频带的对数功率取通道中位数，加上“在本次录音里的时间”，每个病人一个逻辑回归，再叠加一个只用其他病人训练的先验（xstack）。(4) Koopman 特征：见下一条。',
        '我们的 Koopman 在哪儿（他问过）：这里的 Koopman 特征不是 KSNet，是更简单的 DMD。取过去 30 分钟的频带功率轨迹（PCA 到 8 维），拟合一个线性算子，取主特征值的持续度和频率，再和这个病人 2 小时前到 40 分钟前的值比较（相对变化）。它替换上面 band power 模型里的一部分进入组合。KSNet 那种深度版本我们也试过：用 foundation model 的嵌入当坐标再做 DMD（相当于学出来的坐标），比对照低 0.010，判死。这一点被问到要老实说。',
        'same feature, no Koopman（对照）：管道完全一样，同样 30 分钟窗口、同样和 2 小时前比较，只是不拟合算子、不取特征值，直接用频带功率的主成分。Koopman 行减对照行就是“算子本身”的贡献，+0.023。',
        '组合方式：每个组件先在留出数据上校准成百分位分数，然后简单平均，不训练任何权重，避免过拟合。',
