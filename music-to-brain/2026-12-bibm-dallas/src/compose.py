@@ -452,10 +452,10 @@ S.append(sec(4, 'Close the loop: the brain\'s response chooses the next phrase',
 S.append(oldk('One day a music therapy could read like a prescription', 4))
 S.append(colk('Our plan: a graph from inside MusicGen', 4))
 S.append(sec(4, 'Three experiments you could run next month with these stimuli',
-    row(card('EEG lab', '3 orders', 'of the same notes. Fit your own TRF. ' + btn('play', 'fe_order1.mp3', 'x1'), w=300),
+    row(ptile('eeg_experiment.jpg', 'An EEG experiment', w=300, h=130), ptile('photo_wearable.jpg', 'A heart rate band', w=300, h=130), ptile('older_adults_choir.jpg', 'Older adults singing', w=300, h=130), top=0)
+    + row(card('EEG lab', '3 orders', 'of the same notes. Fit your own TRF. ' + btn('play', 'fe_order1.mp3', 'x1'), w=300),
         card('ECG or wearables lab', '3 tempi', 'same seed. Heart rate and skin conductance. ' + btn('play', 'mg_tempo_fast.mp3', 'x2'), w=300),
         card('Clinical team', 'log the dial', 'record the settings of whatever music you already play', w=300), top=20)
-    + mapfig('write').replace('max-width:100%', 'max-width:100%;max-height:230px', 1)
     + keybox('Stimuli, settings and code are ' + kw('open') + '. Take them.', None, '.2em'),
     '', 'The ask, made concrete, and the map once more with Write lit. An EEG lab can run the three orders tomorrow. A wearables lab can run the three tempi. A clinical team can start by logging what was played, so trials stop being playlists.'))
 
@@ -486,9 +486,11 @@ def _forest():
         g += f'<rect x="{X(v) - 8:.0f}" y="{y - 8}" width="16" height="16" fill="{ACC if hl else SLATE}"/>' + T(X(v) + (16 if v > -0.1 else -14), y - 14, ('no difference' if v == 0 else f'{v:.2f}'), 17, INK, 'start' if v > -0.1 else 'end')
     return svgfig(1000, 370, g, 900)
 S.append(sec(1, 'Music lowers pain after surgery, even when the patient is asleep',
-    _forest() + keybox('Yet in both meta analyses, ' + kw('which music') + ' was played barely mattered.', None, '.2em'),
+    '<div style="display:flex;gap:16px;align-items:center">' + img('photo_hospital_headphones.jpg', 300, 'Hospital ward around 1926, patients on headphones').replace('max-height:340px', 'height:330px') + '<div style="flex:1">' + _forest() + '</div></div>'
+    + '<p style="font-family:et-book,Georgia,serif;font-size:15px;color:#5F5D50;margin:2px 0 0 4px;text-align:left">Hospital radio on headphones, Berlin, about 1926</p>'
+    + keybox('Yet in both meta analyses, ' + kw('which music') + ' was played barely mattered.', None, '.2em'),
     ref(a('Hole et al., Lancet 2015', 'https://doi.org/10.1016/S0140-6736(15)60169-6') + ': 73 RCTs, music reduces postoperative pain, anxiety and analgesic use', a('Kühlmann et al., Br J Surg 2018', 'https://doi.org/10.1002/bjs.10853') + ': 92 RCTs, 7,385 patients, effect holds under general anesthesia'),
-    'The strongest evidence in all of music medicine. Hole and colleagues, Lancet 2015, 73 randomized trials: music lowers pain after surgery, standardized mean difference minus 0.77, anxiety minus 0.68, painkiller use minus 0.37, and patients were more satisfied, but days in hospital did not change. Kuhlmann 2018, 92 trials and 7,385 patients: the effect on pain holds even under general anesthesia, minus 0.41, when the patient cannot consciously listen. Then the catch, on the box: neither meta analysis found that the choice of music, or its timing, mattered. So we do not know what the active ingredient is. Effect sizes are in standard deviation units, a dash means no confidence interval shown here.'))
+    'The strongest evidence in all of music medicine. Hole and colleagues, Lancet 2015, 73 randomized trials: music lowers pain after surgery, standardized mean difference minus 0.77, anxiety minus 0.68, painkiller use minus 0.37, and patients were more satisfied, but days in hospital did not change. Kuhlmann 2018, 92 trials and 7,385 patients: the effect on pain holds even under general anesthesia, minus 0.41, when the patient cannot consciously listen. Then the catch, on the box: neither meta analysis found that the choice of music, or its timing, mattered. So we do not know what the active ingredient is. Effect sizes are in standard deviation units, a dash means no confidence interval shown here. The photo: patients on hospital radio headphones in Berlin around 1926, music for patients is a century old. Photo: unknown photographer, DGPT collection, Wikimedia Commons, CC BY-SA 4.0.'))
 def _pairs():
     import math
     rows = [('Tinnitus, notched music', 16, True, 100, False), ('Autism, music therapy', 51, True, 364, False),
@@ -546,9 +548,9 @@ def _bodybars():
 S.append(sec(2, 'The body reads music too: heart rate is its clearest signal',
     two(_bodybars(), line('Faster tempo raises breathing, blood pressure and heart rate.', 21, INK, 0)
         + line('In a 2 minute silence, all three drop below the starting level.', 21, INK, 12)
-        + line('A wristband can record it.', 21, MUT, 12), lw=600),
+        + line('A wristband can record it.', 21, MUT, 12) + '<img src="figs/photo_wearable.jpg" alt="A heart rate band on a wrist" style="height:220px;border-radius:4px;margin-top:14px">', lw=600),
     ref(a('de Witte et al., Health Psychol Rev 2020', 'https://doi.org/10.1080/17437199.2019.1627897') + ': 104 RCTs, 9,617 people, music lowers physiological and felt stress', a('Bernardi et al., Heart 2006', 'https://doi.org/10.1136/hrt.2005.064600') + ': tempo drives breathing and heart rate, silence drops them below baseline'),
-    'Read is not only electrodes on the brain. de Witte and colleagues 2020 pooled 104 randomized trials and 9,617 people: music lowers stress, and the largest body signal is heart rate, effect size 0.46, blood pressure 0.34, hormones 0.35, felt stress 0.55. Bernardi 2006, 12 musicians and 12 controls: faster music raises breathing, blood pressure and heart rate, and a 2 minute silence drops them below the starting level. The most relaxing moment was the silence. A wristband reads this.'))
+    'Read is not only electrodes on the brain. de Witte and colleagues 2020 pooled 104 randomized trials and 9,617 people: music lowers stress, and the largest body signal is heart rate, effect size 0.46, blood pressure 0.34, hormones 0.35, felt stress 0.55. Bernardi 2006, 12 musicians and 12 controls: faster music raises breathing, blood pressure and heart rate, and a 2 minute silence drops them below the starting level. The most relaxing moment was the silence. A wristband reads this. Photo: PamD, Wikimedia Commons, CC BY-SA 4.0.'))
 def _saddle():
     g = ''
     N = 9
