@@ -401,9 +401,9 @@ SLIDES[:] = [pg(x, f'{k + 1} / {NMAIN}') for k, x in enumerate(SLIDES)]
 def attach(idx, *bs):
     bs = [pg(b, f'Backup {idx + 1}.{j + 1}') for j, b in enumerate(bs)]
     SLIDES[idx] = '<section>' + SLIDES[idx] + ''.join(bs) + '</section>'
-attach(7, B_SPEC, B_MODES)  # KSNet method: paper figures below it
-attach(10, B_LADDER)
-attach(14, B_HUP)
+attach(8, B_SPEC, B_MODES)  # KSNet method: paper figures below it
+attach(11, B_LADDER)
+attach(15, B_HUP)
 
 # ---------------- page ----------------
 FONTS = ''.join(f'@font-face{{font-family:"et-book";src:url(figs/fonts/{f}) format("woff");font-weight:{w};font-style:{s};font-display:swap}}'
