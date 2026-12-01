@@ -234,6 +234,7 @@ slide('From a segment split to forecasting each patient’s future | The new stu
       ['这页想干什么（他问过）：承上启下，也是新研究设计的起点。上一页论文结果是片段划分，最后点出论文自己的 LOPO 0.48 和 0.57。这页说明我们论文之后换了问题：从片段划分换成按病人、按时间往前预测。理由两条：片段划分会作弊（不看脑电的时钟 0.98），而且真实的预警设备就是对一个病人、用他过去的数据预测他下一次发作。',
        '上面一行（论文的做法）：一个病人的录音切成很多片段，随机分到训练和测试（白框橙边是测试片段）。测试片段两边几乎都是训练片段，来自同一小时。所以只用“几点钟、在文件里的位置”两个数、完全不看脑电的最近邻模型，CHB-MIT 上 AUC 0.981（SIENA 0.883），比论文 KSNet 的 0.87 还高。',
        '下面一行（新做法）：按病人分别建模，在同一个病人内部按时间顺序，只用“现在”之前的数据训练，预测之后的发作，每次发作后重新拟合（walk forward）。同一个时钟模型掉到 0.564。所有方法（频带功率、CNN、基础模型 CBraMod、Koopman）在三个数据集上都在 0.48 到 0.64 之间，没有处处最好的方法。具体表格在这页下面的备用页。',
+       '是不是每个病人一个模型（他问过）：是，而且不止一个。每个病人在自己的时间线上 walk forward，每次发作后用到目前为止的数据重新训练，所以一个病人有好几个模型（每个窗口一个）。第一次发作之前没法训练，所以至少要有 2 次相隔 4 小时以上的发作才能评估。CNN 每个病人每个窗口都在 GPU 上重训。foundation model 是共享的冻结编码器，每个病人只训练上面一个小的逻辑回归。我们的特征模型额外叠加一个只用其他病人训练的先验，但从不使用测试病人的未来数据。代价：发作少的病人训练数据很少，这正是第 14 页“发作越少，Koopman 帮助越大”的背景。',
        '为什么不是 LOPO（留一个病人出去）：我们也试过跨病人，无模型特征 LOPO 只有 0.53，而且光凭特征就能 42% 认出是哪个病人（随机 4%），说明病人之间差异太大。真实设备也是为每个病人单独校准的，所以选了病人内部按时间预测。',
        '底部那行规则：发作至少相隔 4 小时才算独立发作（避免一串发作被算多次），预警窗口在发作前 5 到 35 分钟（SPH 5 分钟，SOP 30 分钟），校准用留出数据，最后加假发作时间检验（Andrzejak 2003）：把发作时间整天平移，真的预测器在假时间上应该变差，靠昼夜节律的模型不会变差。',
        '图里的片段是示意，不是真实数据。数字都是论文之后的跟进实验，不在论文里，标了 In progress。备用页：逐步变严的表、时钟模拟、假发作时间抓出的三个捷径、严格测试完整表。']))
@@ -287,20 +288,34 @@ B_STRICT = bslide('Under the strict test, everything scores 0.48 to 0.64', SVG(g
 
 # 12. Koopman as a plug-in
 g = ''
-g += T(0, 14, 'SeizeIT2, 73 patients. Each system averages calibrated scores, no fitted weights.', 15, 400, INK2)
-rows = [('CNN alone', 0.560, AXIS, False), ('CNN + foundation model + control feature', 0.571, AXIS, False),
-        ('CNN + foundation model + band power', 0.587, AXIS, False), ('CNN + foundation model + Koopman', 0.594, ACC, True)]
+CARDS13 = [('2D CNN', 'reads a spectrogram of each 10 s clip', 'after Truong et al. 2018', False),
+           ('EEG foundation model', 'CBraMod, ICLR 2025, state of the art', 'pretrained on public EEG, kept frozen', False),
+           ('Band power', 'EEG power in 6 frequency bands', 'e.g. alpha = power at 8 to 13 Hz', False),
+           ('Koopman feature: DMD', 'top eigenvalue of K fit to 30 min', 'of band power. Not KSNet', True)]
+for k, (a_, b_, c_, hot) in enumerate(CARDS13):
+    x = k * 285
+    g += R(x, 0, 268, 96, TINT if hot else GROUP, 3, 'fill-opacity="0.55"' if hot else '') + R(x, 0, 5, 96, ACC if hot else AXIS, 0)
+    g += T(x + 16, 30, a_, 18, 600, ACC_T if hot else INK) + T(x + 16, 56, b_, 14.5, 400, INK) + T(x + 16, 78, c_, 14.5, 400, INK2)
+g += T(0, 134, 'SeizeIT2, 73 patients, strict test. Scores are averaged, no weights fitted.', 15, 400, INK2)
+rows = [('2D CNN alone', 0.560, AXIS, False), ('2D CNN + foundation model + band power', 0.587, AXIS, False),
+        ('2D CNN + foundation model + same feature, no K', 0.571, AXIS, False), ('2D CNN + foundation model + DMD feature', 0.594, ACC, True)]
 for k, (lab, v, col, b) in enumerate(rows):
-    inner = hbar(0, 40 + k * 50, lab, f'{v:.3f}', 0.45, 0.65, 330, col, b, lw=420, val=v)
-    g += F(1, inner) if k == 3 else inner
-g += axis_ticks(420, 40 + 4 * 50 + 4, 330, 0.45, 0.65, [0.45, 0.5, 0.55, 0.6, 0.65], label='calibrated AUC')
-g += F(2, bignum(890, 80, '+0.023', 'over the identical feature', 'built without Koopman'))
-g += F(2, T(890, 176, '90% CI +0.004 to +0.041', 14.5, 400, INK2) + T(890, 198, 'Holm p 0.046, preregistered', 14.5, 400, INK2)
-       + T(890, 220, 'on fake seizures: −0.020', 14.5, 400, INK2))
-g += F(3, keybox(0, 400, 1120, f'Koopman does not need to win alone: it {kw("adds")} to a CNN and a foundation model'))
-slide('As a plug-in, the Koopman feature still adds | Added to a CNN and a foundation model', SVG(g), mark='Where Koopman helps', status='prog',
+    inner = hbar(0, 150 + k * 40, lab, f'{v:.3f}', 0.45, 0.65, 300, col, b, lw=400, val=v, h=24, size=16)
+    g += F(0, inner) if k == 3 else inner
+g += axis_ticks(400, 150 + 4 * 40 + 2, 300, 0.45, 0.65, [0.45, 0.5, 0.55, 0.6, 0.65], label='calibrated AUC')
+g += F(1, bignum(860, 190, '+2.3%', 'AUC from fitting K itself', '0.571 to 0.594, same input') + T(860, 290, '90% CI +0.4% to +4.1%, preregistered', 14.5, 400, INK2))
+g += F(2, keybox(0, 400, 1120, f'DMD does not need to win alone: it {kw("adds")} to a CNN and a foundation model'))
+slide('As a plug-in, the Koopman feature still adds | Added to a 2D CNN and an EEG foundation model', SVG(g), mark='Where Koopman helps', status='prog',
       ref='Our round 11, preregistered, development set (these patients were seen in earlier rounds)',
-      notes='So we stopped asking Koopman to win alone. Each system averages calibrated scores, nothing to fit. The Koopman feature is the leading DMD eigenvalue of band power, relative to the same patient two hours earlier. Click: added to CNN plus foundation model, 0.594. Click: against the identical feature without Koopman, plus 0.023, interval above zero, Holm p 0.046, preregistered, and it does worse on fake seizures, as it should. Caveat: these patients were seen in earlier rounds. Click.')
+      notes=withbg('Four ingredients. A 2D CNN that reads a spectrogram of each clip. An EEG foundation model, CBraMod from ICLR 2025, the current state of the art, which we keep frozen. Band power, how strong each brain rhythm is. And our Koopman feature. To be clear, this is plain DMD, not KSNet: fit K to the last 30 minutes of band power and take its top eigenvalue. Each system averages calibrated scores, nothing to fit. Click: add the DMD feature to the CNN and the foundation model, 0.594. Compare it with the same input and the same windows but no K, 0.571. Click: fitting K adds 2.3 points of AUC, preregistered. Click: DMD does not need to win alone. Under the strict test, it is the operator, not the learned coordinates, that helps.',
+      ['每个病人怎么训练（他问过）：以 CNN 为例。一个病人的录音按时间排好。第 1 次发作之前什么都不做。到第 2 次发作时，用第 2 次发作之前的全部数据训练一个模型，然后用它给第 2 次到第 3 次发作之间的每个片段打分。到第 3 次发作时，用第 3 次之前的全部数据重新训练，再给第 3 次到第 4 次之间打分。以此类推。所以是每发作一次就重训一次，每个病人有好几个模型。所有方法都用同样的切分。',
+       '数据怎么接进去：每个 10 秒片段是一个样本。2D CNN 输入这个片段的频谱图（每个通道一张，1 到 128 Hz）。foundation model 输入原始脑电（重采样到 200 Hz），输出 400 维向量，上面接逻辑回归。band power 是每个片段 6 个数（各通道取中位数）。DMD 特征看过去 30 分钟的 band power 序列，每个片段得到主特征值的持续度和频率两个数。',
+       'band power 是什么（他问过）：把脑电分成 6 个频率段（0.5 到 4 Hz delta、4 到 8 theta、8 到 13 alpha、13 到 30 beta、30 到 55 低 gamma、65 到 110 高 gamma），算每段的平均功率再取对数，也就是每种节律有多强。脑电里最经典、最常用的特征。',
+       '四个组件是什么（他问过）：(1) CNN：Truong 2018 风格，把每个 10 秒片段做对数短时傅里叶谱图（1 秒窗，1 到 128 Hz，去掉工频），输入一个小的 2D CNN，每个病人单独训练，每个 walk forward 窗口重训一次。它是已发表方法里在严格测试下最强的。(2) foundation model：CBraMod（ICLR 2025），在大规模公开脑电 TUEG 上预训练，我们冻结不动，每个片段取 400 维嵌入，再给每个病人训练一个 L1 逻辑回归。(3) band power：6 个频带的对数功率取通道中位数，加上“在本次录音里的时间”，每个病人一个逻辑回归，再叠加一个只用其他病人训练的先验（xstack）。(4) Koopman 特征：见下一条。',
+       '我们的 Koopman 在哪儿（他问过）：这里的 Koopman 特征不是 KSNet，是更简单的 DMD。取过去 30 分钟的频带功率轨迹（PCA 到 8 维），拟合一个线性算子，取主特征值的持续度和频率，再和这个病人 2 小时前到 40 分钟前的值比较（相对变化）。它替换上面 band power 模型里的一部分进入组合。KSNet 那种深度版本我们也试过：用 foundation model 的嵌入当坐标再做 DMD（相当于学出来的坐标），比对照低 0.010，判死。这一点被问到要老实说。',
+       'same feature, no Koopman（对照）：管道完全一样，同样 30 分钟窗口、同样和 2 小时前比较，只是不拟合算子、不取特征值，直接用频带功率的主成分。Koopman 行减对照行就是“算子本身”的贡献，+0.023。',
+       '组合方式：每个组件先在留出数据上校准成百分位分数，然后简单平均，不训练任何权重，避免过拟合。',
+       '老实的限制：在 SeizeIT2 上 Koopman 特征单独就有 0.621，比这个大组合 0.594 还高，CNN 和 foundation model 在这里反而拖后腿。所以能说的是“Koopman 加进去有帮助”，不能说“大组合是最好的系统”。这些病人在前几轮用过，是开发集，独立确认要等 TUSZ。']))
 
 # 13. few labels
 g = ''
@@ -325,13 +340,15 @@ g = ''
 g += IMG(0, 0, 76, 76, 'figs/people/marten-scheffer.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['scheffer'], 2) if Q['books'].get('scheffer') else '')
 g += quote(176, 22, Q['scheffer']['lines'], Q['scheffer']['who'], 17.5)
 g += F(0, quote(712, 128, Q['maturana']['lines'], Q['maturana']['who'], 17) + quote(712, 190, Q['wilkat']['lines'], Q['wilkat']['who'], 17))
-g += F(1, L(700, 250, 1120, 250, RULE) + T(700, 276, 'Ours, 120 scalp patients (SeizeIT2)', 16.5, 600, INK) + T(700, 298, 'last 10 min z = −0.13, fake seizures −0.10', 15.5, 400, INK))
-g += F(2, T(700, 334, 'Ours, 13 intracranial patients (SWEC)', 16.5, 600, INK) + T(700, 356, 'moves before onset, +0.27, but up', 15.5, 400, INK) + T(700, 376, 'in only 31% of patients', 15.5, 400, INK))
+g += F(1, L(700, 250, 1120, 250, RULE) + T(700, 276, 'Ours, 120 scalp patients (SeizeIT2)', 16.5, 600, INK) + T(700, 298, 'no rise before onset, same as at fake seizure times', 15.5, 400, INK))
+g += F(2, T(700, 334, 'Ours, 13 intracranial patients (SWEC)', 16.5, 600, INK) + T(700, 356, 'persistence rises before onset', 15.5, 400, INK) + T(700, 376, 'in only 31% of patients', 15.5, 400, INK))
 g += F(3, keybox(0, 410, 1120, f'No common tipping point. Changes are {kw("patient specific")}, and visible only inside the skull.'))
 slide('No common tipping point before seizures | The spectrum does not tip toward instability, at least not for everyone', SVG(g), mark='What the spectrum says',
       html_=demo('tip', 0, 100, 660, 300),
       ref=Q['scheffer']['ref'] + ' | Maturana et al., Nat. Commun. 2020 | Wilkat, Rings, Lehnertz, Chaos 2019',
-      notes='Back to the demo from the start, where nothing happened before onset. There is a famous reason to expect something. Scheffer and colleagues: before a tipping point, a system recovers slowly from small kicks. Watch the ball. Click: the valley flattens, kicks linger, and the leading eigenvalue creeps toward one. Maturana 2020 found it a reliable indicator in long intracranial recordings, Wilkat, Rings and Lehnertz found no evidence before 105 seizures. Click: in 120 scalp patients we see nothing beyond fake seizure times. Click: inside the skull the eigenvalue does move, but up in only a third of patients. Click: both camps may be right. Changes exist, they are individual.')
+      notes=withbg('Back to the demo from the start, where nothing happened before onset. There is a famous reason to expect something. Scheffer and colleagues: before a tipping point, a system recovers slowly from small kicks. Watch the ball. Click: the valley flattens, kicks linger, and the leading eigenvalue creeps toward one. Maturana 2020 found it a reliable indicator in long intracranial recordings, Wilkat, Rings and Lehnertz found no evidence before 105 seizures. Click: in 120 scalp patients we see nothing beyond fake seizure times. Click: inside the skull the eigenvalue does move, but up in only a third of patients. Click: both camps may be right. Changes exist, they are individual.',
+      ['动画是什么（他问过）：临界减速的示意，不是数据，也不是前面第 6 页单位圆里的特征值。小球代表系统状态，被随机推来推去。山谷深，推开后很快滚回，位置曲线抖得快。点击后山谷变浅，推开后很久才回来，曲线变得慢吞吞。对这条曲线拟合一个一步线性映射，它的特征值就是持续度，持续度从约 0.95 升到接近 1，减半所需步数从十几步变成几十步。理论（Scheffer）说系统崩溃前会这样，所以有人期待发作前持续度上升。',
+       '我们的结果：SeizeIT2 120 个头皮病人，发作前 10 分钟持续度没有上升，和假发作时间一样（z −0.13 对 −0.10）。SWEC 13 个颅内病人，发作前确实有变化（+0.27），但只有 31% 的病人是上升。结论：没有普遍的临界点，变化因人而异，这支持按病人建模。']))
 
 # 15. one family
 g = ''
@@ -344,31 +361,36 @@ for k, (src, a, b, c) in enumerate(fam):
     if k < 2:
         g += arrow(x + 300, 70, x + 366, 70)
 g += quote(28, 176, Q['li']['lines'], Q['li']['who'], 16.5)
-rows = [('line length, classic baseline', 0.790, 0.714), ('neural fragility, our rebuild', 0.806, 0.719), ('Koopman, delay embedding', 0.809, 0.729)]
-g += T(0, 262, 'Fragility code was not released. Our open rebuild:', 15, 400, INK2) + T(560, 262, 'HUP, 56 patients', 15.5, 600, INK, 'middle') + T(820, 262, 'external, 29 patients', 15.5, 600, INK, 'middle')
-for k, (lab, a, b) in enumerate(rows):
-    y = 278 + k * 36
-    g += T(400, y + 18, lab, 17, 400, INK, 'end')
-    g += F(0 if k < 2 else 1, T(560, y + 18, f'{a:.2f}', 19, 600 if k == 2 else 400, INK, 'middle') + T(820, y + 18, f'{b:.2f}', 19, 600 if k == 2 else 400, INK, 'middle'))
-g += T(960, 300, 'electrode level AUC', 14.5, 400, INK2) + T(960, 320, 'for the onset zone', 14.5, 400, INK2)
+g += T(0, 262, 'Finding the onset electrodes, 56 HUP patients (AUC). Fragility code was not released, so we rebuilt it.', 15, 400, INK2)
+for k, (a_, b_, v_, hot) in enumerate([('Line length', 'classic signal feature', '0.79', False), ('Neural fragility', 'our open rebuild of the DMD method', '0.81', False), ('Koopman, richer lift', 'delay embedding, then K', '0.81', True)]):
+    x = k * 380
+    card_ = R(x, 280, 360, 96, TINT if hot else GROUP, 3, 'fill-opacity="0.55"' if hot else '') + R(x, 280, 5, 96, ACC if hot else AXIS, 0)
+    card_ += T(x + 18, 314, a_, 18, 600, ACC_T if hot else INK) + T(x + 18, 340, b_, 14.5, 400, INK2) + T(x + 340, 352, v_, 36, 400, INK, 'end')
+    g += F(0 if k < 2 else 1, card_)
 g += F(2, keybox(0, 400, 1120, f'Richer lifts {kw("tie")} with fragility: the operator matters more than the observables'))
-slide('KSNet, neural fragility and DMD: one operator family | Useful beyond prediction, for finding where seizures start', SVG(g), mark='What the spectrum says',
+B_FAM = bslide('KSNet, neural fragility and DMD: one operator family', SVG(g),
       ref='Schmid, J. Fluid Mech. 2010 | Li et al., Nat. Neurosci. 2021 | OpenNeuro ds004100, ds003029',
-      notes='One connection I find useful. Dynamic mode decomposition, from fluid dynamics, fits a linear operator with the identity as observables. Neural fragility, Li and colleagues 2021, is windowed DMD on intracranial EEG and it localizes the seizure onset zone, in their data better than clinicians at predicting surgical failure. KSNet is the same operator with learned observables. Click: our open rebuild of fragility, 0.81 on 56 HUP patients against 0.79 for line length, and 0.72 on 29 external patients. Click: a richer Koopman lift, 0.81 and 0.73, a tie. Click: the operator does most of the work.')
+      notes=withbg('One connection I find useful. Dynamic mode decomposition, from fluid dynamics, fits a linear operator with the identity as observables. Neural fragility, Li and colleagues 2021, is windowed DMD on intracranial EEG and it localizes the seizure onset zone, in their data better than clinicians at predicting surgical failure. KSNet is the same operator with learned observables. Click: our open rebuild of fragility, 0.81 on 56 HUP patients against 0.79 for line length. Click: a richer Koopman lift, also 0.81, a tie. Click: the operator does most of the work.',
+      ['这页讲什么（他问过）：上排是谱系。DMD 是流体力学里最朴素的 Koopman 方法（坐标就是原始信号）。neural fragility（Li 等 2021, Nature Neuroscience）把滑动窗口 DMD 用在颅内脑电上，看哪个电极的 K 最“脆弱”（小扰动就会变得不稳定），以此定位发作起源区，引文说它预测手术失败比临床医生准。KSNet 是同一个算子，坐标是学出来的。',
+       '下排：任务换成找发作起源电极（电极级 AUC）。fragility 原代码没有公开，我们按论文开源重做。HUP 56 个病人：经典特征 line length 0.79，我们重做的 fragility 0.81，更丰富的 Koopman 提升（时延嵌入后再拟合 K）也是 0.81，打平。外部 29 个病人：0.71、0.72、0.73。结论和第 13 页一致：起作用的主要是算子，坐标换得更复杂收益很小。',
+       '如果时间紧，这页可以移到备用页，它和论文主线（预测）关系较弱。']))
 
 # 16. Trefethen: what eigenvalues miss
 g = ''
 g += IMG(0, 0, 76, 76, 'figs/people/lloyd-trefethen.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['trefethen'], 2) if Q['books'].get('trefethen') else '')
 g += quote(176, 18, Q['trefethen']['lines'], Q['trefethen']['who'], 16.5)
-g += F(0, T(700, 150, 'Both eigenvalues stay inside the circle.', 17, 600, INK) + T(700, 174, 'Couple the two modes and a kick', 16, 400, INK2)
-       + T(700, 196, 'first grows several times, then decays.', 16, 400, INK2))
-g += F(1, T(700, 250, 'An eigenvalue only feature, ours included,', 17, 600, INK) + T(700, 274, 'cannot see this. A seizure may start', 16, 400, INK2)
-       + T(700, 296, 'exactly this way.', 16, 400, INK2))
+g += F(0, T(700, 130, 'Two rhythms, each fading on its own.', 17, 600, INK) + T(700, 154, 'Now let the second one feed the first,', 16, 400, INK2)
+       + T(700, 176, 'like a draining tank pouring into another.', 16, 400, INK2) + T(700, 198, 'The lower tank first fills up, then drains.', 16, 400, INK2))
+g += F(1, T(700, 250, 'The eigenvalues do not change at all.', 17, 600, INK) + T(700, 274, 'A feature built on eigenvalues, ours included,', 16, 400, INK2)
+       + T(700, 296, 'cannot see this growth. A seizure may start this way.', 16, 400, INK2))
 g += F(2, keybox(0, 410, 1120, f'Open problem: features that see {kw("transient growth")}, not only eigenvalues'))
-slide('Every eigenvalue can decay while the signal still grows first', SVG(g), mark='Open',
+slide('Every rhythm fades, yet the signal can grow first', SVG(g), mark='Open',
       html_=demo('nonnormal', 0, 100, 660, 300),
       ref=Q['trefethen']['ref'] + ' | ' + Q['books'].get('tref_ref', 'Trefethen and Embree, Spectra and Pseudospectra, Princeton 2005'),
-      notes='One open problem I want to leave you with. Trefethen and colleagues showed in 1993 that eigenvalues can mislead. Here are two modes, both decaying, eigenvalues 0.92 and 0.85. Click: couple them, the eigenvalues do not move, yet a small kick first grows about five times and only then decays. Click: an eigenvalue only feature, including ours, is blind to this, and a seizure might start exactly this way. You can drag the slider. Click: features that see transient growth are open territory.')
+      notes=withbg('One open problem I want to leave you with. Trefethen and colleagues showed in 1993 that eigenvalues can mislead. Here are two modes, both decaying, eigenvalues 0.92 and 0.85. Click: couple them, the eigenvalues do not move, yet a small kick first grows about five times and only then decays. Click: an eigenvalue only feature, including ours, is blind to this, and a seizure might start exactly this way. You can drag the slider. Click: features that see transient growth are open territory.',
+      ['这页讲什么（他问过）：一个开放问题。两个模式的特征值都在圆内（0.92 和 0.85，持续度都小于 1，各自都在衰减）。如果两个模式之间有耦合（矩阵非正规，特征向量不正交），一个小扰动会先放大好几倍（图中约 4.8 倍）再衰减。拖动滑块改耦合强度，特征值完全不变，但峰值变了。所以只看特征值的方法（包括 KSNet 和第 13 页的 DMD 特征）看不到这种瞬时放大，而发作可能正是这样被触发的。出处 Trefethen 等 1993 Science，和 Trefethen 与 Embree 的书 Spectra and Pseudospectra。',
+       '耦合是什么（他问过）：一个节律的输出会推动另一个节律。数学上 x1 ← 0.92 x1 + c x2，x2 ← 0.85 x2。x2 自己在衰减，但每一步都往 x1 里“倒”一点，x1 一边自己衰减一边被灌入，开始时灌入比流失多，于是先涨后落。类比：两个都在漏水的桶，上面的桶往下面的桶倒水，下面的桶水位先升后降。c 就是倒水的多少（滑块）。c 改变时 K 的特征值仍然是 0.92 和 0.85（三角矩阵的特征值就是对角线），但峰值随 c 变大。这种 K 叫非正规矩阵，它的特征向量不正交。',
+       '用途：作为结尾前的未来方向，例如用伪谱或瞬时增长量做特征。这页没有我们自己的数据。']))
 
 # 17. close
 qr_svg = ''
@@ -429,6 +451,7 @@ def attach(idx, *bs):
 attach(9, B_SPEC, B_MODES)  # KSNet method: paper figures below it
 attach(11, B_LADDER, B_CLOCK, B_FAKE, B_STRICT)
 attach(13, B_HUP)
+attach(14, B_FAM)
 
 # ---------------- page ----------------
 FONTS = ''.join(f'@font-face{{font-family:"et-book";src:url(figs/fonts/{f}) format("woff");font-weight:{w};font-style:{s};font-display:swap}}'

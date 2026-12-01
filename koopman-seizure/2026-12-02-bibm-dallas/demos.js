@@ -258,7 +258,9 @@
       g.stroke();
       var bx = cx + Math.max(-2.3, Math.min(2.3, xv)) * sx, by = base - 0.5 * k * xv * xv * sy - 11;
       dot(g, bx, by, 11, C.acc);
-      txt(g, 'valley depth', cx, H - 30, 15, C.ink2, 'center'); txt(g, k > 0.5 ? 'deep: kicks fade fast' : 'shallow: kicks linger', cx, H - 10, 15, k > 0.5 ? C.ink2 : C.accT, 'center');
+      txt(g, 'Critical slowing down, a toy', 0, 22, 17, C.ink, 'left', 600);
+      txt(g, 'ball = state of the system, kicked at random', 0, 44, 14, C.ink2);
+      txt(g, k > 0.5 ? 'deep valley: it rolls back fast' : 'shallow valley: it rolls back slowly', cx, H - 22, 15, k > 0.5 ? C.ink2 : C.accT, 'center');
       // trace
       var x0 = 320, x1 = W - 10, mid = H / 2 - 20;
       line(g, x0, mid, x1, mid, C.rule, 1);
@@ -268,9 +270,10 @@
       // lag one autocorrelation = leading eigenvalue of the fitted linear map
       var n = xs.length, ac = 0;
       if (n > 50) { var m = 0, i; for (i = 0; i < n; i++) m += xs[i]; m /= n; var num = 0, den = 0; for (i = 1; i < n; i++) num += (xs[i] - m) * (xs[i - 1] - m); for (i = 0; i < n; i++) den += (xs[i] - m) * (xs[i] - m); ac = num / den; }
-      txt(g, 'leading eigenvalue of the fitted map', x0, 22, 15, C.ink2);
-      txt(g, 'λ = ' + ac.toFixed(2), x0, H - 22, 30, ac > 0.95 ? C.accT : C.ink, 'left', 600);
-      txt(g, 'theory: 1 − depth × dt = ' + (1 - k * dt).toFixed(2), x0 + 170, H - 26, 15, C.ink2);
+      txt(g, 'position of the ball over time', x0, 22, 15, C.ink2);
+      var acc = Math.max(0, Math.min(0.999, ac)), hl = acc > 0 ? Math.log(0.5) / Math.log(acc) : 0;
+      txt(g, 'persistence ' + acc.toFixed(2), x0, H - 40, 26, acc > 0.95 ? C.accT : C.ink, 'left', 600);
+      txt(g, 'a kick takes ' + Math.round(hl) + ' steps to fade by half', x0, H - 16, 15, C.ink2);
     }
     function loop() {
       if (!on) return;
@@ -292,7 +295,7 @@
       g.clearRect(0, 0, W, H);
       var cx = 120, cy = H / 2 - 20, R = 95;
       unitCircle(g, cx, cy, R); dot(g, cx + l1 * R, cy, 7, C.acc); dot(g, cx + l2 * R, cy, 7, C.acc);
-      txt(g, 'eigenvalues 0.92 and 0.85', cx, cy + R + 36, 15, C.ink2, 'center'); txt(g, 'never move', cx, cy + R + 56, 15, C.ink2, 'center');
+      txt(g, 'persistence 0.92 and 0.85', cx, cy + R + 36, 15, C.ink2, 'center'); txt(g, 'they never move', cx, cy + R + 56, 15, C.ink2, 'center');
       var x0 = 330, x1 = W - 20, y0 = H - 60, y1 = 20, nv = norms(coup), mx = 7;
       line(g, x0, y0, x1, y0, C.axis, 1); line(g, x0, y0, x0, y1, C.axis, 1);
       var yOne = y0 - 1 / mx * (y0 - y1); line(g, x0, yOne, x1, yOne, C.rule, 1, [4, 4]); txt(g, 'start size', x1, yOne - 6, 13, C.ink2, 'right');
@@ -302,7 +305,7 @@
       var pkv = Math.max.apply(null, nv);
       txt(g, 'size of the disturbance over 60 steps', x0 + 10, y1 + 8, 15, C.ink2);
       txt(g, 'peak ×' + pkv.toFixed(1), x1, y1 + 32, 26, pkv > 1.05 ? C.accT : C.ink, 'right', 600);
-      txt(g, 'coupling ' + coup.toFixed(2) + ', drag to change', x1, H - 12, 15, C.ink2, 'right');
+      txt(g, 'how much one feeds the other: ' + coup.toFixed(2) + ', drag', x1, H - 12, 15, C.ink2, 'right');
     }
     function loop() { if (!on) return; coup += (target - coup) * 0.06; draw(); raf = requestAnimationFrame(loop); }
     return { start: function () { on = true; loop(); }, stop: function () { on = false; cancelAnimationFrame(raf); },
