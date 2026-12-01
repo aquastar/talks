@@ -295,7 +295,7 @@
       g.clearRect(0, 0, W, H);
       var cx = 120, cy = H / 2 - 20, R = 95;
       unitCircle(g, cx, cy, R); dot(g, cx + l1 * R, cy, 7, C.acc); dot(g, cx + l2 * R, cy, 7, C.acc);
-      txt(g, 'eigenvalues 0.92 and 0.85', cx, cy + R + 36, 15, C.ink2, 'center'); txt(g, 'never move', cx, cy + R + 56, 15, C.ink2, 'center');
+      txt(g, 'persistence 0.92 and 0.85', cx, cy + R + 36, 15, C.ink2, 'center'); txt(g, 'they never move', cx, cy + R + 56, 15, C.ink2, 'center');
       var x0 = 330, x1 = W - 20, y0 = H - 60, y1 = 20, nv = norms(coup), mx = 7;
       line(g, x0, y0, x1, y0, C.axis, 1); line(g, x0, y0, x0, y1, C.axis, 1);
       var yOne = y0 - 1 / mx * (y0 - y1); line(g, x0, yOne, x1, yOne, C.rule, 1, [4, 4]); txt(g, 'start size', x1, yOne - 6, 13, C.ink2, 'right');
@@ -305,7 +305,7 @@
       var pkv = Math.max.apply(null, nv);
       txt(g, 'size of the disturbance over 60 steps', x0 + 10, y1 + 8, 15, C.ink2);
       txt(g, 'peak ×' + pkv.toFixed(1), x1, y1 + 32, 26, pkv > 1.05 ? C.accT : C.ink, 'right', 600);
-      txt(g, 'coupling ' + coup.toFixed(2) + ', drag to change', x1, H - 12, 15, C.ink2, 'right');
+      txt(g, 'how much one feeds the other: ' + coup.toFixed(2) + ', drag', x1, H - 12, 15, C.ink2, 'right');
     }
     function loop() { if (!on) return; coup += (target - coup) * 0.06; draw(); raf = requestAnimationFrame(loop); }
     return { start: function () { on = true; loop(); }, stop: function () { on = false; cancelAnimationFrame(raf); },

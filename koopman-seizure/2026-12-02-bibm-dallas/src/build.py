@@ -368,7 +368,7 @@ for k, (a_, b_, v_, hot) in enumerate([('Line length', 'classic signal feature',
     card_ += T(x + 18, 314, a_, 18, 600, ACC_T if hot else INK) + T(x + 18, 340, b_, 14.5, 400, INK2) + T(x + 340, 352, v_, 36, 400, INK, 'end')
     g += F(0 if k < 2 else 1, card_)
 g += F(2, keybox(0, 400, 1120, f'Richer lifts {kw("tie")} with fragility: the operator matters more than the observables'))
-slide('KSNet, neural fragility and DMD: one operator family | Useful beyond prediction, for finding where seizures start', SVG(g), mark='What the spectrum says',
+B_FAM = bslide('KSNet, neural fragility and DMD: one operator family', SVG(g),
       ref='Schmid, J. Fluid Mech. 2010 | Li et al., Nat. Neurosci. 2021 | OpenNeuro ds004100, ds003029',
       notes=withbg('One connection I find useful. Dynamic mode decomposition, from fluid dynamics, fits a linear operator with the identity as observables. Neural fragility, Li and colleagues 2021, is windowed DMD on intracranial EEG and it localizes the seizure onset zone, in their data better than clinicians at predicting surgical failure. KSNet is the same operator with learned observables. Click: our open rebuild of fragility, 0.81 on 56 HUP patients against 0.79 for line length. Click: a richer Koopman lift, also 0.81, a tie. Click: the operator does most of the work.',
       ['这页讲什么（他问过）：上排是谱系。DMD 是流体力学里最朴素的 Koopman 方法（坐标就是原始信号）。neural fragility（Li 等 2021, Nature Neuroscience）把滑动窗口 DMD 用在颅内脑电上，看哪个电极的 K 最“脆弱”（小扰动就会变得不稳定），以此定位发作起源区，引文说它预测手术失败比临床医生准。KSNet 是同一个算子，坐标是学出来的。',
@@ -379,16 +379,17 @@ slide('KSNet, neural fragility and DMD: one operator family | Useful beyond pred
 g = ''
 g += IMG(0, 0, 76, 76, 'figs/people/lloyd-trefethen.jpg', 4) + (IMG(88, 0, 52, 76, Q['books']['trefethen'], 2) if Q['books'].get('trefethen') else '')
 g += quote(176, 18, Q['trefethen']['lines'], Q['trefethen']['who'], 16.5)
-g += F(0, T(700, 150, 'Both eigenvalues stay inside the circle.', 17, 600, INK) + T(700, 174, 'Couple the two modes and a kick', 16, 400, INK2)
-       + T(700, 196, 'first grows several times, then decays.', 16, 400, INK2))
-g += F(1, T(700, 250, 'An eigenvalue only feature, ours included,', 17, 600, INK) + T(700, 274, 'cannot see this. A seizure may start', 16, 400, INK2)
-       + T(700, 296, 'exactly this way.', 16, 400, INK2))
+g += F(0, T(700, 130, 'Two rhythms, each fading on its own.', 17, 600, INK) + T(700, 154, 'Now let the second one feed the first,', 16, 400, INK2)
+       + T(700, 176, 'like a draining tank pouring into another.', 16, 400, INK2) + T(700, 198, 'The lower tank first fills up, then drains.', 16, 400, INK2))
+g += F(1, T(700, 250, 'The eigenvalues do not change at all.', 17, 600, INK) + T(700, 274, 'A feature built on eigenvalues, ours included,', 16, 400, INK2)
+       + T(700, 296, 'cannot see this growth. A seizure may start this way.', 16, 400, INK2))
 g += F(2, keybox(0, 410, 1120, f'Open problem: features that see {kw("transient growth")}, not only eigenvalues'))
-slide('Every eigenvalue can decay while the signal still grows first', SVG(g), mark='Open',
+slide('Every rhythm fades, yet the signal can grow first', SVG(g), mark='Open',
       html_=demo('nonnormal', 0, 100, 660, 300),
       ref=Q['trefethen']['ref'] + ' | ' + Q['books'].get('tref_ref', 'Trefethen and Embree, Spectra and Pseudospectra, Princeton 2005'),
       notes=withbg('One open problem I want to leave you with. Trefethen and colleagues showed in 1993 that eigenvalues can mislead. Here are two modes, both decaying, eigenvalues 0.92 and 0.85. Click: couple them, the eigenvalues do not move, yet a small kick first grows about five times and only then decays. Click: an eigenvalue only feature, including ours, is blind to this, and a seizure might start exactly this way. You can drag the slider. Click: features that see transient growth are open territory.',
       ['这页讲什么（他问过）：一个开放问题。两个模式的特征值都在圆内（0.92 和 0.85，持续度都小于 1，各自都在衰减）。如果两个模式之间有耦合（矩阵非正规，特征向量不正交），一个小扰动会先放大好几倍（图中约 4.8 倍）再衰减。拖动滑块改耦合强度，特征值完全不变，但峰值变了。所以只看特征值的方法（包括 KSNet 和第 13 页的 DMD 特征）看不到这种瞬时放大，而发作可能正是这样被触发的。出处 Trefethen 等 1993 Science，和 Trefethen 与 Embree 的书 Spectra and Pseudospectra。',
+       '耦合是什么（他问过）：一个节律的输出会推动另一个节律。数学上 x1 ← 0.92 x1 + c x2，x2 ← 0.85 x2。x2 自己在衰减，但每一步都往 x1 里“倒”一点，x1 一边自己衰减一边被灌入，开始时灌入比流失多，于是先涨后落。类比：两个都在漏水的桶，上面的桶往下面的桶倒水，下面的桶水位先升后降。c 就是倒水的多少（滑块）。c 改变时 K 的特征值仍然是 0.92 和 0.85（三角矩阵的特征值就是对角线），但峰值随 c 变大。这种 K 叫非正规矩阵，它的特征向量不正交。',
        '用途：作为结尾前的未来方向，例如用伪谱或瞬时增长量做特征。这页没有我们自己的数据。']))
 
 # 17. close
@@ -450,6 +451,7 @@ def attach(idx, *bs):
 attach(9, B_SPEC, B_MODES)  # KSNet method: paper figures below it
 attach(11, B_LADDER, B_CLOCK, B_FAKE, B_STRICT)
 attach(13, B_HUP)
+attach(14, B_FAM)
 
 # ---------------- page ----------------
 FONTS = ''.join(f'@font-face{{font-family:"et-book";src:url(figs/fonts/{f}) format("woff");font-weight:{w};font-style:{s};font-display:swap}}'
