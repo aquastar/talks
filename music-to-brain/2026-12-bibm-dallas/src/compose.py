@@ -64,6 +64,8 @@ def card(head, big, sub, frag=None, w=250, dim=False):
             f'<div style="font:600 15px Fira Sans,sans-serif;letter-spacing:.04em;color:{SLATE};text-transform:uppercase">{head}</div>'
             f'<div style="font-family:et-book,Georgia,serif;font-size:46px;line-height:1.1;color:{col};margin:10px 0 8px">{big}</div>'
             f'<div style="font-family:et-book,Georgia,serif;font-size:21px;line-height:1.3;color:{MUT}">{sub}</div></div>')
+def ptile(src, alt, w=250, h=170):
+    return f'<div style="flex:1 1 {w}px;max-width:{w + 40}px;margin:8px"><img src="figs/{src}" alt="{alt}" style="width:100%;height:{h}px;object-fit:cover;border-radius:4px;display:block"></div>'
 def row(*cards, top=40):
     return f'<div style="display:flex;justify-content:center;flex-wrap:wrap;margin:{top}px 30px 0">{"".join(cards)}</div>'
 def two(left, right, lw=560):
@@ -296,10 +298,10 @@ S.append(sec(1, 'What works sets the music from a body signal, in a closed loop'
 S.append(landmark(2, 'read', 'Part 2. Read: can we hear the music in the brain?',
     'Few trials treat the music itself as a variable. Before we set it, can we even ' + kw('see') + ' it in the brain?',
     'Landmark. We are at Read, the bottom arrow: from brain activity back to the music. Start with the most famous example, then the state of the art and the one control everyone should show.'))
-_steps = row(card('1 · Who', '29 patients', 'with epilepsy, electrodes on the brain surface for surgery planning', w=230),
-              card('2 · Listen', 'one song', 'Another Brick in the Wall, Part 1, about 3 minutes', w=230),
-              card('3 · Learn', 'brain to sound', 'a model maps electrode activity to the song\'s spectrogram', w=230),
-              card('4 · Play back', 'audio', 'the predicted spectrogram is turned back into sound', w=230), top=6).replace('font-size:46px','font-size:30px').replace('font-size:21px','font-size:18px')
+_steps = row(ptile('ecog_grid_illustration.png', 'An electrode grid on the brain surface', w=170, h=150), card('1 · Who', '29 patients', 'with epilepsy, electrodes on the brain surface for surgery planning', w=170),
+              card('2 · Listen', 'one song', 'Another Brick in the Wall, Part 1, about 3 minutes', w=170),
+              card('3 · Learn', 'brain to sound', 'a model maps electrode activity to the song\'s spectrogram', w=170),
+              card('4 · Play back', 'audio', 'the spectrogram is turned back into sound', w=170), top=6).replace('font-size:46px','font-size:30px').replace('font-size:21px','font-size:18px')
 S.append(sec(2, 'Pink Floyd, played back from electrodes on the brains of 29 patients',
     _steps + two(img('bellier_spec_orig.png', 430, 'Spectrogram of the song as heard') + '<div style="height:6px"></div>' + img('bellier_spec_recon.png', 430, 'Spectrogram decoded from the brain'),
         btn('heard', 'bellier_original.mp3', 'pf_heard') + '<br>' + btn('decoded from the brain', 'bellier_nonlinear.mp3', 'pf_dec')
@@ -530,6 +532,7 @@ def _ladder():
         x = 10 + k * 200; y = 230 - k * 42
         g += f'<rect x="{x}" y="{y}" width="188" height="130" rx="5" fill="{TINT}" stroke="{ACC if causal else "none"}" stroke-width="2.5"/>'
         g += T(x + 94, y + 32, h_, 20, INK, 'middle', 600) + T(x + 94, y + 62, d_[0], 17, MUT, 'middle') + T(x + 94, y + 84, d_[1], 17, MUT, 'middle') + T(x + 94, y + 114, w_, 16, MUT, 'middle')
+    g += '<image href="figs/pet_scanner.jpg" x="14" y="4" width="250" height="166" preserveAspectRatio="xMidYMid slice"/>'
     g += T(10, 400, 'Every step was read out with skin conductance or heart rate. Orange: causal tests in people.', 18, INK)
     return svgfig(1010, 415, g, 960)
 S.append(sec(0, 'Musical pleasure has a volume knob, and we know three of its wires',
@@ -564,11 +567,11 @@ S.append(sec(3, 'Pleasure peaks where surprise meets certainty',
     ref(a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067') + ': pleasure depends on the interaction of uncertainty and surprise, tracked in amygdala, hippocampus and auditory cortex'),
     'Cheung and colleagues 2019: a statistical model scored 80,000 chords from Billboard songs for uncertainty, how unsure you are before the chord, and surprise, how unexpected the chord is. Pleasure was highest in two corners: low uncertainty with high surprise, and high uncertainty with low surprise. Amygdala, hippocampus and auditory cortex tracked this interaction. The heat map is a schematic of the finding, not the data. Bridge: where do these numbers come from? From a model of which note follows which.'))
 S.append(sec(4, 'A metronome hidden in music made patients walk faster, and it lasted',
-    two(img('gait_rehab.jpg', 300, 'Gait training'),
+    two('<div style="display:flex;gap:10px">' + img('gait_rehab.jpg', 200, 'Gait training') + img('metronome.jpg', 130, 'A mechanical metronome') + '</div>',
         btn('a metronome at 72 beats per minute', 'metronome_72bpm.mp3', 'met')
         + line('<b>Parkinson\'s</b>, 15 patients, 3 weeks: walking speed gained 25% more than self paced training, and after the tape stopped they kept the pace within 2%.', 20, INK, 14)
         + line('<b>Stroke</b>, 20 patients, 6 weeks: walking speed +164% against +107% with standard therapy.', 20, INK, 10)
-        + line('Today: an FDA cleared stroke device, with a Parkinson\'s version reported cleared in 2025.', 20, MUT, 10), lw=300),
+        + line('Today: an FDA cleared stroke device, with a Parkinson\'s version reported cleared in 2025.', 20, MUT, 10), lw=340),
     ref(a('Thaut et al., Mov Disord 1996', 'https://doi.org/10.1002/mds.870110213') + ': rhythmic cues in music improve Parkinsonian gait', a('Thaut et al., J Neurol Sci 1997', 'https://doi.org/10.1016/s0022-510x(97)00146-9') + ': same in stroke'),
     'The one place where music became an approved medicine, and it is one parameter, the beat. Thaut 1996: 15 people with Parkinson disease trained at home for 3 weeks with a metronome embedded in music, walking speed gained 25 percent more than self paced training, and after the tape stopped they reproduced the last tempo within 2 percent. Thaut 1997, stroke, 20 patients: speed up 164 percent against 107 with standard therapy. That line led to MedRhythms: the stroke device is FDA cleared with a Medicare code, the Parkinson version was reported as a Class II listing in 2025 (news report, not checked in the FDA database). Play the metronome.'))
 S.append(sec(4, 'Close the loop on EEG, then switch the loop off as the control',
@@ -580,7 +583,7 @@ S.append(sec(4, 'Close the loop on EEG, then switch the loop off as the control'
         + f'<rect x="552" y="60" width="200" height="80" rx="6" fill="{TINT}"/>' + T(652, 95, 'AI style music', 18, INK, 'middle') + T(652, 120, 'played to the sleeper', 16, MUT, 'middle')
         + f'<path d="M652,140 C652,215 120,215 120,145" fill="none" stroke="{SLATE}" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ah)"/>'
         + T(800, 85, 'Control: the same music,', 18, INK) + T(800, 110, 'loop switched off', 18, INK) + T(800, 140, 'Better: insomnia score,', 17, MUT) + T(800, 162, 'sleep quality, time to sleep', 17, MUT), 980)
-    + row(card('Marketing claims', '7x, 4x', 'focus and mood claims from music apps, no independent controlled data found', w=330, dim=True),
+    + row(ptile('eeg_cap.jpg', 'An EEG cap', w=230, h=150), card('Marketing claims', '7x, 4x', 'focus and mood claims from music apps, no independent controlled data found', w=330, dim=True),
           card('Controlled evidence', '3 products', 'rhythm for walking, sound for tinnitus, one EEG loop for sleep', w=330), top=10)
     + keybox('Every loop so far uses a ' + kw('hand written rule') + '. None learns what to change.', None, '.3em'),
     ref(a('Li et al., Sleep Medicine 2025', 'https://doi.org/10.1016/j.sleep.2025.106693') + ': EEG neurofeedback adapts AI music and improves insomnia against the same music without feedback'),
