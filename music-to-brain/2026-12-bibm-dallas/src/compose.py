@@ -477,13 +477,13 @@ S.append(f'''<section data-ch="5">
 def _forest():
     from math import erf, sqrt
     pct = lambda d: round(50 * (1 + erf(d / sqrt(2))))
-    rows = [('Pain after surgery', 0.77, True), ('Anxiety', 0.68, False), ('Pain, music played under anesthesia', 0.41, True), ('Painkiller use', 0.37, False), ('Days in hospital', 0.0, False)]
+    rows = [('Pain after surgery', 0.77, True), ('Anxiety', 0.68, False), ('Pain, heard only under anesthesia', 0.41, True), ('Painkiller use', 0.37, False), ('Days in hospital', 0.0, False)]
     x0, W = 330, 560
     X = lambda p: x0 + (p - 50) / 40 * W
     g = ''
     for p in (60, 70, 80, 90):
         g += f'<line x1="{X(p):.0f}" y1="34" x2="{X(p):.0f}" y2="330" stroke="#D7D2CB" stroke-width="1.5" stroke-dasharray="4 4"/>' + T(X(p), 24, f'{p}%', 18, MUT, 'middle')
-    g += f'<line x1="{x0}" y1="34" x2="{x0}" y2="330" stroke="#1F1E1B" stroke-width="1.5"/>' + T(x0, 24, '50%', 18, INK, 'middle', 600)
+    g += f'<line x1="{x0}" y1="34" x2="{x0}" y2="330" stroke="#1F1E1B" stroke-width="1.5"/>' + T(x0, 24, '50%', 18, INK, 'middle', 600) + T(x0 - 40, 24, 'Each bar: music vs none', 18, ACC, 'end', 600)
     for k, (lab, d, hl) in enumerate(rows):
         y = 70 + k * 58; p = pct(d)
         g += T(x0 - 14, y + 7, lab, 21, INK if hl else MUT, 'end', 600 if hl else 400)
@@ -492,7 +492,7 @@ def _forest():
         else:
             g += T(x0 + 10, y + 7, '50%, no change', 19, MUT, 'start')
     g += T(x0 + W / 2, 358, 'the average patient with music did better than this share of patients without it (50% = no effect)', 16, MUT, 'middle')
-    return svgfig(940, 370, g, 900)
+    return svgfig(940, 370, g, 900).replace('viewBox="0 0 940 370"', 'viewBox="-30 0 970 370"', 1)
 S.append(sec(1, 'Music lowers pain after surgery, even when the patient is asleep',
     '<div style="display:flex;gap:16px;align-items:center">' + img('photo_hospital_headphones.jpg', 220, 'Hospital ward around 1926, patients on headphones').replace('max-height:340px', 'height:330px') + '<div style="flex:1">' + _forest() + '</div>'
     + '<div style="flex:0 0 250px;display:flex;flex-direction:column;gap:10px">' + ''.join(
