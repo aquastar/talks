@@ -443,6 +443,36 @@
       draw: function () { sweep = N; draw(); } };
   };
 
+  // ===== the 3 channel EEG of the worked example, playing: a sweep runs across the 4 s window and reads out x(t) =====
+  REG.trace3 = function (el) {
+    var E = root.CHB01_3CH, c = canvasFor(el), g = c.g, W = c.w, H = c.h, raf = 0, live = false, win = 'before', t0 = 0, head = 255;
+    var X0 = 70, X1 = 380;
+    function draw() {
+      g.clearRect(0, 0, W, H);
+      var w = E.win[win], n = w.x[0].length, h = Math.max(1, Math.min(n - 1, Math.floor(head)));
+      function xs(j) { return X0 + j / (n - 1) * (X1 - X0); }
+      E.ch.forEach(function (ch, k) {
+        var yc = 22 + k * 42, v = w.x[k];
+        txt(g, ch, 62, yc + 4, 13, C.ink2, 'right');
+        function seg(a, b, col, lw) { g.beginPath(); g.strokeStyle = col; g.lineWidth = lw; for (var j = a; j <= b; j++) { var y = yc - Math.max(-150, Math.min(150, v[j])) * 0.12; if (j === a) g.moveTo(xs(j), y); else g.lineTo(xs(j), y); } g.stroke(); }
+        seg(h, n - 1, C.rule, 0.8); seg(0, h, C.ink2, 0.9);
+        dot(g, xs(h), yc - Math.max(-150, Math.min(150, v[h])) * 0.12, 3, C.acc);
+      });
+      var tx = xs(h); line(g, tx, 6, tx, 128, C.acc, 1.5); txt(g, 't', tx + 4, 8, 14, C.accT, 'left', 400, true);
+      var vals = [0, 1, 2].map(function (k) { return Math.round(w.x[k][h]).toString().replace('-', '−'); });
+      txt(g, 'x(t) = (' + vals.join(', ') + ') µV', X0, 152, 15, C.ink2);
+    }
+    function loop(ts) {
+      if (!live) return;
+      if (!t0) t0 = ts || 0;
+      head = (((ts || 0) - t0) / 1000 * E.fs) % 256;
+      draw(); raf = requestAnimationFrame(loop);
+    }
+    return { start: function () { if (!live) { live = true; t0 = 0; raf = requestAnimationFrame(loop); } }, stop: function () { live = false; cancelAnimationFrame(raf); },
+      step: function (f) { var nw = f >= 2 ? 'seizure' : 'before'; if (nw !== win) { win = nw; t0 = 0; } },
+      draw: function () { head = 128; draw(); } };
+  };
+
   // ===== D6: the three eigenvalues of the real 3x3 K, one circle, zoom in, then watch them move into the seizure =====
   REG.move3 = function (el) {
     var E = root.CHB01_3CH, fs = E.fs, c = canvasFor(el), g = c.g, W = c.w, H = c.h, raf = 0, live = false;

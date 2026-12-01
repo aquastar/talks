@@ -173,15 +173,6 @@ E3 = json.load(open(os.path.join(HERE, 'chb01_3ch.json')))
 g = T(0, 14, '1  Each time point is 3 numbers', 18, 600, INK) + T(430, 14, '2  Fit one 3 × 3 matrix K', 18, 600, INK) + T(790, 14, '3  Compute its 3 eigenvalues', 18, 600, INK)
 def row3(win, y0, label, col):
     w = E3['win'][win]; out = T(0, y0 + 20, label, 16, 600, col)
-    n = len(w['x'][0])
-    for c, ch in enumerate(E3['ch']):
-        yc = y0 + 50 + c * 42
-        out += T(62, yc + 4, ch, 13, 400, INK2, 'end')
-        out += '<polyline points="' + ' '.join(f'{70 + j / (n - 1) * 310:.1f},{yc - max(-150, min(150, v)) * 0.12:.1f}' for j, v in enumerate(w['x'][c])) + f'" fill="none" stroke="{INK2}" stroke-width="0.8"/>'
-    tx = 70 + 128 / (n - 1) * 310
-    out += L(tx, y0 + 30, tx, y0 + 152, ACC, 1.5) + T(tx + 4, y0 + 30, 't', 14, 400, ACC_T, 'start', 'font-style="italic"')
-    v = [w['x'][c][128] for c in range(3)]
-    out += T(70, y0 + 180, 'x(t) = (' + ', '.join(f'{u:.0f}' for u in v).replace('-', '−') + ') µV', 15, 400, INK2)
     out += arrow(392, y0 + 100, 420, y0 + 100)
     out += TI(440, y0 + 44, 'x(t+1) ≈ K · x(t)', 19, INK)
     mx0, mx1 = 470, 700
@@ -207,7 +198,7 @@ def row3(win, y0, label, col):
 g += '<g class="fragment fade-out" data-fragment-index="2">' + row3('before', 24, 'Before onset, 4 s of EEG', INK2) + '</g>'
 g += F(2, row3('seizure', 24, 'In the seizure, 4 s of EEG', ACC_T))
 slide('On real EEG: data, then K, then eigenvalues | 3 channels give a 3 × 3 matrix K, and K gives 3 eigenvalues', SVG(g), mark='The idea, worked',
-      html_=demo('move3', 0, 222, 1130, 248) + steps(4),
+      html_=demo('trace3', 0, 52, 392, 162) + demo('move3', 0, 222, 1130, 248) + steps(4),
       ref='CHB-MIT chb01 file 03, channels FP1-F7, FP2-F8, T8-P8, 1 to 25 Hz, 64 samples per second, DMD: K = X′ X⁺',
       notes=withbg('Let me make this concrete with real EEG. Take three channels and a four second window before the seizure. At every time point the three electrodes give three numbers, so the state is a vector of three numbers. Step two: find one three by three matrix K so that the next vector is approximately K times the current one, for all 255 pairs of neighboring time points. That is a least squares fit, and it is exactly what DMD does. Step three: a three by three matrix has three eigenvalues, lambda one, two and three. Click. Here they are on the unit circle. All three sit just inside, close to one. Distance from the center tells how long a rhythm lasts, the angle tells how fast it oscillates. Click. Let me zoom in near one. Lambda one sits on the axis: a real number, no oscillation, a slow drift. Lambda two and three are mirror images, one above and one below: together they are one rhythm, with radius 0.74. Click. Now the same recipe on four seconds inside the seizure. The numbers on top change, and on the circle two things happen. First, lambda two and three move outward, from 0.74 to 0.92: the rhythm lasts about three and a half times longer before it dies out. Click. Second, they turn: the angle grows from about 3.5 to 5.6 degrees, the shaded wedge, so the rhythm gets faster, from 0.6 to 1.0 hertz. In the seizure, one rhythm takes over, keeps going, and speeds up a little. Lambda one barely moves.', BG5b))
 
