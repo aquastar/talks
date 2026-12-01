@@ -234,6 +234,7 @@ slide('From a segment split to forecasting each patient’s future | The new stu
       ['这页想干什么（他问过）：承上启下，也是新研究设计的起点。上一页论文结果是片段划分，最后点出论文自己的 LOPO 0.48 和 0.57。这页说明我们论文之后换了问题：从片段划分换成按病人、按时间往前预测。理由两条：片段划分会作弊（不看脑电的时钟 0.98），而且真实的预警设备就是对一个病人、用他过去的数据预测他下一次发作。',
        '上面一行（论文的做法）：一个病人的录音切成很多片段，随机分到训练和测试（白框橙边是测试片段）。测试片段两边几乎都是训练片段，来自同一小时。所以只用“几点钟、在文件里的位置”两个数、完全不看脑电的最近邻模型，CHB-MIT 上 AUC 0.981（SIENA 0.883），比论文 KSNet 的 0.87 还高。',
        '下面一行（新做法）：按病人分别建模，在同一个病人内部按时间顺序，只用“现在”之前的数据训练，预测之后的发作，每次发作后重新拟合（walk forward）。同一个时钟模型掉到 0.564。所有方法（频带功率、CNN、基础模型 CBraMod、Koopman）在三个数据集上都在 0.48 到 0.64 之间，没有处处最好的方法。具体表格在这页下面的备用页。',
+       '是不是每个病人一个模型（他问过）：是，而且不止一个。每个病人在自己的时间线上 walk forward，每次发作后用到目前为止的数据重新训练，所以一个病人有好几个模型（每个窗口一个）。第一次发作之前没法训练，所以至少要有 2 次相隔 4 小时以上的发作才能评估。CNN 每个病人每个窗口都在 GPU 上重训。foundation model 是共享的冻结编码器，每个病人只训练上面一个小的逻辑回归。我们的特征模型额外叠加一个只用其他病人训练的先验，但从不使用测试病人的未来数据。代价：发作少的病人训练数据很少，这正是第 14 页“发作越少，Koopman 帮助越大”的背景。',
        '为什么不是 LOPO（留一个病人出去）：我们也试过跨病人，无模型特征 LOPO 只有 0.53，而且光凭特征就能 42% 认出是哪个病人（随机 4%），说明病人之间差异太大。真实设备也是为每个病人单独校准的，所以选了病人内部按时间预测。',
        '底部那行规则：发作至少相隔 4 小时才算独立发作（避免一串发作被算多次），预警窗口在发作前 5 到 35 分钟（SPH 5 分钟，SOP 30 分钟），校准用留出数据，最后加假发作时间检验（Andrzejak 2003）：把发作时间整天平移，真的预测器在假时间上应该变差，靠昼夜节律的模型不会变差。',
        '图里的片段是示意，不是真实数据。数字都是论文之后的跟进实验，不在论文里，标了 In progress。备用页：逐步变严的表、时钟模拟、假发作时间抓出的三个捷径、严格测试完整表。']))
@@ -288,8 +289,8 @@ B_STRICT = bslide('Under the strict test, everything scores 0.48 to 0.64', SVG(g
 # 12. Koopman as a plug-in
 g = ''
 g += T(0, 14, 'SeizeIT2, 73 patients. Each system averages calibrated scores, no fitted weights.', 15, 400, INK2)
-rows = [('CNN alone', 0.560, AXIS, False), ('CNN + foundation model + control feature', 0.571, AXIS, False),
-        ('CNN + foundation model + band power', 0.587, AXIS, False), ('CNN + foundation model + Koopman', 0.594, ACC, True)]
+rows = [('CNN alone', 0.560, AXIS, False), ('CNN + foundation model + same feature, no Koopman', 0.571, AXIS, False),
+        ('CNN + foundation model + band power', 0.587, AXIS, False), ('CNN + foundation model + Koopman feature', 0.594, ACC, True)]
 for k, (lab, v, col, b) in enumerate(rows):
     inner = hbar(0, 40 + k * 50, lab, f'{v:.3f}', 0.45, 0.65, 330, col, b, lw=420, val=v)
     g += F(1, inner) if k == 3 else inner
@@ -300,7 +301,12 @@ g += F(2, T(890, 176, '90% CI +0.004 to +0.041', 14.5, 400, INK2) + T(890, 198, 
 g += F(3, keybox(0, 400, 1120, f'Koopman does not need to win alone: it {kw("adds")} to a CNN and a foundation model'))
 slide('As a plug-in, the Koopman feature still adds | Added to a CNN and a foundation model', SVG(g), mark='Where Koopman helps', status='prog',
       ref='Our round 11, preregistered, development set (these patients were seen in earlier rounds)',
-      notes='So we stopped asking Koopman to win alone. Each system averages calibrated scores, nothing to fit. The Koopman feature is the leading DMD eigenvalue of band power, relative to the same patient two hours earlier. Click: added to CNN plus foundation model, 0.594. Click: against the identical feature without Koopman, plus 0.023, interval above zero, Holm p 0.046, preregistered, and it does worse on fake seizures, as it should. Caveat: these patients were seen in earlier rounds. Click.')
+      notes=withbg('So we stopped asking Koopman to win alone. Each system averages calibrated scores, nothing to fit. The Koopman feature is the leading DMD eigenvalue of band power, relative to the same patient two hours earlier. Click: added to CNN plus foundation model, 0.594. Click: against the identical feature without Koopman, plus 0.023, interval above zero, Holm p 0.046, preregistered, and it does worse on fake seizures, as it should. Caveat: these patients were seen in earlier rounds. Click.',
+      ['四个组件是什么（他问过）：(1) CNN：Truong 2018 风格，把每个 10 秒片段做对数短时傅里叶谱图（1 秒窗，1 到 128 Hz，去掉工频），输入一个小的 2D CNN，每个病人单独训练，每个 walk forward 窗口重训一次。它是已发表方法里在严格测试下最强的。(2) foundation model：CBraMod（ICLR 2025），在大规模公开脑电 TUEG 上预训练，我们冻结不动，每个片段取 400 维嵌入，再给每个病人训练一个 L1 逻辑回归。(3) band power：6 个频带的对数功率取通道中位数，加上“在本次录音里的时间”，每个病人一个逻辑回归，再叠加一个只用其他病人训练的先验（xstack）。(4) Koopman 特征：见下一条。',
+       '我们的 Koopman 在哪儿（他问过）：这里的 Koopman 特征不是 KSNet，是更简单的 DMD。取过去 30 分钟的频带功率轨迹（PCA 到 8 维），拟合一个线性算子，取主特征值的持续度和频率，再和这个病人 2 小时前到 40 分钟前的值比较（相对变化）。它替换上面 band power 模型里的一部分进入组合。KSNet 那种深度版本我们也试过：用 foundation model 的嵌入当坐标再做 DMD（相当于学出来的坐标），比对照低 0.010，判死。这一点被问到要老实说。',
+       'same feature, no Koopman（对照）：管道完全一样，同样 30 分钟窗口、同样和 2 小时前比较，只是不拟合算子、不取特征值，直接用频带功率的主成分。Koopman 行减对照行就是“算子本身”的贡献，+0.023。',
+       '组合方式：每个组件先在留出数据上校准成百分位分数，然后简单平均，不训练任何权重，避免过拟合。',
+       '老实的限制：在 SeizeIT2 上 Koopman 特征单独就有 0.621，比这个大组合 0.594 还高，CNN 和 foundation model 在这里反而拖后腿。所以能说的是“Koopman 加进去有帮助”，不能说“大组合是最好的系统”。这些病人在前几轮用过，是开发集，独立确认要等 TUSZ。']))
 
 # 13. few labels
 g = ''
