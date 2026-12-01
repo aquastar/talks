@@ -347,8 +347,7 @@ g += F(0, quote(712, 128, Q['maturana']['lines'], Q['maturana']['who'], 17) + qu
 g += F(1, L(700, 250, 1120, 250, RULE) + T(700, 276, 'Ours, 120 scalp patients (SeizeIT2)', 16.5, 600, INK) + T(700, 298, 'no rise before onset, same as at fake seizure times', 15.5, 400, INK))
 g += F(2, T(700, 334, 'Ours, 13 intracranial patients (SWEC)', 16.5, 600, INK) + T(700, 356, 'persistence rises before onset', 15.5, 400, INK) + T(700, 376, 'in only 31% of patients', 15.5, 400, INK))
 g += F(3, keybox(0, 410, 1120, f'No common tipping point. Changes are {kw("patient specific")}, and visible only inside the skull.'))
-slide('No common tipping point before seizures | The spectrum does not tip toward instability, at least not for everyone', SVG(g), mark='What the spectrum says',
-      html_=demo('tip', 0, 100, 660, 300),
+B_TIP = bslide('No common tipping point before seizures', SVG(g) + demo('tip', 0, 100, 660, 300),
       ref=Q['scheffer']['ref'] + ' | Maturana et al., Nat. Commun. 2020 | Wilkat, Rings, Lehnertz, Chaos 2019',
       notes=withbg('Back to the demo from the start, where nothing happened before onset. There is a famous reason to expect something. Scheffer and colleagues: before a tipping point, a system recovers slowly from small kicks. Watch the ball. Click: the valley flattens, kicks linger, and the leading eigenvalue creeps toward one. Maturana 2020 found it a reliable indicator in long intracranial recordings, Wilkat, Rings and Lehnertz found no evidence before 105 seizures. Click: in 120 scalp patients we see nothing beyond fake seizure times. Click: inside the skull the eigenvalue does move, but up in only a third of patients. Click: both camps may be right. Changes exist, they are individual.',
       ['动画是什么（他问过）：临界减速的示意，不是数据，也不是前面第 6 页单位圆里的特征值。小球代表系统状态，被随机推来推去。山谷深，推开后很快滚回，位置曲线抖得快。点击后山谷变浅，推开后很久才回来，曲线变得慢吞吞。对这条曲线拟合一个一步线性映射，它的特征值就是持续度，持续度从约 0.95 升到接近 1，减半所需步数从十几步变成几十步。理论（Scheffer）说系统崩溃前会这样，所以有人期待发作前持续度上升。',
@@ -400,8 +399,7 @@ for v in (0.2, 0.5, 0.8):
 obs += T(nx(0.8) + 22, 366, 'AUC per patient', 13, 400, INK2) + T(700, 388, 'Patients differ, but no more than at fake seizure times.', 14.5, 400, INK)
 g += F(1, obs)
 g += F(2, keybox(0, 410, 1120, f'Open problem: features that see {kw("transient growth")}, not only eigenvalues'))
-slide('Every rhythm fades, yet the signal can grow first', SVG(g), mark='Open',
-      html_=demo('nonnormal', 0, 100, 660, 300),
+B_NN = bslide('Every rhythm fades, yet the signal can grow first', SVG(g) + demo('nonnormal', 0, 100, 660, 300),
       ref=Q['trefethen']['ref'] + ' | ' + Q['books'].get('tref_ref', 'Trefethen and Embree, Spectra and Pseudospectra, Princeton 2005'),
       notes=withbg('One open problem I want to leave you with. Trefethen and colleagues showed in 1993 that eigenvalues can mislead. Here are two modes, both decaying, eigenvalues 0.92 and 0.85. Click: couple them, the eigenvalues do not move, yet a small kick first grows about five times and only then decays. Click: an eigenvalue only feature, including ours, is blind to this, and a seizure might start exactly this way. You can drag the slider. Click: features that see transient growth are open territory.',
       ['这页讲什么（他问过）：一个开放问题。两个模式的特征值都在圆内（0.92 和 0.85，持续度都小于 1，各自都在衰减）。如果两个模式之间有耦合（矩阵非正规，特征向量不正交），一个小扰动会先放大好几倍（图中约 4.8 倍）再衰减。拖动滑块改耦合强度，特征值完全不变，但峰值变了。所以只看特征值的方法（包括 KSNet 和第 13 页的 DMD 特征）看不到这种瞬时放大，而发作可能正是这样被触发的。出处 Trefethen 等 1993 Science，和 Trefethen 与 Embree 的书 Spectra and Pseudospectra。',
@@ -467,8 +465,7 @@ def attach(idx, *bs):
     SLIDES[idx] = '<section>' + SLIDES[idx] + ''.join(bs) + '</section>'
 attach(9, B_SPEC, B_MODES)  # KSNet method: paper figures below it
 attach(11, B_LADDER, B_CLOCK, B_FAKE, B_STRICT)
-attach(13, B_HUP)
-attach(14, B_FAM)
+attach(13, B_HUP, B_TIP, B_NN, B_FAM)
 
 # ---------------- page ----------------
 FONTS = ''.join(f'@font-face{{font-family:"et-book";src:url(figs/fonts/{f}) format("woff");font-weight:{w};font-style:{s};font-display:swap}}'
