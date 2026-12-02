@@ -57,6 +57,11 @@ def a(text, url): return f'<a href="{url}" target="_blank" rel="noopener">{text}
 def btn(label, audio, clip):
     return (f'<button class="playclip" data-clip="{clip}" data-audio="figs/audio/{audio}" style="min-width:200px;height:40px;border-radius:3px;border:2px solid {MUT};'
             f'background:#fff;color:{MUT};font:600 15px et-book,sans-serif;cursor:pointer;margin:4px 6px">&#9654; {label}</button>')
+def pbtn(label, audio, clip, w=420):
+    return (f'<button class="playclip" data-prog="1" data-clip="{clip}" data-audio="figs/audio/{audio}" style="position:relative;overflow:hidden;width:{w}px;height:48px;border-radius:4px;border:2px solid {MUT};'
+            f'background:#fff;color:{INK};font:600 18px et-book,sans-serif;cursor:pointer;margin:6px 0;text-align:left;padding:0 16px">'
+            f'<span class="pfill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:#FBC9A2;transition:width .12s linear"></span>'
+            f'<span style="position:relative">&#9654;&nbsp; {label}</span><span class="ptime" style="position:absolute;right:14px;top:13px;font-size:15px;color:{MUT}"></span></button>')
 def card(head, big, sub, frag=None, w=250, dim=False):
     fr = f' class="fragment" data-fragment-index="{frag}"' if frag is not None else ''
     col = MUT if dim else INK
@@ -324,7 +329,7 @@ S.append(sec(0, 'People with advanced dementia still sing the hymns of their you
 S.append(oldk('Same notes, same sound', 0))
 
 S.append(sec(0, 'From here to music as medicine takes three steps: read, model, write',
-    mapfig(None) + keybox('Each part answers one question. First: can we ' + kw('see') + ' music in the brain?', None, '.1em'),
+    '@@LOOPMAP@@' + keybox('Each part answers one question. First: can we ' + kw('see') + ' music in the brain?', None, '.1em'),
     '', 'The map of the talk, it comes back at each part. Music on the left, here the opening of Fur Elise, the brain on the right. Read comes back underneath: decode the music from the brain. Model goes over the top: predict the brain from the music. Write is the dial on the music, dashed because it is the open step: set the music for a brain response and check it. We start with Read.'))
 
 # Part 1. Why now
@@ -373,9 +378,9 @@ _steps = row(ptile('ecog_grid_illustration.png', 'An electrode grid on the brain
               card('3 · Learn', 'brain to sound', 'a model maps electrode activity to the song\'s spectrogram', w=170),
               card('4 · Play back', 'audio', 'the spectrogram is turned back into sound', w=170), top=6).replace('font-size:46px','font-size:30px').replace('font-size:21px','font-size:18px')
 S.append(sec(2, 'Pink Floyd, played back from electrodes on the brains of 29 patients',
-    _steps + two(img('bellier_spec_orig.png', 430, 'Spectrogram of the song as heard') + '<div style="height:6px"></div>' + img('bellier_spec_recon.png', 430, 'Spectrogram decoded from the brain'),
-        btn('heard', 'bellier_original.mp3', 'pf_heard') + '<br>' + btn('decoded from the brain', 'bellier_nonlinear.mp3', 'pf_dec')
-        + line('Rhythm and melody survive. The decoder learned only this one song.', 20, MUT, 14), lw=430),
+    _steps + two(img('bellier_spec_orig.png', 440, 'Spectrogram of the song as heard').replace('max-height:340px;object-fit:cover', 'height:auto') + '<div style="height:6px"></div>' + img('bellier_spec_recon.png', 440, 'Spectrogram decoded from the brain').replace('max-height:340px;object-fit:cover', 'height:auto'),
+        pbtn('heard', 'bellier_original.mp3', 'pf_heard') + '<br>' + pbtn('decoded from the brain', 'bellier_nonlinear.mp3', 'pf_dec')
+        + line('Rhythm and melody survive. The decoder learned only this one song.', 20, MUT, 14), lw=440),
     ref(a('Bellier et al., PLoS Biology 2023', 'https://doi.org/10.1371/journal.pbio.3002176') + ': a song reconstructed from intracranial recordings with nonlinear decoding'),
     'How it was done, left to right. Twenty nine epilepsy patients had electrode grids on the brain surface to plan surgery. They listened to Another Brick in the Wall, Part 1. A model learned to predict the song spectrogram from the electrode activity, and the predicted spectrogram was turned back into audio. Play the heard clip, then the decoded one. Honest line: it was trained and tested on this one song. Spectrograms from Bellier et al. 2023, CC BY.'))
 S.append(colk('The brain keeps enough of the music to rebuild it', 2))
@@ -1282,8 +1287,9 @@ def _loopfig(mode='write'):
           f'<path d="{top}" fill="none" stroke="{ACC}" stroke-width="2" stroke-dasharray="6 8" marker-end="url(#lpa{mode})"/></g>')
     g += (f'<g opacity="{1 if bot_on else 0.16}"><path id="{bid}" d="{bot}" fill="none" stroke="#BFD0DE" stroke-width="10" stroke-linecap="round"/>'
           f'<path d="{bot}" fill="none" stroke="{BL}" stroke-width="2" stroke-dasharray="6 8" marker-end="url(#lpa{mode})"/></g>')
-    toplab = {'read': 'music', 'model': 'music, and a guess of how the brain will answer', 'write': 'music, one phrase at a time'}[mode]
-    botlab = {'read': 'the brain&#39;s response, decoded back into music', 'model': 'EEG', 'write': 'brain response, read from EEG'}[mode]
+    if mode == 'map': top_on = bot_on = True
+    toplab = {'map': 'music, written for one listener: Write', 'read': 'music', 'model': 'music, and a guess of how the brain will answer', 'write': 'music, one phrase at a time'}[mode]
+    botlab = {'map': 'the brain&#39;s response, decoded: Read', 'read': 'the brain&#39;s response, decoded back into music', 'model': 'EEG', 'write': 'brain response, read from EEG'}[mode]
     g += T(605, 84, toplab, 19, ACC if top_on else '#B9B4AA', 'middle', 700) + T(605, 378, botlab, 19, BL if bot_on else '#B9B4AA', 'middle', 700)
     for k in range(4):
         if top_on:
@@ -1301,11 +1307,15 @@ def _loopfig(mode='write'):
                 g += f'<line class="lpw" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#8A8577" stroke-width="1.4" opacity=".6" style="transition:stroke-width .9s,stroke .9s,opacity .9s"/>'
     for layer in L:
         for (x, y) in layer: g += f'<circle cx="{x}" cy="{y}" r="11" fill="#fff" stroke="#1F1E1B" stroke-width="2"/>'
-    name, sub = {'read': ('a decoder', 'brain activity in, music out'), 'model': ('a model of the listener', 'music in, brain response out'), 'write': ('the generator', 'its weights move every round')}[mode]
+    name, sub = {'map': ('a model of the listener', 'Model: predict the brain from the music'), 'read': ('a decoder', 'brain activity in, music out'), 'model': ('a model of the listener', 'music in, brain response out'), 'write': ('the generator', 'its weights move every round')}[mode]
     g += T(1010, 420, name, 20, INK, 'middle', 700) + T(1010, 442, sub, 14, MUT, 'middle')
     # centre card
     g += f'<rect x="455" y="140" width="300" height="175" rx="10" fill="#fff" stroke="#E4E0D9" filter="url(#lpsh{mode})"/>'
-    if mode == 'read':
+    if mode == 'map':
+        g += T(605, 172, 'Three questions, three parts', 15, INK, 'middle', 700)
+        for k, (nm, q, col) in enumerate((('1 · Read', 'can we see music in the brain?', BL), ('2 · Model', 'can we predict the brain from music?', ACC), ('3 · Write', 'can we set music for one brain?', INK))):
+            g += T(478, 212 + 34 * k, nm, 15, col, 'start', 700) + T(560, 212 + 34 * k, q, 15, INK, 'start')
+    elif mode == 'read':
         g += T(605, 168, 'Can we hear the music in the brain?', 15, INK, 'middle', 700)
         g += '<polyline fill="none" stroke="#2F5F8A" stroke-width="2" points="' + ' '.join(f'{480 + i * 3},{232 + 9 * __import__("math").sin(i * 0.8) + 5 * __import__("math").sin(i * 2.1):.1f}' for i in range(36)) + '"/>'
         g += f'<path d="M595,232 L625,232" stroke="#8A8577" stroke-width="2" marker-end="url(#lpa{mode})"/>'
@@ -1538,8 +1548,18 @@ _s10 = sec(1, 'Music already acts on the brain, as medicine',
     'Six landmark studies, one per card, two clicks for the two rows. Stroke: Särkämö 2008 in Brain, 60 patients in the acute phase randomized to their own music, audiobooks or nothing, daily for two months. Verbal memory and focused attention recovered more with music, and mood was better. Parkinson: Ghai 2018, a meta analysis of 50 studies and 1,892 people, walking to an auditory beat gives faster, longer steps. Surgery: the Cochrane review by Bradt 2013, 26 trials and 2,051 patients, recorded music lowers preoperative anxiety by about 5.7 points on the state anxiety scale, and one large trial found music more effective than midazolam. Intensive care: Bradt 2014, 14 trials, 805 ventilated patients, anxiety down 1.11 standard deviations, breathing rate and blood pressure down. Depression: Erkkilä 2011, 79 adults, 20 sessions of improvisational music therapy added to standard care, odds of response about three times higher at 3 months. Dementia: Särkämö 2014, 89 person with dementia and caregiver pairs, 10 weeks of singing or listening coaching with familiar songs: better mood, orientation and memory. Click: the honest caveat, Cochrane downgrades most of this because trials are small and blinding is impossible. Photo: Stiftung Universitaetsmedizin Essen, via Wikimedia Commons, CC BY-SA 4.0.')
 new.append(_setch(_backups(_s10, _find('The biggest, best controlled trials'), _find('What works sets the music')), 0))
 new += [_setch(_find('Music lowers pain after surgery'), 0), _setch(_find('Famous small trials'), 0), _setch(_find('A steady beat in music made'), 0), _setch(_find('Trials grew sixfold'), 0)]
-new.append(_setch(colk('How NIH came to fund music and health', 0), 0))
-new.append(_setch(_find('From here to music as medicine'), 0))
+def _nihlab(x):
+    i = x.index('<rect x="30" y="134"'); j = x.rindex('</svg>')
+    band = ''.join(f'<rect x="{bx}" y="134" width="{bw}" height="56" rx="4" fill="#F4F1EC"/><text x="{bx + 16}" y="176" font-size="30" font-weight="600" fill="{c}" font-family="et-book,Georgia,serif">{t}</text>'
+                   for bx, bw, t, c in ((30, 250, 'Music therapy', '#5F5D50'), (296, 404, 'Music medicine', '#C45200'), (716, 216, 'First grants', '#C45200'), (948, 202, 'Networks', '#C45200')))
+    body = x[i:j]
+    keep = re.findall(r'<circle [^>]*cy="112"[^>]*/>|<text [^>]*>(?:2017|2019|2023)</text>', body)
+    for k_ in keep: body = body.replace(k_, '', 1)
+    x = x[:i] + band + ''.join(keep) + '<g transform="translate(0,48)">' + body + '</g>' + x[j:]
+    x = x.replace('data-keep="1">Music therapy</text>', 'data-keep="1">A new profession</text>', 1).replace('>becomes a profession<', '>after World War II<', 1)
+    return x.replace('<svg viewBox="0 46 1180 420"', '<svg viewBox="0 46 1180 468"', 1).replace('max-height:466px', 'max-height:500px', 1)
+new.append(_nihlab(_setch(colk('How NIH came to fund music and health', 0), 0)))
+new.append(_setch(_find('From here to music as medicine'), 0).replace('@@LOOPMAP@@', _loopfig('map')))
 new.append(sec(2, 'Part 1. Read: can we hear the music in the brain?', _loopfig('read') + keybox('Few trials treat the music itself as a variable. Before we set it, can we even ' + kw('see') + ' it in the brain?', None, '.2em'), '',
     'The loop we will build over the talk, only one half lit for now. Left, the listener with EEG. The bottom arc: brain activity goes out, and a decoder on the right turns it back into music. That is Read. Top arc is dim, we come to it in Part 2. Start with the most famous example.'))
 new += [_find('Pink Floyd'), _find('From fMRI'), _find('The body reads music too'), _find('Research grade devices'),
@@ -1684,6 +1704,11 @@ FFJS = '''<script>
 function pos(e){return Array.prototype.indexOf.call(Reveal.getCurrentSlide().querySelectorAll('.ffstep'),e.fragment)+1;}
 Reveal.on('fragmentshown',function(e){if(e.fragment.classList.contains('ffstep'))post(pos(e)+1);});
 Reveal.on('fragmenthidden',function(e){if(e.fragment.classList.contains('ffstep'))post(pos(e));});
+
+(function(){var tm=null;document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.playclip[data-prog]');if(!b)return;if(tm){clearInterval(tm);tm=null;}
+setTimeout(function(){var au=document.getElementById('au_'+b.dataset.clip);if(!au)return;var f=b.querySelector('.pfill'),t=b.querySelector('.ptime');
+document.querySelectorAll('button.playclip[data-prog] .pfill').forEach(function(x){if(x!==f)x.style.width='0';});
+tm=setInterval(function(){var d=au.duration||0,c=au.currentTime||0;if(d)f.style.width=(100*c/d).toFixed(1)+'%';var r=Math.max(0,d-c);t.textContent=d?(Math.floor(r/60)+':'+('0'+Math.floor(r%60)).slice(-2)):'';if(au.ended){f.style.width='100%';clearInterval(tm);tm=null;}},120);},60);},true);})();
 })();
 (function(){var st=0,run=false;
 function step(now){var sl=window.Reveal&&Reveal.getCurrentSlide(),svg=sl&&sl.querySelector('svg.fgmap'),w=svg&&svg.querySelector('.fgwrap');
