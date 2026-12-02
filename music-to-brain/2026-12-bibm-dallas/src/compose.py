@@ -219,13 +219,26 @@ def cover_art():
         g += f'<line x1="{x + 6.3:.1f}" y1="{y - 1:.1f}" x2="{x + 6.3:.1f}" y2="{y - 34:.1f}" stroke="{col}" stroke-opacity="{op:.2f}" stroke-width="1.6"/>'
         if ps <= -2:
             g += f'<line x1="{x - 11:.1f}" y1="{y:.1f}" x2="{x + 11:.1f}" y2="{y:.1f}" stroke="#ACA39A" stroke-width="1.4"/>'
+        # playback highlight, one note every 0.5 s, loop of len(pos) * 0.5 s
+        L = len(pos) * 0.5; t0 = n * 0.5 / L; t1 = min(1, (n * 0.5 + 0.18) / L); t2 = min(1, (n * 0.5 + 0.6) / L)
+        kt = '0;' + (f'{t0:.4f};' if t0 > 0 else '') + f'{t1:.4f};{t2:.4f};1'
+        vals = '0;' + ('0;' if t0 > 0 else '') + '1;0;0'
+        g += (f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="12" ry="9" transform="rotate(-22 {x:.1f} {y:.1f})" fill="#F76902" opacity="0">'
+              f'<animate attributeName="opacity" values="{vals}" keyTimes="{kt}" dur="{L}s" repeatCount="indefinite"/></ellipse>')
+    g += ('<circle cx="350" cy="250" r="26" fill="#F76902" opacity="0">'
+          '<animate attributeName="opacity" values="0;.35;0" keyTimes="0;.3;1" dur="0.5s" repeatCount="indefinite"/></circle>')
     random.seed(7)
-    pts, x = [], 420
-    while x < 560:
-        a = 14 * math.exp(-((x - 470) / 40) ** 2) + 4
-        pts.append(f'{x:.1f},{70 + random.uniform(-a, a):.1f}')
-        x += 3.2
-    g += f'<polyline points="{" ".join(pts)}" fill="none" stroke="#4C5B66" stroke-width="1.8"/>'
+    per = 40
+    noise = [random.uniform(-3.5, 3.5) for _ in range(per // 2)]
+    pts = []
+    for i in range(0, 140 + 2 * per, 2):
+        ph = i % per
+        bump = -16 * math.exp(-((ph - 12) / 4) ** 2) + 9 * math.exp(-((ph - 22) / 5) ** 2)
+        pts.append(f'{420 + i:.1f},{70 + bump + noise[(ph // 2) % len(noise)]:.1f}')
+    g += ('<defs><clipPath id="eegclip"><rect x="420" y="30" width="140" height="80"/></clipPath></defs>'
+          f'<g clip-path="url(#eegclip)"><g><polyline points="{" ".join(pts)}" fill="none" stroke="#4C5B66" stroke-width="1.8"/>'
+          f'<animateTransform attributeName="transform" type="translate" from="0 0" to="-{per} 0" dur="0.5s" repeatCount="indefinite"/></g></g>'
+          '<text x="560" y="122" font-size="13" fill="#5F5D50" text-anchor="end" font-family="et-book,Georgia,serif">EEG</text>')
     g += '<path d="M392,120 C400,100 410,88 420,72" fill="none" stroke="#4C5B66" stroke-width="1.4" stroke-dasharray="3 4"/>'
     return svgfig(570, 420, g, 520)
 
