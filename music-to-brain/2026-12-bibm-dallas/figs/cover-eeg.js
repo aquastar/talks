@@ -35,8 +35,12 @@
     ctx.strokeStyle='#1F1E1B'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(CX,CY,R,0,7); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(CX-16,CY-R+2); ctx.lineTo(CX,CY-R-20); ctx.lineTo(CX+16,CY-R+2); ctx.stroke();
     [[-1],[1]].forEach(function(s){ s=s[0]; ctx.beginPath(); ctx.ellipse(CX+s*(R+8),CY+4,10,30,0,0,7); ctx.stroke(); });
-    for(var c2=0;c2<D._P.length;c2++){ var x=CX+D._P[c2][0]*R, y=CY+D._P[c2][1]*R; ctx.fillStyle=c2===fcz?'#1F1E1B':'rgba(31,30,27,.35)'; ctx.beginPath(); ctx.arc(x,y,c2===fcz?4:2.2,0,7); ctx.fill(); }
-    ctx.font='600 11px "Fira Sans",sans-serif'; ctx.fillStyle='#8A8577'; ctx.fillText('FCz',CX+D._P[fcz][0]*R+7,CY+D._P[fcz][1]*R-6);
+    for(var c2=0;c2<D._P.length;c2++){ var x=CX+D._P[c2][0]*R, y=CY+D._P[c2][1]*R; if(c2===fcz) continue; ctx.fillStyle='rgba(31,30,27,.35)'; ctx.beginPath(); ctx.arc(x,y,2.2,0,7); ctx.fill(); }
+    var fx=CX+D._P[fcz][0]*R, fy=CY+D._P[fcz][1]*R, pulse=0.5+0.5*Math.sin(ts/260);
+    ctx.strokeStyle='rgba(31,30,27,'+(0.25+0.35*pulse)+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(fx,fy,11+3*pulse,0,7); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(fx,fy,6.5,0,7); ctx.fill(); ctx.strokeStyle='#1F1E1B'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.fillStyle='#1F1E1B'; ctx.beginPath(); ctx.arc(fx,fy,2.6,0,7); ctx.fill();
+    ctx.font='700 15px "Fira Sans",sans-serif'; ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.strokeText('FCz',fx+16,fy-10); ctx.fillStyle='#1F1E1B'; ctx.fillText('FCz',fx+16,fy-10);
     // time axis
     var X0=24, X1=W-24, tx=function(s){return X0+(s-D.t0)/(D.dur-D.t0)*(X1-X0);};
     // melody as a real staff
