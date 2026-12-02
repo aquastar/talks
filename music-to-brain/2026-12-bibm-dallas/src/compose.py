@@ -1010,7 +1010,7 @@ GRIDBTN = ('<button id="gridbtn" aria-label="All slides" onclick="window.toggleG
            'color:#5F5D50;font-size:22px;line-height:44px;cursor:pointer;opacity:.55;touch-action:manipulation">&#9638;</button>\n'
            '<style>#gridbtn:hover{opacity:1}body.on-title #gridbtn,body.thumbs #gridbtn,body.fulldemo-on #gridbtn{display:none}</style>\n')
 tail = tail.replace('<div id="footer">', GRIDBTN + '<div id="footer">', 1)
-LOGO = '<img id="ritlogo" src="figs/rit_logo_full.svg" alt="RIT" style="position:fixed;top:14px;right:26px;height:20px;z-index:25;opacity:.9;pointer-events:none;transition:opacity .3s">\n<style>body.on-title #ritlogo,body.thumbs #ritlogo{opacity:0 !important}</style>\n'
+LOGO = '<img id="ritlogo" src="figs/rit_logo_full.svg" alt="RIT" style="position:fixed;top:14px;right:26px;height:20px;z-index:25;opacity:.9;pointer-events:none;transition:opacity .3s">\n<style>body.on-title #ritlogo,body.thumbs #ritlogo,body.fulldemo-on #ritlogo{opacity:0 !important}</style>\n'
 tail = tail.replace('<div id="footer">', LOGO + '<div id="footer">', 1)
 html = head + '\n\n' + body + '\n\n</div></div>\n' + tail
 _txt = re.sub(r'&[#a-z0-9]+;', '', re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)[^>]*>.*?</\1>', '', body, flags=re.S)))
