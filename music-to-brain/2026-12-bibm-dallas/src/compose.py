@@ -255,13 +255,11 @@ import base64 as _b64
 _brain_uri = 'data:image/svg+xml;base64,' + _b64.b64encode(open(os.path.join(DECK, 'figs', 'brain-lateral.svg'), 'rb').read()).decode()
 S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBFAF7">
   <div style="position:relative;height:660px">
-  <div style="position:absolute;left:24px;top:46px;width:560px;text-align:left">
+  <div style="position:absolute;left:24px;top:84px;width:560px;text-align:left">
     <p style="font:400 14px/1 et-book,Georgia,serif;letter-spacing:.16em;color:{MUT};text-transform:uppercase;margin:0 0 26px">Keynote · AI4BioSig Workshop · IEEE BIBM 2026 · Dallas</p>
-    <h1 style="font-family:et-book,Georgia,serif;font-weight:400;margin:0;text-transform:none;letter-spacing:0;color:{INK};text-align:left;line-height:1">
-      <span style="display:block;font-size:40px;line-height:1.1">The</span>
-      <span style="display:block;font-size:124px;line-height:.92;color:#F76902;margin:0 0 0 -6px">Music</span>
-      <span style="display:block;font-size:40px;line-height:1.1;margin-top:6px">That Plays the</span>
-      <span style="display:block;font-size:124px;line-height:.92;color:#2F5F8A;margin:0 0 0 -6px">Brain</span></h1>
+    <h1 style="font-family:et-book,Georgia,serif;font-weight:400;margin:0;text-transform:none;letter-spacing:0;color:{INK};text-align:left;line-height:1;white-space:nowrap">
+      <span style="display:block;line-height:1.02"><span style="font-size:40px">The </span><span style="font-size:118px;color:#F76902">Music</span></span>
+      <span style="display:block;line-height:1.02;margin-top:4px"><span style="font-size:40px">That Plays the </span><span style="font-size:118px;color:#2F5F8A">Brain</span></span></h1>
     <div style="width:120px;height:3px;background:#F76902;margin:24px 0 18px"></div>
     <p style="font-family:et-book,Georgia,serif;font-size:24px;color:{INK};margin:0;font-weight:600">Zhiqian Chen</p>
     <p style="font-family:et-book,Georgia,serif;font-size:19px;color:{MUT};margin:4px 0 0;line-height:1.4">Department of Computer Science<br>Golisano College of Computing and Information Sciences</p>
