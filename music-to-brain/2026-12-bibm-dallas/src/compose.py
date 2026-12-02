@@ -800,13 +800,14 @@ import json as _json
 _ODE = _json.load(open(os.path.join(DECK, 'figs', 'ode.json')))
 _NN = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B']
 def _odechips(key):
-    base = _ODE['comfort']; out = ''
+    base = _ODE['comfort']; out = ''; t0 = 0
     for i, (m, d) in enumerate(_ODE[key]):
         odd = key == 'learning' and m != base[i][0]
         col = '#DA291C' if odd else ('#5B7F95' if key == 'panic' else '#1F1E1B')
         bg = '#FDE3DF' if odd else ('#DCE6EF' if key == 'panic' else '#F1EDE7')
-        out += (f'<span style="display:inline-block;width:{int(12 + 7 * d)}px;padding:2px 0;margin:0 1px;border-radius:3px;background:{bg};'
+        out += (f'<span class="odec" data-t0="{t0}" data-t1="{t0 + d}" style="display:inline-block;width:{int(12 + 7 * d)}px;transition:box-shadow .08s,transform .08s;padding:2px 0;margin:0 1px;border-radius:3px;background:{bg};'
                 f'font:600 12.5px et-book,Georgia,serif;color:{col};text-align:center">{_NN[m % 12]}</span>')
+        t0 += d
         if i == 14: out += '<span style="display:inline-block;width:8px"></span>'
     return out
 def _dial():
@@ -821,10 +822,10 @@ def _dial():
           '<circle cx="110" cy="110" r="16" fill="#1F1E1B"/>')
     return f'<svg viewBox="-30 -30 280 270" style="width:280px;height:auto;display:block">{g}</svg>'
 def _oderow(key, k, ang, tag, col, audio):
-    b = btn('play', audio, f'ode{k}').replace('class="playclip"', f'class="playclip" data-dial="{ang}"').replace('min-width:200px;height:40px', 'min-width:0;height:34px;padding:0 12px')
+    b = btn('play', audio, f'ode{k}').replace('class="playclip"', f'class="playclip" data-dial="{ang}"').replace('min-width:200px;height:40px', 'min-width:84px;height:34px;padding:0 12px')
     return (f'<div style="display:flex;align-items:center;gap:12px;margin:8px 0">'
             f'<div style="flex:0 0 150px;text-align:left;font:600 13px Fira Sans,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:{col};line-height:1.3">{tag}</div>'
-            f'{b}<div style="flex:1;text-align:left;line-height:1;white-space:nowrap">{_odechips(key)}</div></div>')
+            f'{b}<div class="oderow" style="flex:1;text-align:left;line-height:1;white-space:nowrap">{_odechips(key)}</div></div>')
 S.append(sec(4, 'One dial moves the same tune between the zones',
     '<div style="display:flex;gap:26px;align-items:center;margin:4px 20px 0">'
     + '<div style="flex:0 0 280px">' + _dial() + '</div>'
@@ -837,7 +838,7 @@ S.append(sec(4, 'One dial moves the same tune between the zones',
     + '</div></div>'
     + keybox('Writing music for a brain: pick a place on the map, then check the brain went there.', None, '.8em'),
     ref('Melodies synthesized for this talk. Zones as on the pleasure slide, after ' + a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067')),
-    'Back to the grid from the Model part, now as something we can set. One tune everyone knows, Ode to Joy, one dial: how many notes break the pattern. Play the first, comfort zone, nothing new. Play the second, learning zone, one note per phrase breaks the pattern, B flat at the end of the first phrase, A flat at the end of the second, the same move as the chord game. Play the third, panic zone, every pitch random, same rhythm. The dial on the left turns with each play. This is the shape of a stimulus set with one parameter, the thing the music trials never had. A generator can hold this dial, and the brain can tell us where the music actually landed. The earlier F&uuml;r Elise version of this slide is a backup below.'))
+    'Back to the grid from the Model part, now as something we can set. One tune everyone knows, Ode to Joy, one dial: how many notes break the pattern. Play the first, comfort zone, nothing new. Play the second, learning zone, one note per phrase breaks the pattern, B flat at the end of the first phrase, A flat at the end of the second, the same move as the chord game. Play the third, panic zone, every pitch random, same rhythm. The dial on the left turns with each play. This is the shape of a stimulus set with one parameter, the thing the music trials never had. A generator can hold this dial, and the brain can tell us where the music actually landed. Backups below: the earlier F&uuml;r Elise version, MusicGen hitting a requested tempo within 2 beats per minute, and MusicGen playing melodies we feed it, if someone asks whether a generator can turn such dials.'))
 S.append(sec(4, 'A metronome hidden in music made patients walk faster, and it lasted',
     two('<div style="display:flex;gap:10px">' + img('gait_rehab.jpg', 200, 'Gait training') + img('metronome.jpg', 130, 'A mechanical metronome') + '</div>',
         btn('a metronome at 72 beats per minute', 'metronome_72bpm.mp3', 'met')
@@ -1011,14 +1012,14 @@ for t in ['We like music most when it plays', 'The simplest model of expectation
     new.append(_backups(_find(t), _find('Fold 88'), _find('Richer nodes'), _find('The longest memory')) if t == 'Occam' else _backups(_wb, _find('MusicGen is a next token')) if t == '__wb__' else _find(t))
 w0 = [k for k, x in enumerate(S) if _t(x).startswith('Part 4. Write')][0]
 new.append(_retitle(S[w0], 'Part 4. Write', 'Part 3. Write'))
-rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('One dial moves the same tune', 'Research grade devices', 'A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
+rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
 pred = _find('Prediction: the more natural')
 new.append(_find('A metronome hidden'))
 for x in rest:
     if _t(x).startswith('Close the loop: the brain'):
         new.append(_find('Close the loop on EEG'))
     if _t(x).startswith('One dial takes the same notes'):
-        x = _backups(_find('One dial moves the same tune'), x)
+        x = _backups(_find('One dial moves the same tune'), x, _find('Turn one dial inside MusicGen'), _find('A neural generator plays the same three'))
     if _t(x).startswith('One day a music therapy'):
         x = _backups(x, pred)
     new.append(x)
@@ -1097,10 +1098,16 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 Reveal.on('slidechanged',function(e){if(run){cancelAnimationFrame(run.raf);run=null;}if(e.currentSlide)hideQ(e.currentSlide,false);});
 })();
 </script>
-<style>.reveal .pzk.on{border-color:#1F1E1B !important}.reveal .pzk:hover{filter:brightness(1.04)}</style>
+<style>.reveal .odec.cur{box-shadow:0 0 0 2.5px #1F1E1B;transform:translateY(-3px)}.reveal .pzk.on{border-color:#1F1E1B !important}.reveal .pzk:hover{filter:brightness(1.04)}</style>
 """
 KJS = """<script>
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.playclip[data-dial]');if(!b)return;var p=b.closest('section').querySelector('.dialptr');if(p)p.style.transform='rotate('+b.dataset.dial+'deg)';},true);
+var odeRun=null;function odeClear(){document.querySelectorAll('.odec.cur').forEach(function(c){c.classList.remove('cur');});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.playclip[data-dial]');if(!b)return;var p=b.closest('section').querySelector('.dialptr');if(p)p.style.transform='rotate('+b.dataset.dial+'deg)';
+ if(odeRun){cancelAnimationFrame(odeRun.raf);odeRun=null;}odeClear();
+ setTimeout(function(){var au=document.getElementById('au_'+b.dataset.clip);if(!au||au.paused)return;var chips=[].slice.call(b.parentNode.querySelectorAll('.odec'));var me={};odeRun=me;
+  function tick(){if(odeRun!==me)return;var t=au.currentTime/0.42;chips.forEach(function(c){c.classList.toggle('cur',t>=+c.dataset.t0&&t<+c.dataset.t1);});
+   if(au.ended||au.paused){odeClear();odeRun=null;return;}me.raf=requestAnimationFrame(tick);}tick();},40);},true);
+Reveal.on('slidechanged',function(){if(odeRun){cancelAnimationFrame(odeRun.raf);odeRun=null;}odeClear();});
 (function(){
 function setw(sec,w){sec.querySelectorAll('.kwin').forEach(function(b){var on=b.dataset.win==w;b.style.background=on?'#1F1E1B':'#fff';b.style.color=on?'#fff':'#5F5D50';});
  sec.querySelectorAll('.kmark').forEach(function(g){g.style.opacity=g.dataset.win==w?'1':'0';});
