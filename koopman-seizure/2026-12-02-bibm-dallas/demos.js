@@ -522,27 +522,25 @@
     for (var k = 0; k < N; k++) { var q = DMD[k]; DMD.push([K[0][0] * q[0] + K[0][1] * q[1], K[1][0] * q[0] + K[1][1] * q[1]]); }
     // EDMD with (x, y, x^2): exact 3 by 3 K, so its rollout is the truth
     var EDMD = (function () { var o = [], z = [1.5, -0.3, 2.25]; for (var k = 0; k <= N; k++) { o.push([z[0], z[1]]); z = [0.9 * z[0], 0.5 * z[1] + 0.5 * z[2], 0.81 * z[2]]; } return o; })();
-    var px0 = 40, px1 = 430, py0 = 10, py1 = H - 26;
-    function X(v) { return px0 + (v + 0.05) / 1.65 * (px1 - px0); } function Y(v) { return py1 - (v + 0.5) / 2.2 * (py1 - py0); }
-    function path(pts, n, col, w, dash) { g.beginPath(); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = w; for (var k = 0; k <= n; k++) { var a = X(pts[k][0]), b = Y(pts[k][1]); if (k) g.lineTo(a, b); else g.moveTo(a, b); } g.stroke(); g.setLineDash([]); }
+    var px0 = 46, px1 = 440, py0 = 10, py1 = H - 30, NK = 14;
+    function X(k) { return px0 + 10 + k / NK * (px1 - px0 - 20); } function Y(v) { return py1 - (v + 0.5) / 2.3 * (py1 - py0); }
+    function path(pts, n, col, w) { g.beginPath(); g.strokeStyle = col; g.lineWidth = w; for (var k = 0; k <= Math.min(n, NK); k++) { var a = X(k), b = Y(pts[k][1]); if (k) g.lineTo(a, b); else g.moveTo(a, b); } g.stroke(); }
     function draw() {
       g.clearRect(0, 0, W, H);
       g.fillStyle = '#FFFFFF'; g.fillRect(px0, py0, px1 - px0, py1 - py0); g.strokeStyle = C.rule; g.lineWidth = 1; g.strokeRect(px0, py0, px1 - px0, py1 - py0);
-      line(g, X(0), py0, X(0), py1, C.rule, 1); line(g, px0, Y(0), px1, Y(0), C.rule, 1);
-      txt(g, 'x', px1 - 6, Y(0) - 6, 15, C.ink2, 'right', 400, true); txt(g, 'y', X(0) + 6, py0 + 16, 15, C.ink2, 'left', 400, true);
-      // the curve everything settles onto, y = 1.61 x^2
-      g.beginPath(); g.setLineDash([3, 4]); g.strokeStyle = C.axis; g.lineWidth = 1; for (var u = 0; u <= 1.6; u += 0.02) { var yy = 0.5 / 0.31 * u * u; if (yy > 1.7) break; if (u) g.lineTo(X(u), Y(yy)); else g.moveTo(X(u), Y(yy)); } g.stroke(); g.setLineDash([]);
-      txt(g, 'everything bends toward', X(0.03), Y(1.05), 13, C.ink2, 'left'); txt(g, 'the dashed curve', X(0.03), Y(1.05) + 16, 13, C.ink2, 'left');
-      TRUE.forEach(function (q) { dot(g, X(q[0]), Y(q[1]), 3.5, C.ink); });
-      dot(g, X(1.5), Y(-0.3), 6, C.ink); txt(g, 'start', X(1.5) - 10, Y(-0.3) + 5, 14, C.ink, 'right');
-      txt(g, 'dots: the true path', px0 + 8, py1 - 8, 13, C.ink2);
-      var n = Math.max(1, Math.round(N * prog));
-      if (step >= 0) path(DMD, step === 0 ? n : N, C.slate, 2.5);
-      if (step >= 1) path(EDMD, step === 1 ? n : N, C.acc, 2.5);
+      line(g, px0, Y(0), px1, Y(0), C.rule, 1);
+      txt(g, 'y', px0 - 8, py0 + 16, 16, C.ink2, 'right', 400, true); txt(g, '0', px0 - 8, Y(0) + 5, 13, C.ink2, 'right'); txt(g, '1', px0 - 8, Y(1) + 5, 13, C.ink2, 'right'); line(g, px0, Y(1), px0 + 5, Y(1), C.axis, 1);
+      txt(g, 'step', px1, py1 + 20, 14, C.ink2, 'right');
+      var n = Math.max(1, Math.round(NK * prog));
+      if (step >= 0) { path(DMD, step === 0 ? n : NK, C.slate, 3); if (step > 0 || prog > 0.9) txt(g, 'DMD: uses only x and y', X(NK), Y(-0.3), 16, C.slate, 'right', 600); }
+      if (step >= 1) { path(EDMD, step === 1 ? n : NK, C.acc, 3); if (step > 1 || prog > 0.9) txt(g, 'EDMD: also uses x²', X(4) + 10, Y(1.44) - 16, 16, C.accT, 'left', 600); }
+      for (var k = 0; k <= NK; k++) dot(g, X(k), Y(TRUE[k][1]), 4.5, C.ink);
+      txt(g, 'dots: the true y', X(NK), Y(1.62), 14, C.ink, 'right');
+      txt(g, 'x² pushes y up', X(1) + 10, Y(0.55), 14, C.ink2, 'left');
       var tx = 480, y = 34;
       txt(g, 'A toy system, not linear in its raw coordinates:', tx, y, 17, C.ink2);
       txt(g, 'x ← 0.9 x,   y ← 0.5 y + 0.5 x²', tx, y + 32, 21, C.ink, 'left', 400, true);
-      if (step >= 0) txt(g, 'DMD on (x, y): a 2 × 2 K misses the bend', tx, y + 80, 19, C.slate, 'left', 600);
+      if (step >= 0) txt(g, 'DMD on (x, y): a 2 × 2 K misses the rise', tx, y + 80, 19, C.slate, 'left', 600);
       if (step >= 1) { txt(g, 'EDMD, add x² to the coordinates: a 3 × 3 K is exact', tx, y + 116, 19, C.accT, 'left', 600); txt(g, 'because x² ← 0.81 x² is linear too', tx, y + 140, 16, C.ink2); }
       if (step >= 2) { txt(g, 'EEG comes with no formula to read x² from.', tx, y + 184, 19, C.ink, 'left', 600); txt(g, 'Deep Koopman learns the coordinates instead.', tx, y + 210, 19, C.accT, 'left', 600); }
     }
