@@ -3,7 +3,7 @@
 (function(){
   var host=document.getElementById('covereeg'); if(!host) return;
   var cv=host.querySelector('canvas'), ctx=cv.getContext('2d'), D=null;
-  var W=520,H=600, CX=260, CY=205, R=168;
+  var W=620,H=600, CX=310, CY=200, R=168;
   var NEG=[47,95,138], MID=[247,244,238], POS=[247,105,2];
   function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
   function cmap(v){ v=Math.max(-1,Math.min(1,v)); return v<0?lerp(MID,NEG,-v):lerp(MID,POS,v); }
@@ -38,22 +38,33 @@
     for(var c2=0;c2<D._P.length;c2++){ var x=CX+D._P[c2][0]*R, y=CY+D._P[c2][1]*R; ctx.fillStyle=c2===fcz?'#1F1E1B':'rgba(31,30,27,.35)'; ctx.beginPath(); ctx.arc(x,y,c2===fcz?4:2.2,0,7); ctx.fill(); }
     ctx.font='600 12px "Fira Sans",sans-serif'; ctx.fillStyle='#1F1E1B'; ctx.fillText('FCz',CX+D._P[fcz][0]*R+7,CY+D._P[fcz][1]*R-6);
     // time axis
-    var X0=24, X1=W-16, tx=function(s){return X0+(s-D.t0)/(D.dur-D.t0)*(X1-X0);};
-    // piano roll
-    var Y0=420, Y1=500, pmin=55, pmax=76, py=function(m){return Y1-(m-pmin)/(pmax-pmin)*(Y1-Y0);};
-    ctx.fillStyle='rgba(31,30,27,.04)'; ctx.fillRect(X0,Y0-6,X1-X0,Y1-Y0+12);
-    D.notes.forEach(function(n){ if(n[1]<D.t0) return; var on=Math.max(n[0],D.t0), x0=tx(on), x1=tx(n[1]), y=py(n[2]); var past=t>=n[0], now=t>=n[0]&&t<n[1];
-      var hot=n[3]>1.0; var base=hot?[247,105,2]:[95,93,80];
-      ctx.fillStyle='rgba('+base.join(',')+','+(now?1:past?0.7:0.28)+')'; ctx.beginPath(); ctx.roundRect(x0,y-3.5,Math.max(3,x1-x0-1.5),7,3); ctx.fill();
-      if(now){ ctx.strokeStyle='rgba(247,105,2,.45)'; ctx.lineWidth=6; ctx.beginPath(); ctx.roundRect(x0-2,y-6,Math.max(3,x1-x0+2),12,5); ctx.stroke(); } });
-    ctx.font='12px et-book,Georgia,serif'; ctx.fillStyle='#5F5D50'; ctx.fillText('the melody, orange = a surprising note for MusicGen',X0,Y0-12);
+    var X0=24, X1=W-24, tx=function(s){return X0+(s-D.t0)/(D.dur-D.t0)*(X1-X0);};
+    // melody as a real staff
+    var LB=468, SP=9, ytop=LB-4*SP;
+    ctx.strokeStyle='rgba(31,30,27,.55)'; ctx.lineWidth=1;
+    for(var l=0;l<5;l++){ ctx.beginPath(); ctx.moveTo(X0,LB-l*SP); ctx.lineTo(X1,LB-l*SP); ctx.stroke(); }
+    ctx.font='54px FreeSerif, "Apple Symbols", "Noto Music", serif'; ctx.fillStyle='#1F1E1B'; ctx.fillText('𝄞',X0-2,LB+9);
+    var LET=[0,0,1,1,2,3,3,4,4,5,5,6], SHP=[0,1,0,1,0,0,1,0,1,0,1,0];
+    D.notes.forEach(function(n){ if(n[1]<D.t0) return;
+      var m=n[2], oct=Math.floor(m/12)-1, st=oct*7+LET[m%12]-(4*7+2), y=LB-st*SP/2, x=tx(Math.max(n[0],D.t0))+30*(1-(tx(n[0])-X0)/(X1-X0)), past=t>=n[0], now=t>=n[0]&&t<n[1], hot=n[3]>1.0;
+      x=X0+40+(Math.max(n[0],D.t0)-D.t0)/(D.dur-D.t0)*(X1-X0-48);
+      var col=now?'#F76902':(hot?'rgba(247,105,2,'+(past?0.95:0.55)+')':'rgba(31,30,27,'+(past?0.9:0.45)+')');
+      ctx.strokeStyle='rgba(31,30,27,.55)'; ctx.lineWidth=1;
+      for(var lg=-2;lg>=st;lg-=2){ var yl=LB-lg*SP/2; ctx.beginPath(); ctx.moveTo(x-8,yl); ctx.lineTo(x+8,yl); ctx.stroke(); }
+      for(var lu=10;lu<=st;lu+=2){ var yu=LB-lu*SP/2; ctx.beginPath(); ctx.moveTo(x-8,yu); ctx.lineTo(x+8,yu); ctx.stroke(); }
+      if(now){ ctx.fillStyle='rgba(247,105,2,.22)'; ctx.beginPath(); ctx.arc(x,y,11,0,7); ctx.fill(); }
+      ctx.fillStyle=col; ctx.save(); ctx.translate(x,y); ctx.rotate(-0.35); ctx.beginPath(); ctx.ellipse(0,0,5.2,3.8,0,0,7); ctx.fill(); ctx.restore();
+      ctx.strokeStyle=col; ctx.lineWidth=1.3; ctx.beginPath(); if(st<4){ ctx.moveTo(x+4.6,y-1); ctx.lineTo(x+4.6,y-26); } else { ctx.moveTo(x-4.6,y+1); ctx.lineTo(x-4.6,y+26); } ctx.stroke();
+      if(SHP[m%12]){ ctx.font='13px FreeSerif, serif'; ctx.fillText('♯',x-15,y+4); }
+    });
+    ctx.font='13px et-book,Georgia,serif'; ctx.fillStyle='#5F5D50'; ctx.fillText('the melody, orange = a note MusicGen found surprising',X0,ytop-30);
     // FCz trace
     var E0=556, ch=D.eeg[fcz]; ctx.beginPath();
-    for(var s=0;s<=k;s+=1){ var tt=D.t0+s/D.fs, x=tx(tt), y=E0-ch[s]/D.vlim*16; s?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+    for(var s=0;s<=k;s+=1){ var tt=D.t0+s/D.fs, x=X0+40+(tt-D.t0)/(D.dur-D.t0)*(X1-X0-48), y=E0-ch[s]/D.vlim*16; s?ctx.lineTo(x,y):ctx.moveTo(x,y); }
     ctx.strokeStyle='#2F5F8A'; ctx.lineWidth=1.8; ctx.stroke();
     ctx.fillStyle='#5F5D50'; ctx.fillText('EEG at FCz',X0,E0-30);
     // playhead
-    var px=tx(t); ctx.strokeStyle='rgba(31,30,27,.55)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(px,Y0-8); ctx.lineTo(px,E0+24); ctx.stroke();
+    var px=X0+40+(t-D.t0)/(D.dur-D.t0)*(X1-X0-48); ctx.strokeStyle='rgba(31,30,27,.55)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(px,ytop-22); ctx.lineTo(px,E0+24); ctx.stroke();
   }
   function check(){ var on=!!host.closest('section.present'); if(on&&!running){running=true;t0=null;requestAnimationFrame(frame);} if(!on) running=false; }
   if(window.Reveal){ Reveal.on('ready',check); Reveal.on('slidechanged',check); }

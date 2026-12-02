@@ -265,8 +265,8 @@ S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBF
     <p style="font-family:et-book,Georgia,serif;font-size:19px;color:{MUT};margin:4px 0 0;line-height:1.4">Department of Computer Science<br>Golisano College of Computing and Information Sciences</p>
     <img src="figs/rit_logo_full.svg" alt="Rochester Institute of Technology" style="height:38px;display:block;margin:30px 0 0">
   </div>
-  <div id="covereeg" style="position:absolute;left:716px;top:24px;width:480px;aspect-ratio:520/600"><canvas style="width:100%;height:100%;display:block"></canvas></div>
-  <p style="position:absolute;left:730px;top:592px;width:480px;margin:0;font:400 14px/1.45 et-book,Georgia,serif;color:{MUT};text-align:left">Real EEG of 19 listeners hearing Home on the Range, averaged.<br>Scalp map at each moment: orange more positive, blue more negative.</p>
+  <div id="covereeg" style="position:absolute;left:650px;top:30px;width:570px;aspect-ratio:620/600"><canvas style="width:100%;height:100%;display:block"></canvas></div>
+  <p style="position:absolute;left:676px;top:610px;width:560px;margin:0;font:400 14px/1.45 et-book,Georgia,serif;color:{MUT};text-align:left">Real EEG of 19 listeners hearing Home on the Range, averaged.<br>Scalp map at each moment: orange more positive, blue more negative.</p>
   </div>
   <script type="application/json" id="covereegdata">''' + open(os.path.join(DECK, 'figs', 'cover-eeg.json')).read() + f'''</script>
   <aside class="notes">Open with sound, not with me. The picture on the right is real: the EEG of 19 listeners hearing Home on the Range, averaged, from the OpenNeuro song familiarity data. The scalp map follows the song, the playhead runs along the melody, orange notes are the ones MusicGen found surprising, and the trace at the bottom is FCz, the spot that comes back later in the talk. Go straight to the next slide.</aside>
