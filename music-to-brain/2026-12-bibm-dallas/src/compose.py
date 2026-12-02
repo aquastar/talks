@@ -794,32 +794,32 @@ def _recap():
              + (f'<path d="M20,14 L12,24 L24,25 z" fill="{OR}"/>' if top_on else '') + (f'<path d="M80,56 L88,46 L76,45 z" fill="{BL}"/>' if bot_on else '')
              + '<circle cx="12" cy="35" r="9" fill="#fff" stroke="#1F1E1B" stroke-width="2"/><rect x="78" y="26" width="18" height="18" rx="3" fill="#fff" stroke="#1F1E1B" stroke-width="2"/>')
         return f'<svg viewBox="0 0 100 70" style="width:74px;height:52px;display:block;flex:0 0 74px">{g}</svg>'
-    cols = [('open', 'Opening', '#5F5D50', '#F1EDE7', 'Music already works on the brain',
+    cols = [('open', 'Opening', '#5F5D50', '#F1EDE7', 'Music already acts on us',
              [('Prediction', 'four notes name a song'), ('Pleasure', 'dopamine and natural painkillers'), ('Medicine', 'nobody knows the active ingredient')]),
-            ('read', 'Part 1 · Read', BL, '#E3EBF2', 'Brain and body can be read',
+            ('read', 'Part 1 · Read', BL, '#E3EBF2', 'The brain can be read',
              [('Electrodes', 'a song played back'), ('fMRI and EEG', 'the gist and the timing'), ('Wristband', 'the heart, all day')]),
             ('model', 'Part 2 · Model', '#C45200', '#FDE7D6', 'The brain guesses ahead',
              [('Pleasure', 'peaks in the learning zone'), ('Memory', 'the last few notes'), ('Transfer', 'learned on Bach, works on pop')]),
             ('write', 'Part 3 · Write', '#1F1E1B', '#ECE8E1', 'Music becomes the dial',
              [('One dial', 'comfort, learning, panic'), ('EEG as judge', 'real Bach, 96%'), ('Next', 'a loop that learns')])]
-    out = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1">'
+    out = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:0 0 720px">'
     for k, (mode, name, col, tint, head, rows) in enumerate(cols):
         out += (f'<div class="fragment" data-fragment-index="{k + 1}" style="flex:1;background:#fff;border:1.5px solid #E4E0D9;border-radius:10px;overflow:hidden;text-align:left;font-family:et-book,Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.05)">'
-                f'<div style="background:{tint};padding:6px 14px;display:flex;align-items:center;gap:10px">{mini(mode)}'
+                f'<div style="background:{tint};padding:10px 14px;display:flex;align-items:center;gap:10px">{mini(mode)}'
                 f'<div><div style="font:600 13px Fira Sans,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:{col}">{name}</div>'
                 f'<div style="font-size:21px;font-weight:600;color:#1F1E1B;line-height:1.2;margin-top:2px">{head}</div></div></div>'
-                '<div style="padding:2px 14px 6px">'
-                + ''.join(f'<div style="display:flex;align-items:baseline;gap:10px;padding:4px 0;{"border-top:1px solid #EFEBE5;" if i else ""}">'
-                          f'<span style="flex:0 0 96px;font:600 14px Fira Sans,sans-serif;color:{col}">{k_}</span><span style="font-size:17px;color:#1F1E1B">{v_}</span></div>'
+                '<div style="padding:6px 14px 10px">'
+                + ''.join(f'<div style="display:flex;flex-direction:column;padding:5px 0;{"border-top:1px solid #EFEBE5;" if i else ""}">'
+                          f'<span style="font:600 13px Fira Sans,sans-serif;color:{col}">{k_}</span><span style="font-size:18px;color:#1F1E1B;line-height:1.25">{v_}</span></div>'
                           for i, (k_, v_) in enumerate(rows))
                 + '</div></div>')
     return out + '</div>'
 S.append(sec(5, 'Read the brain, model its guesses, write the music',
-    '<div style="display:flex;gap:28px;align-items:center;margin:4px 20px 0">' + _recap()
-    + '<div style="flex:0 0 260px;display:flex;flex-direction:column;align-items:center">'
-      + open(os.path.join(DECK, 'figs', 'qr_talks.svg')).read().split('?>', 1)[-1].replace('width="162" height="162"', 'width="250" height="250" viewBox="0 0 162 162" role="img" aria-label="QR code to zhiqian.ai/talks"', 1)
-      + '</div></div>'
-    + '<div style="text-align:center;margin-top:14px"><a href="https://zhiqian.ai/talks" style="font:400 36px et-book,Georgia,serif;color:#1F1E1B;text-decoration:none">zhiqian.ai/talks</a></div>',
+    '<div style="display:flex;gap:60px;align-items:center;justify-content:center;margin:0 20px">' + _recap()
+    + '<div style="flex:0 0 300px;display:flex;flex-direction:column;align-items:center">'
+      + open(os.path.join(DECK, 'figs', 'qr_talks.svg')).read().split('?>', 1)[-1].replace('width="162" height="162"', 'width="300" height="300" viewBox="0 0 162 162" role="img" aria-label="QR code to zhiqian.ai/talks"', 1)
+      + '<a href="https://zhiqian.ai/talks" style="display:block;margin-top:6px;font:400 46px et-book,Georgia,serif;color:#1F1E1B;text-decoration:none;white-space:nowrap">zhiqian.ai/talks</a>'
+      + '</div></div>',
     '',
     'Four parts, one card each, click by click. Opening: four notes were enough to name a song, the brain predicts, pleasure runs on dopamine and the brain\'s own painkillers, the same wires medicine pulls, but trials cannot say which part of the music works. Read: music can be read from the brain and the body, a song played back from electrodes, fMRI for the gist, EEG for timing, a wristband for the heart. Model: the listening brain predicts the next few notes, pleasure peaks in the learning zone, it uses only the last few notes, and a readout learned on Bach predicts the EEG of strangers hearing pop. Write: the music itself becomes the dial, one setting moves a tune between comfort, learning and panic, EEG can tell real Bach from a model, and the next step is a loop that learns what to change. Leave the QR up for questions.'))
 
