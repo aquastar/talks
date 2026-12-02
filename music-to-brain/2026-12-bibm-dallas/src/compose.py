@@ -251,6 +251,8 @@ def cover_art():
     g += f'<rect x="-10" y="0" width="{W}" height="{H}" fill="url(#cvfade)" pointer-events="none"/>'
     return f'<svg viewBox="-10 0 {W} {H}" style="width:100%;height:auto;display:block" aria-label="Notes flow along a staff into the brain, and EEG responds to each note">{g}</svg>'
 
+import base64 as _b64
+_brain_uri = 'data:image/svg+xml;base64,' + _b64.b64encode(open(os.path.join(DECK, 'figs', 'brain-lateral.svg'), 'rb').read()).decode()
 S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBFAF7">
   <div style="position:relative;height:600px;margin:30px 0 0 40px">
   <div style="position:absolute;left:0;top:60px;width:500px;text-align:left;z-index:2">
@@ -261,9 +263,9 @@ S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBF
     <p style="font-family:et-book,Georgia,serif;font-size:26px;color:{INK};margin:0">Zhiqian Chen</p>
     <p style="font-family:et-book,Georgia,serif;font-size:20px;color:{MUT};margin:4px 0 0">Department of Computer Science<br>Golisano College of Computing and Information Sciences</p>
   </div>
-  <div style="position:absolute;left:430px;right:-70px;top:20px;z-index:1">{cover_art()}</div>
+  <div id="coverart" data-brain="{_brain_uri}" style="position:absolute;left:430px;right:-70px;top:20px;z-index:1;aspect-ratio:760/470"><canvas style="width:100%;height:100%;display:block"></canvas></div>
   </div>
-  <aside class="notes">Open with sound, not with me. Go straight to the next slide. Cover art, animated: notes travel along a staff into the hearing part of the brain, each arrival sends a ripple, and five EEG channels respond once per note, strongest at FCz, the spot from the Bach slide. Brain drawing: Gray, Anatomy of the Human Body, public domain, recolored.</aside>
+  <aside class="notes">Open with sound, not with me. Go straight to the next slide. Cover art, animated: notes flow along a staff into a brain drawn in dots, each note sends a glowing wave across the cortex, and EEG lines stream out with one response per note. Brain drawing: Gray, Anatomy of the Human Body, public domain, recolored. Brain drawing: Gray, Anatomy of the Human Body, public domain, recolored.</aside>
 </section>''')
 
 S.append(sec(0, 'People with advanced dementia still sing the hymns of their youth',
@@ -1487,7 +1489,7 @@ Reveal.on('fragmentshown',function(e){if(e.fragment.classList.contains('ffstep')
 Reveal.on('fragmenthidden',function(e){if(e.fragment.classList.contains('ffstep'))post(pos(e));});})();
 </script>
 '''
-tail = tail.replace('</body>', FFJS + ANIMJS + PZJS + KJS + LJS + '<script src="figs/wb3d-music.js?v=' + _ver('wb3d-music.js') + '"></script>\n</body>', 1)
+tail = tail.replace('</body>', '<script src="figs/cover-anim.js?v=' + _ver('cover-anim.js') + '"></script>\n' + FFJS + ANIMJS + PZJS + KJS + LJS + '<script src="figs/wb3d-music.js?v=' + _ver('wb3d-music.js') + '"></script>\n</body>', 1)
 tail = tail.replace("var CHN={'0':'Overview','1':'Part 1. Language','2':'Part 2. Music','3':'Part 3. Beyond','4':'Close'};", "var CHN={'0':'Opening','2':'Part 1. Read','3':'Part 2. Model','4':'Part 3. Write','5':'Close'};", 1)
 tail = tail.replace("Reveal.configure({keyboard:{27:function(){toggle();}", "window.toggleGrid=toggle;Reveal.configure({keyboard:{27:function(){toggle();}", 1)
 assert 'window.toggleGrid' in tail and "'5':'Close'" in tail
