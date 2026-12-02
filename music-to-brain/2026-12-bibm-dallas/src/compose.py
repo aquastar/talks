@@ -1136,8 +1136,8 @@ new.append(sec(3, 'Part 2. Model: can a model predict what the brain expects?', 
     'Same picture, the other half lit. The top arc: music goes in, and a model of the listener predicts how the brain will answer, the dashed orange line against the measured blue one. That is Model. The thread of this part: the brain predicts the next note, a small graph of notes captures the prediction, music generators learn it, and we can watch it live. In Part 3 both halves light up and the loop closes.'))
 for t in ['We like music most when it plays', 'The simplest model of expectation', "Occam", 'A note transition graph', 'How far back does the listener',
           '__wb__', 'Inside a music generator, music theory has a shape', "A music AI&#39;s layers" if any(_t(x).startswith("A music AI&#39;s") for x in S) else "A music AI's layers",
-          'Predict the next word', 'Averaged over hundreds', '__eegdemo__', 'A brain readout learned on Bach']:
-    new.append(_backups(_find(t), _find('Fold 88'), _find('Richer nodes'), _find('The longest memory')) if t == 'Occam' else _backups(_wb, _find('MusicGen is a next token')) if t == '__wb__' else _find(t))
+          'Predict the next word', '__eegdemo__', 'A brain readout learned on Bach']:
+    new.append(_backups(_find(t), _find('Fold 88'), _find('Richer nodes'), _find('The longest memory')) if t == 'Occam' else _backups(_wb, _find('MusicGen is a next token')) if t == '__wb__' else _backups(_find(t), _find('Averaged over hundreds')) if t == '__eegdemo__' else _find(t))
 w0 = [k for k, x in enumerate(S) if _t(x).startswith('Part 4. Write')][0]
 new.append(sec(4, 'Part 3. Write: close the loop, the brain tunes the generator', _loopfig('write') + _loopsteps,
     ref('Vision, not yet done for music. Closest published loop: ' + a('Li et al., Sleep Medicine 2025', 'https://doi.org/10.1016/j.sleep.2025.106693') + ', a hand written rule from EEG to tempo and volume'),
