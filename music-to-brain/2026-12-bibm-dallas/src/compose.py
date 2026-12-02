@@ -531,23 +531,85 @@ S.append(sec(3, 'A brain readout learned on Bach predicts pop listeners with no 
     'Our own work, in progress, preregistered. We read one direction from the middle layer of a symbolic music model on 20 people listening to Bach piano, freeze it, and apply it to other people and other music. Every dot is a listener, filled means the frozen readout predicts that person\'s EEG. 29 of 29 listeners of 107 pop songs, 19 of 21 musicians hearing Bach chorales. Click: the same network with random weights, 0.090 against about 0. Say plainly: per note the correlations are small, the strength is how consistent they are across people. Novelty check: frozen cross dataset transfer has no precedent we found.', st='In progress'))
 
 # Part 4. Write
-_rows = [('Vision, 2019', 'model of V4', 'synthesized images', 'monkey V4 sites', True),
-         ('Language, 2024', 'GPT based encoder', 'chosen sentences', 'new people, fMRI', True),
-         ('Music', 'music model + EEG', 'generated music', 'not done yet', False)]
-_w = ''
-for i, (dom, enc, stim, ver, ok) in enumerate(_rows):
-    y = 60 + i * 95; fr = ' class="fragment" data-fragment-index="1"' if not ok else ''
-    _w += f'<g{fr}>' + T(20, y + 40, dom, 21, INK, 'start', 600)
-    for j, (txt, x) in enumerate(((enc, 230), (stim, 520), (ver, 810))):
-        col = TINT if (ok or j < 2) else '#fff'
-        _w += f'<rect x="{x}" y="{y}" width="240" height="64" rx="5" fill="{col}" stroke="{ACC if (not ok and j == 2) else "none"}" stroke-width="2.5" {"stroke-dasharray=\"7 6\"" if (not ok and j == 2) else ""}/>' + T(x + 120, y + 40, txt, 19, ACC if (not ok and j == 2) else INK, 'middle')
-        if j < 2: _w += f'<path d="M{x + 242},{y + 32} L{x + 286},{y + 32}" stroke="{SLATE}" stroke-width="2.5" marker-end="url(#ah)"/>'
-    _w += '</g>'
-_w += T(350, 30, 'model of the brain', 17, MUT, 'middle') + T(640, 30, 'write a stimulus', 17, MUT, 'middle') + T(930, 30, 'verify in brains', 17, MUT, 'middle')
+def _writers():
+    import random
+    rnd = random.Random(7)
+    BL = '#2F5F8A'
+    g = T(290, 26, 'a model of the brain', 17, MUT, 'middle') + T(545, 26, 'writes something new', 17, MUT, 'middle') + T(800, 26, 'shown to a real brain', 17, MUT, 'middle')
+    def net(x, y):
+        pts = [[(x + 20 + 50 * c, y + 18 + r * 22) for r in range(n)] for c, n in enumerate((3, 4, 3))]
+        o = f'<rect x="{x}" y="{y}" width="140" height="100" rx="8" fill="{TINT}"/>'
+        for c in range(2):
+            for (x1, y1) in pts[c]:
+                for (x2, y2) in pts[c + 1]:
+                    o += f'<line x1="{x1}" y1="{y1 + 10}" x2="{x2}" y2="{y2}" stroke="#B9B4AA" stroke-width="1"/>'
+        for c in range(3):
+            for (x1, y1) in pts[c]:
+                o += f'<circle cx="{x1}" cy="{y1 + (10 if c != 1 else 0)}" r="6" fill="{SLATE}"/>'
+        return o
+    def flow(x1, x2, y, dur, col):
+        d = f'M{x1},{y} L{x2},{y}'
+        o = f'<path d="{d}" stroke="#B9B4AA" stroke-width="2.5" fill="none"/><path d="M{x2 - 10},{y - 7} L{x2},{y} L{x2 - 10},{y + 7}" fill="none" stroke="#B9B4AA" stroke-width="2.5"/>'
+        for k in range(3):
+            o += f'<circle r="5" fill="{col}"><animateMotion dur="{dur}s" begin="{k * dur / 3:.2f}s" repeatCount="indefinite" path="{d}"/></circle>'
+        return o
+    def brain(x, y, gx, gy, ok, lab):
+        o = f'<image href="{_brain_uri}" x="{x}" y="{y}" width="150" height="103" opacity="{1 if ok else .35}"/>'
+        if ok:
+            o += (f'<circle cx="{x + gx}" cy="{y + gy}" r="12" fill="{ACC}" opacity=".85"><animate attributeName="r" values="9;16;9" dur="1.4s" repeatCount="indefinite"/>'
+                  f'<animate attributeName="opacity" values=".95;.45;.95" dur="1.4s" repeatCount="indefinite"/></circle>')
+        else:
+            o += f'<text x="{x + 75}" y="{y + 66}" font-size="44" text-anchor="middle" fill="{ACC}" font-family="et-book,Georgia,serif" font-weight="700">?</text>'
+        return o
+    def row(i, dom, icon, stim, gx, gy, ok, res):
+        y = 50 + i * 130
+        fr = f' class="fragment" data-fragment-index="{i}"' if i else ''
+        o = f'<g{fr}>' + icon(70, y + 36) + T(70, y + 92, dom, 19, INK, 'middle', 600)
+        o += net(220, y) + flow(362, 430, y + 50, 1.4, ACC if ok else '#C9C3BA') + stim(440, y) + flow(658, 718, y + 50, 1.4, ACC if ok else '#C9C3BA') + brain(724, y - 2, gx, gy, ok, '')
+        o += (f'<rect x="900" y="{y + 14}" width="190" height="72" rx="6" fill="{"#FDEFE3" if ok else "#fff"}" stroke="{ACC}" stroke-width="{0 if ok else 2.5}" {"" if ok else "stroke-dasharray=\"7 6\""}/>'
+              + ''.join(T(995, y + (44 if len(res) > 1 else 56) + 24 * k, t, 17, INK if ok else ACC, 'middle', 600 if k == 0 else 400) for k, t in enumerate(res)))
+        return o + '</g>'
+    eye = lambda x, y: (f'<path d="M{x - 30},{y} Q{x},{y - 26} {x + 30},{y} Q{x},{y + 26} {x - 30},{y} z" fill="none" stroke="{INK}" stroke-width="2.5"/>'
+                        f'<circle cx="{x}" cy="{y}" r="10" fill="{BL}"/><circle cx="{x}" cy="{y}" r="4" fill="{INK}"/>')
+    talk = lambda x, y: (f'<path d="M{x - 30},{y - 20} h60 a8,8 0 0 1 8,8 v26 a8,8 0 0 1 -8,8 h-38 l-14,12 v-12 h-8 a8,8 0 0 1 -8,-8 v-26 a8,8 0 0 1 8,-8 z" fill="none" stroke="{INK}" stroke-width="2.5"/>'
+                         + ''.join(f'<line x1="{x - 20}" y1="{y - 8 + 10 * k}" x2="{x + 22 - 14 * k}" y2="{y - 8 + 10 * k}" stroke="{MUT}" stroke-width="2.5"/>' for k in range(3)))
+    note = lambda x, y: (f'<ellipse cx="{x - 12}" cy="{y + 16}" rx="11" ry="8" fill="{INK}" transform="rotate(-20 {x - 12} {y + 16})"/><ellipse cx="{x + 20}" cy="{y + 8}" rx="11" ry="8" fill="{INK}" transform="rotate(-20 {x + 20} {y + 8})"/>'
+                         f'<path d="M{x - 2},{y + 14} V{y - 26} L{x + 30},{y - 34} V{y + 6}" fill="none" stroke="{INK}" stroke-width="3"/><path d="M{x - 2},{y - 18} L{x + 30},{y - 26}" stroke="{INK}" stroke-width="7"/>')
+    def tiles(x, y):
+        cols = ['#F76902', BL, '#E8B04B', '#7A9E7E', '#B5523B', '#5B7FA6']
+        o = ''
+        for t in range(3):
+            tx = x + t * 72
+            o += f'<clipPath id="wtile{t}"><rect x="{tx}" y="{y + 10}" width="64" height="64" rx="4"/></clipPath><g clip-path="url(#wtile{t})"><rect x="{tx}" y="{y + 10}" width="64" height="64" fill="{TINT}"/>'
+            for _ in range(14):
+                cx, cy = tx + rnd.uniform(0, 64), y + 10 + rnd.uniform(0, 64)
+                if t == 0: o += f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="{rnd.uniform(3, 12):.0f}" fill="{rnd.choice(cols)}" opacity=".8"/>'
+                elif t == 1: o += f'<line x1="{cx - 20:.0f}" y1="{cy - 12:.0f}" x2="{cx + 20:.0f}" y2="{cy + 12:.0f}" stroke="{rnd.choice(cols)}" stroke-width="{rnd.uniform(2, 6):.0f}" opacity=".85"/>'
+                else: o += f'<path d="M{cx:.0f},{cy:.0f} q10,-14 20,0 t20,0" fill="none" stroke="{rnd.choice(cols)}" stroke-width="4" opacity=".85"/>'
+            o += '</g>'
+        return o + T(x + 105, y + 94, 'images no camera took', 15, MUT, 'middle')
+    def sents(x, y):
+        o = ''
+        for k, (lab, arr) in enumerate((('drive it', '&#8593;'), ('quiet it', '&#8595;'))):
+            yy = y + 6 + k * 42
+            o += f'<rect x="{x}" y="{yy}" width="210" height="34" rx="5" fill="#fff" stroke="{LINE}" stroke-width="1.5"/>'
+            o += ''.join(f'<rect x="{x + 12 + w0}" y="{yy + 14}" width="{w1}" height="7" rx="3" fill="#C9C3BA"/>' for w0, w1 in ((0, 34), (40, 22), (68, 40)))
+            o += T(x + 160, yy + 23, arr + ' ' + lab, 15, ACC if k == 0 else BL, 'middle', 700)
+        return o + T(x + 105, y + 98, 'sentences picked by the model', 15, MUT, 'middle')
+    def staff(x, y):
+        o = ''.join(f'<line x1="{x}" y1="{y + 22 + 9 * k}" x2="{x + 210}" y2="{y + 22 + 9 * k}" stroke="#B9B4AA" stroke-width="1.2"/>' for k in range(5))
+        for k, st in enumerate((2, 4, 3, 6, 5, 7, 4)):
+            nx, ny = x + 22 + k * 28, y + 58 - st * 4.5
+            o += f'<ellipse cx="{nx}" cy="{ny}" rx="7" ry="5" fill="{INK}" transform="rotate(-20 {nx} {ny})"/><line x1="{nx + 6}" y1="{ny}" x2="{nx + 6}" y2="{ny - 24}" stroke="{INK}" stroke-width="1.6"/>'
+        return o + T(x + 105, y + 94, 'music written for one brain', 15, MUT, 'middle')
+    g += row(0, 'Vision, 2019', eye, tiles, 18, 50, True, ['monkey neurons', 'fired harder than', 'for real photos'])
+    g += row(1, 'Language, 2024', talk, sents, 104, 58, True, ['new people', 'language network', 'up or down'])
+    g += row(2, 'Music', note, staff, 0, 0, False, ['not done yet'])
+    return g
 S.append(sec(4, 'Part 4. Write: vision and language already write stimuli for a brain. Music has not.',
-    svgfig(1080, 340, _w, 1040) + keybox('The missing step for music: ' + kw('write, then verify') + ' in new listeners.', 2, '.3em'),
+    svgfig(1100, 420, _writers(), 1040) + keybox('The missing step for music: ' + kw('write, then verify') + ' in new listeners.', 3, '.1em'),
     ref(a('Bashivan et al., Science 2019', 'https://doi.org/10.1126/science.aav9436'), a('Tuckute et al., Nat Hum Behav 2024', 'https://doi.org/10.1038/s41562-023-01783-7')),
-    'Part Write, the dial on the map. In vision, Bashivan, Kar and DiCarlo 2019 used a model of area V4 to synthesize images that drove neural sites beyond natural images. In language, Tuckute and colleagues 2024 used a GPT based encoding model to pick sentences that drive or suppress the language network, confirmed in new participants. Click: in music, the last box is empty, we found no study through November 2026. (VERIFY both papers against the PDFs before the talk.)'))
+    'Part Write, the dial on the map. Each row is the same recipe: a model of the brain writes something new, then a real brain checks it. The dots flow along the recipe. In vision, Bashivan, Kar and DiCarlo 2019 used a model of area V4 to synthesize images that drove neural sites beyond natural images. In language, Tuckute and colleagues 2024 used a GPT based encoding model to pick sentences that drive or suppress the language network, confirmed in new participants (click for this row). Click: in music, the last box is empty, we found no study through November 2026. (VERIFY both papers against the PDFs before the talk.)'))
 S.append(sec(4, 'One dial takes the same notes from shuffled to almost a tune',
     two(f'<iframe class="fe-frame" data-src="figs/fe-chain.html?autoplay=1" width="600" height="340" style="border:0;display:block" title="Für Elise Markov chain"></iframe>',
         btn('order 0, shuffled', 'fe_shuffled.mp3', 'fd0') + '<br>' + btn('order 1, walk the graph', 'fe_order1.mp3', 'fd1') + '<br>' + btn('Beethoven', 'fe_real.mp3', 'fd2')
@@ -1049,20 +1111,13 @@ def _fusion():
     g += f'<line x1="{J[0] + 40}" y1="{J[1] - 26}" x2="{U[0] - 30}" y2="{U[1] + 18}" stroke="{ACC}" stroke-width="2.5" stroke-dasharray="7 5"/>'
     g += f'<line x1="{F[0] - 40}" y1="{F[1] - 26}" x2="{U[0] + 30}" y2="{U[1] + 18}" stroke="{ACC}" stroke-width="2.5" stroke-dasharray="7 5"/>'
     g += T(175, 140, 'd', 20, ACC, 'middle', 700) + T(405, 140, 'd', 20, ACC, 'middle', 700) + T(U[0], 230, 'equally far from both parents', 14, ACC, 'middle', 600) + '</g>'
-    # three generator and judge pairs
-    g += T(20, 336, 'three generator and judge pairs train together', 14, MUT, 'start', 700)
-    for k, (lab, col) in enumerate([('jazz', BL), ('fusion', ACC), ('folk', GR)]):
-        x = 40 + k * 170
-        g += (f'<rect x="{x}" y="350" width="64" height="34" rx="5" fill="#fff" stroke="{col}" stroke-width="2"/>' + T(x + 32, 372, 'make', 13, col, 'middle', 600)
-              + f'<path d="M{x + 66},367 L{x + 84},367" stroke="#8A8577" stroke-width="2"/>'
-              + f'<rect x="{x + 86}" y="350" width="64" height="34" rx="5" fill="{col}" opacity=".15"/>' + T(x + 118, 372, 'judge', 13, col, 'middle', 600)
-              + T(x + 75, 402, lab, 13, col, 'middle', 700))
-    return f'<svg viewBox="0 0 580 410" style="width:560px;height:auto;display:block">{g}</svg>'
+    return f'<svg viewBox="0 0 580 340" style="width:580px;height:auto;display:block">{g}</svg>'
 def _fusionzones():
     rows = [('copy one parent', 'familiar, nothing new', 'comfort zone', '#2F5F8A', '#DCE6EF'),
             ('fuse two parents', 'familiar parts, new as a whole', 'learning zone', '#F76902', '#FDE3CF'),
             ('random notes', 'new, nothing familiar', 'panic zone', '#2F5F8A', '#DCE6EF')]
-    out = '<div class="fragment" data-fragment-index="2" style="display:flex;flex-direction:column;gap:12px;flex:0 0 360px;margin-top:30px">'
+    out = ('<div class="fragment" data-fragment-index="2" style="display:flex;flex-direction:column;gap:12px;flex:0 0 360px;margin-top:0">'
+           '<div style="font:600 21px et-book,Georgia,serif;color:#C45200;text-align:left;line-height:1.3">The best music: something we can predict, plus a little change.</div>')
     for i, (h, d, z, c, bg) in enumerate(rows):
         out += (f'<div style="background:{bg};border-radius:8px;padding:10px 14px;text-align:left;{"border:3px solid #1F1E1B;" if i == 1 else "border:3px solid transparent;"}">'
                 f'<div style="font:600 13px Fira Sans,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:{c}">{z}</div>'
@@ -1070,10 +1125,10 @@ def _fusionzones():
                 f'<div style="font:17px et-book,Georgia,serif;color:#5F5D50">{d}</div></div>')
     return out + '</div>'
 S.append(sec(4, 'Our first generator aimed at the learning zone: fuse two styles',
-    '<div style="display:flex;gap:40px;align-items:flex-start;justify-content:center;margin-top:4px"><div>' + _fusion() + '<div style="display:flex;gap:14px;margin:4px 0 0 10px;width:560px">' + ''.join(f'<div style="flex:1;text-align:left"><div style="font:600 13px Fira Sans,sans-serif;color:{c};margin-bottom:2px">{lab}</div><iframe data-src="{u}" width="100%" height="20" scrolling="no" frameborder="no" allow="autoplay" style="border:0;display:block" title="{lab}"></iframe></div>' for lab, c, u in [('jazz', '#2F5F8A', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/jazz&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false'), ('FusionGAN', '#F76902', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/fusion&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false'), ('folk', '#4F7F52', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/folk&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false')]) + '</div>' + '</div>' + _fusionzones() + '</div>'
+    '<div style="display:flex;gap:40px;align-items:flex-start;justify-content:center;margin-top:4px"><div style="position:relative;width:580px;height:340px">' + _fusion() + ''.join(f'<div{fr} style="position:absolute;left:{x}px;top:{y}px;width:180px"><iframe data-src="{u}" width="180" height="20" scrolling="no" frameborder="no" allow="autoplay" style="border:0;display:block" title="{lab}"></iframe></div>' for lab, x, y, fr, u in [('jazz', 20, 304, '', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/jazz&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false'), ('FusionGAN', 200, 244, ' class="fragment" data-fragment-index="1"', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/fusion&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false'), ('folk', 380, 304, '', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/folk&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false')]) + '</div>' + _fusionzones() + '</div>'
     + keybox('Listeners heard it as a fusion a little more often than a plain GAN: a small margin, a first step.', 3, '.5em'),
     ref(a('Chen, Wu, Lu, Lerch, Lu, ICDM 2017', 'https://ieeexplore.ieee.org/document/8215561') + ': FusionGAN, learning to fuse music genres with generative adversarial dual learning'),
-    'Our own earlier generator, and the reason I care about the learning zone. New musical styles are usually fusions: two parents, one combination nobody had made. FusionGAN, ICDM 2017, takes jazz melodies and folk melodies, each a cloud on this map. Click: it learns a third style in between, kept equally far from both parents by a Wasserstein distance, with three generator and judge pairs, one per parent and one for the fusion, trained together by dual learning. Click: that is the learning zone in generator terms. Copying one parent is the comfort zone, random notes are the panic zone, a fusion has familiar parts and is new as a whole. Play the three short clips under the map, jazz, the FusionGAN output, folk, they stream from SoundCloud so the room needs internet, about 10 to 14 seconds each. Click: say it honestly, listeners heard it as a fusion slightly more often than a plain GAN, a small margin. The map is a schematic, not the paper data.'))
+    'Our own earlier generator, and the reason I care about the learning zone. New musical styles are usually fusions: two parents, one combination nobody had made. FusionGAN, ICDM 2017, takes jazz melodies and folk melodies, each a cloud on this map. Click: it learns a third style in between, kept equally far from both parents by a Wasserstein distance, with three generator and judge pairs, one per parent and one for the fusion, trained together by dual learning. Click: say the rule first, the best music is something we can predict plus a little change, then the callback, that is the learning zone in generator terms. Copying one parent is the comfort zone, random notes are the panic zone, a fusion has familiar parts and is new as a whole. Play the three short clips on the map, jazz and folk under their clouds, the FusionGAN player appears with its cloud, they stream from SoundCloud so the room needs internet, about 10 to 14 seconds each. Click: say it honestly, listeners heard it as a fusion slightly more often than a plain GAN, a small margin. The map is a schematic, not the paper data.'))
 def _gait():
     X = lambda v, x0, mx: x0 + v / mx * 230
     g = T(10, 24, "Parkinson's, 15 patients, 3 weeks", 16, INK, 'start', 700) + T(10, 44, 'change in walking speed', 13, MUT, 'start')
