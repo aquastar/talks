@@ -439,7 +439,7 @@
       var ka = lam.r * Math.cos(lam.a), kb = lam.r * Math.sin(lam.a), mx0 = 950, mx1 = W - 24;
       var S = [[1, 0.6], [0.2, 1]], dS = 0.88, Si = [[1 / dS, -0.6 / dS], [-0.2 / dS, 1 / dS]], M = [[ka, -kb], [kb, ka]];
       function mul(X, Y) { return [[X[0][0] * Y[0][0] + X[0][1] * Y[1][0], X[0][0] * Y[0][1] + X[0][1] * Y[1][1]], [X[1][0] * Y[0][0] + X[1][1] * Y[1][0], X[1][0] * Y[0][1] + X[1][1] * Y[1][1]]]; }
-      var KK = mul(mul(S, M), Si);
+      var KK = M;
       function f2(v) { return v.toFixed(2).replace('-', '−'); }
       if (many < 0.5) {
       txt(g, 'K =', mx0 - 12, 62, 20, C.ink, 'right', 400, true);
@@ -448,7 +448,8 @@
       txt(g, f2(KK[0][0]), cA, 50, 19, C.ink, 'center'); txt(g, f2(KK[0][1]), cB, 50, 19, C.ink, 'center');
       txt(g, f2(KK[1][0]), cA, 80, 19, C.ink, 'center'); txt(g, f2(KK[1][1]), cB, 80, 19, C.ink, 'center');
       }
-      txt(g, many > 0.5 ? 'here K is 6 by 6: 6 eigenvalues' : 'eig(K) = ' + lam.r.toFixed(2) + ' · e^(±' + lam.a.toFixed(2) + 'i)', mx1, 112, 17, C.accT, 'right', 600);
+      if (many > 0.5) txt(g, 'here K is 6 by 6: 6 eigenvalues', mx1, 112, 17, C.accT, 'right', 600);
+      else { txt(g, 'eig(K) = ' + f2(ka) + ' ± ' + f2(Math.abs(kb)) + 'i', mx1, 112, 17, C.accT, 'right', 600); txt(g, 'length ' + lam.r.toFixed(2) + ', angle ±' + lam.a.toFixed(2), mx1, 134, 16, C.accT, 'right'); }
       var x0 = rx, x1 = W - 20, yM = H / 2 + 50, amp = (H - 130) / 2 - 20;
       line(g, x0, yM, x1, yM, C.rule, 1);
       txt(g, many > 0.5 ? 'several eigenvalues: the signal is the sum of their modes' : 'this mode over time: r to the power k, times cos(θk)', x0, yM - amp - 4, 17, C.ink2);
