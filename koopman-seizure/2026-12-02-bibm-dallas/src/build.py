@@ -459,7 +459,7 @@ g += T(28, 346, 'ALSO AT BIBM, ANOTHER TALK', 13, 600, ACC_T, 'start', 'letter-s
 g += T(28, 382, 'The Music That Plays the Brain', 28, 400, INK)
 g += T(28, 408, 'AI4BioSig workshop, Reunion E to F', 16, 400, INK2)
 SLIDES.append(f'''<section class="close"><span class="mark">Close</span>
-  <h2>Koopman helps, if the test is honest</h2>
+  <h2>Three things to take home</h2>
   {SVG(g)}
   <div class="qr">{qr_svg}<div class="qr-cap">zhiqian.ai/talks</div><div class="qr-sub">slides of both talks</div></div>
   <aside class="notes">Three things to take home. One, KSNet reads EEG as rhythms, each with a frequency and a persistence. Two, tested on patients it has never seen, every method falls near chance, ours included. Three, as a plug-in, a simple Koopman feature still adds 2.3 percent. If you have long intracranial recordings or run forecasting trials, I would love to talk. The QR code, zhiqian.ai/talks, has the slides of both talks. And if you like music, I also give a talk at the AI4BioSig workshop, on how music moves brain rhythms and how EEG can steer the music. Thank you.</aside>
