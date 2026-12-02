@@ -1417,13 +1417,13 @@ def _dots20():
 S.append(sec(3, 'The brain tracks how surprising each note is',
     '<div style="display:flex;gap:30px;align-items:center;justify-content:center;margin-top:6px">' + _idyom()
     + '<div class="fragment" data-fragment-index="1" style="flex:0 0 260px;text-align:left;font-family:et-book,Georgia,serif">'
-      '<div style="font-size:19px;line-height:1.35">20 people heard Bach. Adding each note&#39;s surprise to the sound predicted their EEG better for</div>'
+      '<div style="font-size:19px;line-height:1.35">20 people heard Bach. Adding each note&#39;s surprise to the sound predicted their EEG better:</div>'
       + _dots20() +
-      '<div style="font:700 30px et-book,Georgia,serif;color:#C45200">16 of 20</div>'
-      '<div style="font-size:16px;color:#5F5D50">listeners, within 350 ms of each note</div></div></div>'
+      '<div style="font:700 30px et-book,Georgia,serif;color:#C45200">16 vs 4</div>'
+      '<div style="font-size:16px;color:#5F5D50">listeners improved vs not significant, within 350 ms of each note</div></div></div>'
     + keybox('A simple model of which note comes next already matches what the brain ' + kw('expects') + '.', 2, '.5em'),
     ref(a('Di Liberto et al., eLife 2020', 'https://doi.org/10.7554/eLife.51784') + ': melodic surprise from IDyOM explains EEG beyond the sound', a('Pearce 2005', 'https://scholar.google.com/scholar?q=Pearce+2005+construction+and+evaluation+of+statistical+models+of+melodic+structure') + ': IDyOM'),
-    'The first evidence that a model of expectation matches the brain. Top, a melody. Middle, a simple statistical note model, IDyOM, the grown up version of the F&uuml;r Elise note table, gives every note a surprise value, orange bars, the tall ones are the unexpected notes. Bottom, the EEG: after surprising notes the response is bigger. This picture is a schematic. Click: the real test, Di Liberto and colleagues, eLife 2020. 20 people listened to Bach. A model of the EEG from the sound alone, then the same model plus each note&#39;s surprise. Adding surprise predicted the EEG better in 16 of 20 listeners, within the first 350 ms after each note, a large effect, d about 1.6. Click: a simple model of what comes next already matches what the brain expects. Next we ask how far back that expectation reaches.'))
+    'The first evidence that a model of expectation matches the brain. Top, a melody. Middle, a simple statistical note model, IDyOM, the grown up version of the F&uuml;r Elise note table, gives every note a surprise value, orange bars, the tall ones are the unexpected notes. Bottom, the EEG: after surprising notes the response is bigger. This picture is a schematic. Click: the real test, Di Liberto and colleagues, eLife 2020. 20 people listened to Bach. A model of the EEG from the sound alone, then the same model plus each note&#39;s surprise. Adding surprise predicted the EEG better in 16 listeners, and in the other 4 the gain was not significant, 16 versus 4, within the first 350 ms after each note, a large effect, d about 1.6. Click: a simple model of what comes next already matches what the brain expects. Next we ask how far back that expectation reaches.'))
 # ---------- final order (his review 2026-12-01): exciting demos first, then why it matters, then the map ----------
 def _t(x):
     if 'class="title full"' in x[:200]: return '__cover__'
