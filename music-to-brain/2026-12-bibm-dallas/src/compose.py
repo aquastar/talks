@@ -479,21 +479,79 @@ S.append(sec(4, 'Turn one dial inside MusicGen: same seed, only the tempo words 
     ref(a('Copet et al., MusicGen, NeurIPS 2023', 'https://arxiv.org/abs/2306.05284')),
     'Same dial in a neural generator. Same seed, only the tempo words in the prompt change. We asked for 60, 100 and 160 beats per minute and measured 59, 100 and 158. Generated for this talk. A dial a body signal could set.'))
 S.append(oldk('A neural generator plays the same three melodies', 4))
-_g3, _h3 = hbars([('group EEG + model readout', 96, True, '96%'), ('one listener, median', 65, False, 'about 65%'), ('37 known note features', 51, False, '51%')], 100, w=420, lab_w=330, bh=36, gap=16, top=40, chance=50)
-_g4, _h4 = hbars([('FCz alone', 96, True, '96%'), ('headband positions', 52, False, '50 to 54%')], 100, w=230, lab_w=200, bh=36, gap=16, top=40, chance=50)
-S.append(sec(4, 'EEG tells real Bach from a machine\'s version. Note features cannot.',
-    '<div style="display:flex;justify-content:center;gap:10px">' + svgfig(820, _h3, T(330, 24, 'pick the real Bach, 80 notes, 93 new passages', 18, MUT) + _g3, 760)
-    + f'<div class="fragment" data-fragment-index="1">{svgfig(520, _h4, T(200, 24, "which electrodes", 18, MUT) + _g4, 420)}</div></div>'
-    + keybox('The brain is a ' + kw('judge') + ' a generator can be graded by.', 2, '.6em'),
-    ref('Chen et al., music model and EEG, in progress. Data: Di Liberto et al., eLife 2020'),
-    'The core result, in progress and preregistered. Take a Bach opening, let a music model write continuations, keep the one whose leaps best match the real piece. From the group EEG and the model readout, 80 notes later, we pick the real Bach 96 percent of the time on 93 new passages. One listener alone gets about 65, 19 of 20 above chance. The 37 standard note features do 51, chance. Click: one electrode at FCz is enough, the forehead and behind the ear positions of a consumer headband are at chance. Click: the brain can grade a generator.', st='In progress'))
-_g5, _h5 = hbars([('along the brain direction', 4.3, True, '+4.3 semitones'), ('replication, new seed', 4.5, True, '+4.5'), ('largest of 30 random directions', 3.7, False, '3.7')], 5.5, w=420, lab_w=330, bh=36, gap=16, top=40)
-S.append(sec(4, 'Steered along the brain\'s direction, a music model writes bigger leaps',
-    svgfig(1000, _h5, T(330, 24, 'change in mean melodic interval while composing', 18, MUT) + _g5, 900)
-    + line('Honest limit: the push changes leap size only, and another model does not rate the result as more brain like.', 20, MUT, 10).replace('text-align:left', 'text-align:center')
+def _blind():
+    import math
+    BL = '#2F5F8A'
+    def eegline(x0, y0, seed):
+        return '<polyline fill="none" stroke="' + BL + '" stroke-width="2" points="' + ' '.join(f'{x0 + i * 4},{y0 + 8 * math.sin(i * 0.9 + seed) + 5 * math.sin(i * 2.3 + 2 * seed):.1f}' for i in range(40)) + '"/>'
+    g = T(10, 22, 'the test', 15, MUT, 'start', 700)
+    g += f'<rect x="10" y="34" width="150" height="120" rx="8" fill="#F1EDE7"/>' + T(85, 70, 'a Bach opening', 16, INK, 'middle', 600) + ''.join(T(40 + 18 * i, 108, ch_, 24, INK, 'middle') for i, ch_ in enumerate('♪♫♪♪♫'))
+    g += f'<path d="M165,94 L195,64" stroke="#8A8577" stroke-width="2"/><path d="M165,94 L195,124" stroke="#8A8577" stroke-width="2"/>'
+    for k, (lab, yy, sd) in enumerate([('A', 30, 0.3), ('B', 104, 1.7)]):
+        g += f'<rect x="200" y="{yy}" width="210" height="62" rx="8" fill="#fff" stroke="#D7D2CB"/>' + T(218, yy + 38, lab, 22, INK, 'middle', 700) + eegline(240, yy + 31, sd)
+    g += T(305, 186, 'two continuations, 80 notes each: real Bach or a model&#39;s', 13, MUT, 'middle')
+    g += T(305, 204, 'the listener&#39;s EEG to each', 13, BL, 'middle', 600)
+    g += f'<text x="440" y="110" font-size="46" fill="{ACC}" font-family="et-book,Georgia,serif" font-weight="700">?</text>' + T(468, 82, 'which one', 15, INK, 'start', 600) + T(468, 100, 'is real?', 15, INK, 'start', 600)
+    # judges
+    jy = 250
+    g += T(10, jy - 18, 'the judges, 93 passages they never saw', 15, MUT, 'start', 700)
+    X = lambda v: 250 + (v - 40) / 60 * 300
+    rows = [('37 note features', 51, '#B9B4AA', 'chance'), ('one listener&#39;s EEG', 65, '#7E9DB4', 'median'), ('group EEG + music model', 96, ACC, '')]
+    for i, (lab, v, col, note) in enumerate(rows):
+        y = jy + i * 46
+        g += T(240, y + 21, lab, 16, INK if i == 2 else MUT, 'end', 700 if i == 2 else 400)
+        g += f'<rect x="{X(40)}" y="{y}" width="{X(v) - X(40):.0f}" height="30" rx="3" fill="{col}"/>' + T(X(v) + 8, y + 21, f'{v}%', 18, INK, 'start', 700)
+    g += f'<line x1="{X(50):.0f}" y1="{jy - 6}" x2="{X(50):.0f}" y2="{jy + 134}" stroke="#1F1E1B" stroke-dasharray="4 4"/>' + T(X(50), jy + 152, 'coin flip, 50%', 13, MUT, 'middle')
+    return f'<svg viewBox="0 0 600 410" style="width:600px;height:auto;display:block">{g}</svg>'
+def _headmap():
+    g = '<circle cx="150" cy="150" r="110" fill="#fff" stroke="#1F1E1B" stroke-width="2.5"/>'
+    g += '<path d="M135,42 L150,22 L165,42" fill="#fff" stroke="#1F1E1B" stroke-width="2.5"/>'
+    g += '<path d="M40,130 C24,135 24,170 40,175" fill="#fff" stroke="#1F1E1B" stroke-width="2.5"/><path d="M260,130 C276,135 276,170 260,175" fill="#fff" stroke="#1F1E1B" stroke-width="2.5"/>'
+    for (x, y) in [(150, 150), (110, 150), (190, 150), (70, 150), (230, 150), (150, 110), (115, 112), (185, 112), (150, 190), (115, 188), (185, 188), (150, 230), (120, 232), (180, 232), (150, 75), (122, 78), (178, 78), (90, 105), (210, 105), (90, 195), (210, 195)]:
+        g += f'<circle cx="{x}" cy="{y}" r="6" fill="#E4E0D9"/>'
+    g += f'<circle cx="150" cy="128" r="13" fill="{ACC}"/>' + T(150, 133, 'FCz', 10, '#fff', 'middle', 700)
+    for (x, y, lab) in [(105, 60, 'AF7'), (195, 60, 'AF8'), (52, 178, 'TP9'), (248, 178, 'TP10')]:
+        g += f'<circle cx="{x}" cy="{y}" r="11" fill="#fff" stroke="#2F5F8A" stroke-width="3"/>'
+    g += T(150, 290, 'top of the head, nose up', 13, MUT, 'middle')
+    return f'<svg viewBox="0 0 300 300" style="width:250px;height:auto;display:block">{g}</svg>'
+S.append(sec(4, 'EEG tells real Bach from a machine&#39;s version. Note features cannot.',
+    '<div style="display:flex;gap:30px;align-items:flex-start;justify-content:center;margin-top:4px">' + _blind()
+    + '<div class="fragment" data-fragment-index="1" style="flex:0 0 360px;text-align:left">'
+      '<div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#5F5D50;margin-bottom:4px">which electrodes carry it</div>'
+      '<div style="display:flex;gap:12px;align-items:center">' + _headmap()
+      + '<div style="font-family:et-book,Georgia,serif;font-size:18px;line-height:1.35">'
+        '<div><span style="color:#F76902;font-weight:700">FCz alone: 96%</span><br>one spot on top</div>'
+        '<div style="margin-top:12px"><span style="color:#2F5F8A;font-weight:700">headband spots:</span><br><span style="color:#2F5F8A;font-weight:700">50 to 54%</span>, chance<br>forehead, behind the ears</div></div></div></div></div>'
+    + keybox('The brain hears what note statistics miss. It is a ' + kw('judge') + ' a generator can be graded by.', 2, '.4em'),
+    ref('Chen et al., music model and EEG, in progress. Data: ' + a('Di Liberto et al., eLife 2020', 'https://doi.org/10.7554/eLife.51784')),
+    'The core result, in progress and preregistered, told as a blind test. Take a Bach opening. Two continuations of 80 notes: the real one, and one a music model wrote, chosen so its leaps match the real piece. Which is real? Three judges. 37 standard note features, intervals, pitch range and so on, get 51 percent, a coin flip: on paper the two continuations look alike. One listener alone, from EEG, gets about 65 percent, 19 of 20 listeners above chance. The EEG of the group, read through a music model, picks the real Bach 96 percent of the time on 93 passages it never saw. Click: one electrode at FCz, on top of the head, is enough for 96 percent. The positions a consumer headband uses, forehead and behind the ears, the four blue rings, are at chance, 50 to 54. So the hardware matters, see the devices slide. Click: the brain hears something the note statistics miss, and that makes it a judge for a generator.'))
+def _steer():
+    import math, random
+    g = T(10, 22, 'inside the model', 15, MUT, 'start', 700)
+    cx, cy = 150, 170
+    random.seed(3)
+    for i in range(30):
+        ang = random.uniform(0, 2 * math.pi); L = random.uniform(60, 95)
+        g += f'<line x1="{cx}" y1="{cy}" x2="{cx + L * math.cos(ang):.0f}" y2="{cy + L * math.sin(ang):.0f}" stroke="#B9B4AA" stroke-width="1.6"/>'
+    g += f'<line x1="{cx}" y1="{cy}" x2="{cx + 118}" y2="{cy - 70}" stroke="{ACC}" stroke-width="5" marker-end="url(#starr)"/>'
+    g += '<defs><marker id="starr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F76902"/></marker></defs>'
+    g += f'<circle cx="{cx}" cy="{cy}" r="7" fill="#1F1E1B"/>' + T(cx + 70, cy - 122, 'the direction', 15, ACC, 'start', 700) + T(cx + 70, cy - 104, 'that matched the brain', 15, ACC, 'start', 700)
+    g += T(cx, 290, '30 random directions in gray', 14, MUT, 'middle')
+    # number line
+    X = lambda v: 360 + v / 5 * 400
+    g += T(360, 22, 'how much bigger the leaps get, in semitones', 15, MUT, 'start', 700)
+    g += f'<line x1="{X(0)}" y1="170" x2="{X(5)}" y2="170" stroke="#8A8577" stroke-width="2"/>'
+    for v in range(6): g += f'<line x1="{X(v)}" y1="165" x2="{X(v)}" y2="175" stroke="#8A8577"/>' + T(X(v), 194, str(v), 14, MUT, 'middle')
+    g += f'<rect x="{X(0)}" y="140" width="{X(3.7) - X(0):.0f}" height="22" rx="3" fill="#E4E0D9"/>' + T(X(1.85), 132, 'every random direction: 3.7 at most', 14, MUT, 'middle')
+    for v, lab, yy in [(4.3, '+4.3 brain direction', 110), (4.5, '+4.5 again, new seed', 230)]:
+        g += f'<circle cx="{X(v):.0f}" cy="170" r="10" fill="{ACC}" stroke="#fff" stroke-width="2"/>' + f'<line x1="{X(v):.0f}" y1="{170 + (-12 if yy < 170 else 12)}" x2="{X(v):.0f}" y2="{yy + (6 if yy < 170 else -16)}" stroke="{ACC}"/>' + T(X(v), yy, lab, 15, ACC, 'middle', 700)
+    return f'<svg viewBox="0 0 800 300" style="width:860px;height:auto;display:block;margin:0 auto">{g}</svg>'
+S.append(sec(4, 'Steered along the brain&#39;s direction, a music model writes bigger leaps',
+    _steer()
+    + line('Honest limit: the push changes leap size only, and another model does not rate the result as more brain like.', 19, MUT, 4).replace('text-align:left', 'text-align:center')
     + keybox('A first ' + kw('dial') + ' found by the brain, not yet a dose.', 1, '.5em'),
     ref('Chen et al., music model and EEG, in progress'),
-    'A first step from reading to writing. Steer the symbolic model while it composes, along the direction that matched the brain. Mean leap grows by 4.3 semitones, 4.5 in a replication, more than any of 30 random directions, the largest gave 3.7. Say the limit on screen. A dial found by the brain, not yet a dose.', st='In progress'))
+    'A first step from reading to writing. Inside the symbolic music model there is one direction that matched the brain on the last slide, the orange arrow. Push the model along it while it composes and the melody leaps more, the mean interval grows by 4.3 semitones, 4.5 in a replication with a new seed. Pushing along 30 random directions of the same length, the gray arrows, never gave more than 3.7. Say the limit on screen: the push changes leap size only, and another model does not rate the result as more brain like. A dial found by the brain, not yet a dose.'))
 S.append(oldk('Prediction: the more natural the order', 4))
 S.append(sec(4, 'Close the loop: the brain\'s response chooses the next phrase',
     two(img('eeg_experiment.jpg', 360, 'A listener in an EEG cap'),
