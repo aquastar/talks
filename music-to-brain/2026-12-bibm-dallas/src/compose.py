@@ -518,18 +518,40 @@ S.append(oldk("A music AI's layers line up", 3))
 S.append(colk('Predict the next word well, and you predict the brain', 3))
 S.append(oldk('Averaged over hundreds of notes', 3))
 S.append(demo_slide())
-_d = dots(29, 29, 40, 80, cols=10) + T(40, 40, '107 pop songs, 29 listeners', 19, INK, 'start', 600)
-_d += dots(21, 19, 380, 80, cols=7) + T(380, 40, 'Bach chorales, 21 musicians', 19, INK, 'start', 600)
-_bg, _bh = hbars([('trained model', 0.090, True, '0.090'), ('same model, random weights', 0.004, False, 'about 0')], 0.12, w=190, lab_w=0, bh=30, gap=40, top=80, size=17)
-_bg = _bg.replace(f'x="-12"', 'x="0"')
-_bars = ''.join([T(640, 40, 'Mean correlation, pop listeners', 19, INK, 'start', 600),
-                 f'<rect x="640" y="80" width="{0.090 / 0.12 * 300:.0f}" height="30" fill="{ACC}"/>', T(640 + 0.090 / 0.12 * 300 + 10, 101, 'r = 0.090, trained', 17, INK),
-                 f'<rect x="640" y="150" width="4" height="30" fill="#ACA39A"/>', T(654, 171, 'about 0, random weights', 17, MUT)])
-S.append(sec(3, 'A brain readout learned on Bach predicts pop listeners with no refitting',
-    svgfig(1000, 200, _d + T(40, 190, 'each dot is one listener, filled if the predicted EEG correlates positively with that listener\'s EEG', 16, MUT) + f'<g class="fragment" data-fragment-index="1">{_bars}</g>', 1000)
-    + keybox('The brain tracks what the model ' + kw('learned') + ', not its architecture.', 2, '.6em'),
+def _transfer():
+    import math
+    BL = '#2F5F8A'
+    g = ''
+    # step 1: learn
+    g += f'<rect x="10" y="40" width="300" height="230" rx="8" fill="{TINT}"/>' + T(30, 72, '1 · Learn', 20, ACC, 'start', 700)
+    g += T(30, 104, '20 people hear Bach piano', 18, INK, 'start', 600)
+    g += ''.join(f'<line x1="30" y1="{124 + 7 * k}" x2="140" y2="{124 + 7 * k}" stroke="#B9B4AA" stroke-width="1"/>' for k in range(5))
+    g += ''.join(f'<ellipse cx="{42 + 16 * k}" cy="{150 - (k * 5 % 4) * 5}" rx="5" ry="3.6" fill="{INK}"/>' for k in range(6))
+    g += T(160, 150, 'notes', 15, MUT)
+    g += '<polyline fill="none" stroke="' + BL + '" stroke-width="2" points="' + ' '.join(f'{30 + i * 3},{196 + 7 * math.sin(i * .8) + 4 * math.sin(i * 2.1):.1f}' for i in range(38)) + '"/>' + T(160, 201, 'their EEG', 15, BL)
+    g += T(30, 238, 'the music model learns which', 16, MUT) + T(30, 258, 'note features match the EEG', 16, MUT)
+    # step 2: freeze
+    g += f'<path d="M318,155 L382,155" stroke="{SLATE}" stroke-width="3"/><path d="M372,146 L384,155 L372,164" fill="none" stroke="{SLATE}" stroke-width="3"/>'
+    g += f'<rect x="335" y="102" width="30" height="24" rx="3" fill="{SLATE}"/><path d="M341,102 v-8 a9,9 0 0 1 18,0 v8" fill="none" stroke="{SLATE}" stroke-width="3.5"/>'
+    g += T(350, 190, '2 · Freeze', 17, ACC, 'middle', 700) + T(350, 210, 'no more', 14, MUT, 'middle') + T(350, 226, 'tuning', 14, MUT, 'middle')
+    # step 3: test on strangers
+    g += f'<rect x="392" y="40" width="700" height="230" rx="8" fill="#FDEFE3"/>' + T(412, 72, '3 · Test on strangers', 20, ACC, 'start', 700)
+    g += T(412, 104, '29 people, 107 pop songs', 18, INK, 'start', 600) + dots(29, 29, 424, 132, cols=10, r=10, gap=25)
+    g += T(424, 230, '29 of 29', 26, ACC, 'start', 700)
+    g += T(780, 104, '21 musicians, Bach chorales', 18, INK, 'start', 600) + dots(21, 19, 792, 132, cols=7, r=10, gap=25)
+    g += T(792, 230, '19 of 21', 26, ACC, 'start', 700)
+    g += T(412, 258, 'filled: its prediction matched that person&#39;s EEG', 15, MUT)
+    # control, fragment
+    w = 0.090 / 0.12 * 300
+    g += (f'<g class="fragment" data-fragment-index="1">' + T(10, 318, 'Does training matter?', 18, INK, 'start', 600)
+          + f'<rect x="330" y="300" width="{w:.0f}" height="26" fill="{ACC}"/>' + T(340 + w, 319, 'trained, r = 0.090', 17, INK)
+          + f'<rect x="760" y="300" width="4" height="26" fill="#ACA39A"/>' + T(772, 319, 'untrained, about 0', 17, MUT) + '</g>')
+    return g
+S.append(sec(3, 'A brain readout learned on Bach works on strangers hearing pop',
+    svgfig(1100, 340, _transfer(), 1040)
+    + keybox('What the model ' + kw('learned') + ' about music carries over to new people and new music.', 2, '.3em'),
     ref('Chen et al., music model and EEG, in progress. Data: Di Liberto 2020, OpenNeuro ds005876, Marion 2021'),
-    'Our own work, in progress, preregistered. We read one direction from the middle layer of a symbolic music model on 20 people listening to Bach piano, freeze it, and apply it to other people and other music. Every dot is a listener, filled means the frozen readout predicts that person\'s EEG. 29 of 29 listeners of 107 pop songs, 19 of 21 musicians hearing Bach chorales. Click: the same network with random weights, 0.090 against about 0. Say plainly: per note the correlations are small, the strength is how consistent they are across people. Novelty check: frozen cross dataset transfer has no precedent we found.', st='In progress'))
+    'Our own work, in progress, preregistered. Read it left to right. One: 20 people listen to Bach piano while we record EEG. A symbolic music model reads the notes, and we learn which of its note features line up with their EEG. Two: freeze it, no more tuning. Three: take it to strangers. 29 people hearing 107 pop songs, different people, different music: it predicts the EEG of all 29. 21 musicians hearing Bach chorales: 19 of 21. Each dot is one person, filled means the prediction correlated positively with that person\'s EEG. Click: the control. The same network with weights never trained gives about 0, the trained one 0.090. So the brain follows what the model learned about music, not its architecture. Say plainly: per note the correlations are small, the strength is how consistent they are across people. Novelty check: frozen transfer across datasets has no precedent we found.', st='In progress'))
 
 # Part 4. Write
 def _writers():
@@ -846,7 +868,8 @@ _label = ('<div style="width:470px;background:#fff;border:2px solid #111;padding
           '<div style="font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05">Music Facts</div>'
           '<div style="border-top:6px solid #111;margin:3px 0 2px"></div>'
           '<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;line-height:1.3"><span>Active ingredients <span style="font-weight:400">(in each 20 minute session)</span></span><span>Purpose</span></div>'
-          + ''.join(f'<div style="display:flex;font-size:13.5px;line-height:1.45"><span style="white-space:nowrap">{a_}</span><span style="flex:1;border-bottom:1.5px dotted #111;margin:0 4px 5px"></span><span style="white-space:nowrap">{b_}</span></div>' for a_, b_ in _ing)
+          + ''.join(f'<div style="display:flex;font-size:13.5px;line-height:1.45{";background:#FDE3CF;color:#A84600;font-weight:700;margin:0 -10px;padding:0 10px" if a_.startswith(("Predictability", "Surprise")) else ""}"><span style="white-space:nowrap">{a_}</span><span style="flex:1;border-bottom:1.5px dotted currentColor;margin:0 4px 5px"></span><span style="white-space:nowrap">{b_}</span></div>' for a_, b_ in _ing)
+          + '<div style="font-size:13px;font-style:italic;color:#A84600;margin-top:2px">the key pair: what the brain can predict, plus a little change</div>'
           + '<div style="border-top:3px solid #111;margin:4px 0 2px"></div><div style="font-size:13.5px;line-height:1.35"><b style="font-size:15px">Uses</b> one listener, one goal, such as ' + _sq + 'walking ' + _sq + 'mood ' + _sq + 'sleep</div>'
           + _fsec('Warnings', 'Stop use and ask a music therapist if ' + _sq + 'the music causes distress ' + _sq + 'a song brings back painful memories')
           + _fsec('Directions', _sq + 'listen 20 minutes a day ' + _sq + 'adjust each ingredient weekly from the listener&#39;s brain and heart response')
@@ -869,7 +892,7 @@ S.append(sec(1, 'Trials grew sixfold, but few define the music or record the bra
     + '<p style="font-family:et-book,Georgia,serif;font-size:18px;color:#5F5D50;line-height:1.35;margin:10px 8px 0;text-align:left">Only 236, about 9%, even mention a tempo. Of 1,541 completed, about 8% posted results.</p></div></div>'
     + keybox('Music works. Nobody knows the ' + kw('active ingredient') + '. Almost nobody records the brain.', None, '.3em') + _facts,
     ref('ClinicalTrials.gov API, intervention = music, 2026-12-01: counts of studies whose record mentions EEG or HRV, or tempo, bpm or beats per minute, upper bounds'),
-    'Click at the end: an imagined drug facts label for music, what this work aims for. Every ingredient is a setting a generator can hold, each with a dose and a purpose, adjusted from the listener\'s brain and heart response. It is a goal, not a product. The point is not that there are few trials or few successes, research fails often anyway. It is that the trials cannot add up: the music is not defined as a variable, and almost none measure the brain or body, so nobody can tell which part of the music did the work or for whom. The posted results count is weak evidence, since posting is mostly not required for behavioral trials, so say it only in passing: of 1,541 completed studies, 120, about 8 percent, posted results (registry query December 1, 2026). Our own count from the ClinicalTrials.gov registry, December 1, 2026. Studies with music as an intervention, by start year: 58 in 2014, 335 in 2025, about six times more. Of 2,621 in total, only 132 have posted results, about one in twenty. Only 264, about one in ten, mention EEG or heart rate variability. These are upper bounds, because music as a control or background also matches the query. The box is the conclusion of this part: music works, nobody knows the active ingredient, almost nobody records the brain. That is the opening for this room.'))
+    'Click at the end: an imagined drug facts label for music, what this work aims for. Point at the two orange rows: predictability and surprise, what the brain can predict plus a little change, the same thing the pleasure and wires slides were about. Every ingredient is a setting a generator can hold, each with a dose and a purpose, adjusted from the listener\'s brain and heart response. It is a goal, not a product. The point is not that there are few trials or few successes, research fails often anyway. It is that the trials cannot add up: the music is not defined as a variable, and almost none measure the brain or body, so nobody can tell which part of the music did the work or for whom. The posted results count is weak evidence, since posting is mostly not required for behavioral trials, so say it only in passing: of 1,541 completed studies, 120, about 8 percent, posted results (registry query December 1, 2026). Our own count from the ClinicalTrials.gov registry, December 1, 2026. Studies with music as an intervention, by start year: 58 in 2014, 335 in 2025, about six times more. Of 2,621 in total, only 132 have posted results, about one in twenty. Only 264, about one in ten, mention EEG or heart rate variability. These are upper bounds, because music as a control or background also matches the query. The box is the conclusion of this part: music works, nobody knows the active ingredient, almost nobody records the brain. That is the opening for this room.'))
 def _ladder():
     steps = [('Brain scan', ['reward chemical', 'peaks with music'], '2011', False), ('Brain scan', ['natural painkillers', 'track the chills'], '2025', False),
              ('A pill', ['more reward chemical,', 'more pleasure'], '27 people, 2019', True),
@@ -905,6 +928,19 @@ S.append(sec(0, 'Musical pleasure has a volume knob, and we know three of its wi
     _ladder() + _detail,
     ref(a('Salimpoor 2011', 'https://doi.org/10.1038/nn.2726'), a('Ferreri 2019', 'https://doi.org/10.1073/pnas.1811878116') + ': dopamine drugs move musical pleasure both ways', a('Mas-Herrero 2018', 'https://doi.org/10.1038/s41562-017-0241-z'), a('Mallik 2017', 'https://doi.org/10.1038/srep41952'), a('Putkinen 2025', 'https://doi.org/10.1007/s00259-025-07232-z')),
     'Say it plainly: dopamine (DOE puh meen) is the reward chemical, opioids are the brain\'s own painkillers. Click through the five steps, each click shows what was done. Salimpoor 2011: PET shows dopamine released at the emotional peak of music. Ferreri 2019, PNAS, 27 people, double blind, three sessions: levodopa raised pleasure and how much people would pay for music, risperidone lowered both. Mas-Herrero 2018: magnetic stimulation of left prefrontal cortex turned pleasure, skin conductance and willingness to pay up or down against sham. Mallik 2017: the opioid blocker naltrexone dulled emotional responses to music. Putkinen 2025: the first PET of mu opioid receptors during pleasurable music, binding tracked the number of chills (do not say music releases opioids, the direction needs the full paper). Every step read out with skin conductance or heart rate, signals this room records every day. Photos in the detail cards: PET scanner as before. Levodopa tablets: Sue Snell, Wellcome Collection, CC BY 4.0. TMS session: Adindva1, via Wikimedia Commons, CC BY-SA 4.0. Naltrexone: Mahamaya1, via Wikimedia Commons, CC BY-SA 3.0. PET brain slice: National Cancer Institute, public domain, a glucose PET shown for illustration, not the opioid tracer of the 2025 study.'))
+_wires = [('Dopamine, the reward chemical', 'Parkinson&#39;s is a shortage of dopamine. Its main drug, levodopa, is the pill from the last slide.', 'Walking to a steady beat: longer, faster steps'),
+          ('The brain&#39;s own painkillers', 'Morphine after surgery works on the same receptors the 2025 scan tracked.', 'Music lowers pain after surgery'),
+          ('Memory for long known music', 'Alzheimer&#39;s spares it longest.', 'Singing familiar songs: better mood and memory in dementia')]
+_wire_html = ('<div style="display:grid;grid-template-columns:300px 420px 330px;gap:10px 18px;margin:6px auto 0;width:1086px;font-family:et-book,Georgia,serif;text-align:left">'
+    + ''.join(f'<div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:{c}">{h}</div>' for h, c in (('Music turns up', '#C45200'), ('Medicine already pulls the same wire', '#5F5D50'), ('Music trial, coming up', '#5F5D50')))
+    + ''.join(f'<div class="fragment" data-fragment-index="{k + 1}" style="background:#FDEFE3;border-left:5px solid #F76902;border-radius:3px;padding:12px 14px;font-size:23px;font-weight:600;color:#1F1E1B;line-height:1.25;display:flex;align-items:center">{w}</div>'
+              f'<div class="fragment" data-fragment-index="{k + 1}" style="background:#F4F1EC;border-radius:3px;padding:12px 14px;font-size:20px;color:#1F1E1B;line-height:1.3;display:flex;align-items:center">{m}</div>'
+              f'<div class="fragment" data-fragment-index="{k + 1}" style="border:2px solid #D7D2CB;border-radius:3px;padding:10px 14px;font-size:20px;color:#1F1E1B;line-height:1.3;display:flex;align-items:center">&#9654;&#xFE0E;&nbsp;{t}</div>' for k, (w, m, t) in enumerate(_wires))
+    + '</div><p class="fragment" data-fragment-index="3" style="font-family:et-book,Georgia,serif;font-size:18px;color:#5F5D50;margin:10px 0 0;text-align:center">Same wires. Whether music heals through them is still an open question.</p>')
+S.append(sec(0, 'The wires of musical pleasure are wires medicine already pulls',
+    _wire_html + keybox('Music reaches these wires. The open question is ' + kw('which part of the music') + ' does it.', 4, '.5em'),
+    ref(a('Ferreri 2019', 'https://doi.org/10.1073/pnas.1811878116') + ': levodopa raises musical pleasure', a('Putkinen 2025', 'https://doi.org/10.1007/s00259-025-07232-z') + ': mu opioid receptors during music', a('Jacobsen 2015', 'https://doi.org/10.1093/brain/awv135') + ': long known music spared'),
+    'The bridge from pleasure to medicine. One click per row. Dopamine: Parkinson\'s disease is a loss of dopamine cells, and its first line drug, levodopa, is the very pill that raised musical pleasure in Ferreri 2019. A few slides on: patients walk faster to a steady beat. The brain\'s own painkillers: morphine and other opioid painkillers act on the mu opioid receptors, the same receptors Putkinen 2025 tracked during music. Coming up: music lowers pain after surgery. Memory: long known music is spared in Alzheimer\'s, the earlier slide, and singing familiar songs helped mood and memory in dementia. Click: be honest, these are the same systems, but whether music helps patients through them is not proven. Click: so music reaches these wires, the question is which part of the music does it. That is the active ingredient on the label ahead.'))
 def _bodybars():
     from math import erf, sqrt
     pct = lambda d: round(50 * (1 + erf(d / sqrt(2))))
@@ -1358,16 +1394,16 @@ def _backups(main, *bs):
         return main[:k] + '\n'.join(bs) + '\n' + main[k:]
     return stack(main, *bs)
 OPEN = ['__cover__', 'Name this song from its first four', 'Long known music is among the last', 'Listeners do not hear which note', 'Change one chord', 'Imagine a march',
-        'Musical pleasure has a volume knob', 'A music generator is a language model', 'Do music generation models encode music theory?']
+        'Musical pleasure has a volume knob', 'The wires of musical pleasure']
 new = [_setch(_find(t), 0) for t in OPEN]
-_k = [k for k, t in enumerate(OPEN) if t.startswith('A music generator is a language model')][0]
+_k = [k for k, x in enumerate(S) if _t(x).startswith('A music generator is a language model')][0]
 _pb = ('<div style="position:absolute;left:78px;top:484px;display:flex;gap:8px;z-index:4">'
        + btn('the scale, C4 to C5', 'scale_c.mp3', 'scl').replace('class="playclip"', 'class="playclip" data-anim="C4,D4,E4,F4,G4,A4,B4,C5" data-step="0.4525" data-lead="0.04"').replace('min-width:200px;height:40px', 'min-width:0;height:30px;padding:0 10px').replace('font:600 15px', 'font:600 14px').replace('margin:4px 6px', 'margin:0')
        + '</div>')
-new[_k] = new[_k].replace('>knowledge graph, from music theory<', '><', 1)
-new[_k] = new[_k].replace('</aside>', ' Play the scale: an orange ring walks along the C4 row, one node per note, and lands on C5, straight above where it started. C4 and C5 sound like the same note, higher, that is the vertical orange edge.</aside>', 1)
-_i = new[_k].rfind('<aside')
-new[_k] = new[_k][:_i] + _pb + '\n  ' + new[_k][_i:]
+S[_k] = S[_k].replace('>knowledge graph, from music theory<', '><', 1)
+S[_k] = S[_k].replace('</aside>', ' Play the scale: an orange ring walks along the C4 row, one node per note, and lands on C5, straight above where it started. C4 and C5 sound like the same note, higher, that is the vertical orange edge.</aside>', 1)
+_i = S[_k].rfind('<aside')
+S[_k] = S[_k][:_i] + _pb + '\n  ' + S[_k][_i:]
 def _hearing(x):
     """his review 2026-12-01: say why hearing loss relates to dementia, proposed paths, causality not proven"""
     x = _retitle(x, 'Hearing loss: a quiet epidemic', 'Hearing loss is tied for the largest treatable risk for dementia')
@@ -1464,7 +1500,7 @@ new += [_find('Pink Floyd'), _find('From fMRI'), _find('The body reads music too
 new.append(sec(3, 'Part 2. Model: can a model predict what the brain expects?', _loopfig('model') + keybox('Read works, roughly. To ' + kw('set') + ' music for a brain, we first need to predict the brain from the music.', None, '.2em'), '',
     'Same picture, the other half lit. The top arc: music goes in, and a model of the listener predicts how the brain will answer, the dashed orange line against the measured blue one. That is Model. The thread of this part: the brain predicts the next note, a small graph of notes captures the prediction, music generators learn it, and we can watch it live. In Part 3 both halves light up and the loop closes.'))
 for t in ['We like music most when it plays', 'The simplest model of expectation', "Occam", 'The brain tracks how surprising', 'How far back does the listener',
-          '__wb__', 'Inside a music generator, music theory has a shape', "A music AI&#39;s layers" if any(_t(x).startswith("A music AI&#39;s") for x in S) else "A music AI's layers",
+          '__wb__', 'A music generator is a language model', 'Do music generation models encode music theory?', 'Inside a music generator, music theory has a shape', "A music AI&#39;s layers" if any(_t(x).startswith("A music AI&#39;s") for x in S) else "A music AI's layers",
           '__eegdemo__', 'A brain readout learned on Bach']:
     new.append(_backups(_find(t), _find('Fold 88'), _find('Richer nodes'), _find('The longest memory')) if t == 'Occam' else _backups(_wb, _find('MusicGen is a next token')) if t == '__wb__' else _backups(_find(t), _find('Averaged over hundreds')) if t == '__eegdemo__' else _backups(_find(t), _find('Predict the next word')) if t.startswith('A music AI') else _find(t))
 w0 = [k for k, x in enumerate(S) if _t(x).startswith('Part 4. Write')][0]
@@ -1472,7 +1508,7 @@ new.append(sec(4, 'Part 3. Write: close the loop, the brain tunes the generator'
     ref('Vision, not yet done for music. Closest published loop: ' + a('Li et al., Sleep Medicine 2025', 'https://doi.org/10.1016/j.sleep.2025.106693') + ', a hand written rule from EEG to tempo and volume'),
     'Both halves lit, the loop closes. Left, the listener. Right, a music generator. Top, it plays a phrase. Bottom, the EEG response goes back. Click: read, is she surprised, bored or lost, the same grid as before. Reading the brain state fast and in an interpretable form is its own problem: our paper at this BIBM, KSNet, learns a Koopman operator that turns EEG into rhythms and predicts seizures from them, the same kind of readout a music loop would need, though not yet tested on music. Click: update, the gap between her response and the goal nudges the generator, not a hand written rule but its weights, watch the connections change. The card shows her response settling into the learning zone round by round. Click: repeat, both sides adapt, she learns the music, the model learns her. Every published loop so far uses a fixed rule from one EEG number to tempo or volume, a loop that learns which part of the music to change has not been done. The animation is a schematic, not data. The rest of this part shows the pieces we already have.'))
 new.append(_retitle(S[w0], 'Part 4. Write: vision and language', 'Vision and language'))
-rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('The brain tracks how surprising', 'EEG tells when, fMRI', 'From a playlist to a dose', 'Steered along the brain', 'Our first generator aimed', 'Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A steady beat in music made', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
+rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('The brain tracks how surprising', 'EEG tells when, fMRI', 'From a playlist to a dose', 'Steered along the brain', 'Our first generator aimed', 'Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A steady beat in music made', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The wires of musical pleasure', 'The body reads music', 'We like music most when'))]
 pred = _find('Prediction: the more natural')
 for x in rest:
     if _t(x).startswith('Close the loop: the brain\'s response'):
