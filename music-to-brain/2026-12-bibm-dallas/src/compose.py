@@ -519,56 +519,54 @@ S.append(colk('Predict the next word well, and you predict the brain', 3))
 S.append(oldk('Averaged over hundreds of notes', 3))
 S.append(demo_slide())
 def _transfer():
-    import math, random
-    random.seed(11)
+    import math
     BL = '#2F5F8A'
-    g = ''
-    # top: how one note becomes one predicted EEG value
-    g += T(10, 22, 'For every note:', 18, INK, 'start', 700)
-    pits = [4, 6, 5, 8, 7, 3, 5, 9, 6, 4]
-    xs = [40 + 32 * k for k in range(10)]
-    g += ''.join(f'<line x1="26" y1="{44 + 8 * k}" x2="356" y2="{44 + 8 * k}" stroke="#B9B4AA" stroke-width="1"/>' for k in range(5))
-    for k, (x, pp) in enumerate(zip(xs, pits)):
-        y = 84 - pp * 4
-        col = ACC if k == 7 else INK
-        g += f'<ellipse cx="{x}" cy="{y}" rx="6" ry="4.5" fill="{col}" transform="rotate(-20 {x} {y})"/>'
-    g += f'<rect x="{xs[4] - 12}" y="36" width="{xs[7] - xs[4] + 24}" height="56" rx="6" fill="none" stroke="{ACC}" stroke-width="2" stroke-dasharray="5 4"/>'
-    g += T(xs[4] - 12, 108, 'this note and the 3 before it', 14, ACC, 'start', 600)
-    g += f'<path d="M366,64 L406,64" stroke="{SLATE}" stroke-width="2.5"/><path d="M398,57 L408,64 L398,71" fill="none" stroke="{SLATE}" stroke-width="2.5"/>'
-    g += f'<rect x="412" y="30" width="190" height="68" rx="8" fill="{TINT}"/>' + T(507, 58, 'music model', 18, INK, 'middle', 600) + T(507, 80, 'middle layer', 15, MUT, 'middle')
-    g += f'<path d="M608,64 L648,64" stroke="{SLATE}" stroke-width="2.5"/><path d="M640,57 L650,64 L640,71" fill="none" stroke="{SLATE}" stroke-width="2.5"/>'
-    g += f'<rect x="654" y="30" width="150" height="68" rx="8" fill="#FDEFE3"/>' + T(729, 58, 'readout', 18, ACC, 'middle', 700) + T(729, 80, 'learned on Bach', 15, MUT, 'middle')
-    g += f'<path d="M810,64 L850,64" stroke="{SLATE}" stroke-width="2.5"/><path d="M842,57 L852,64 L842,71" fill="none" stroke="{SLATE}" stroke-width="2.5"/>'
-    g += T(860, 58, 'predicted EEG', 17, ACC, 'start', 700) + T(860, 80, 'for this note', 15, MUT)
-    # bars: predicted vs measured, note by note
-    pred = [0.6, -0.3, 0.2, 0.9, -0.5, 0.4, -0.8, 0.7, 0.1, -0.4, 0.5, -0.2, 0.8, -0.6, 0.3, -0.1, 0.6, -0.7]
-    meas = [v * 0.7 + random.uniform(-0.45, 0.45) for v in pred]
-    y0p, y0m, sc = 168, 238, 26
-    g += T(10, y0p + 5, 'predicted', 15, ACC, 'start', 700) + T(10, y0m + 5, 'measured', 15, BL, 'start', 700)
-    for k, (u, v) in enumerate(zip(pred, meas)):
-        x = 110 + k * 40
-        g += f'<rect x="{x}" y="{min(y0p, y0p - u * sc):.1f}" width="22" height="{abs(u) * sc:.1f}" fill="{ACC}"/>'
-        g += f'<rect x="{x}" y="{min(y0m, y0m - v * sc):.1f}" width="22" height="{abs(v) * sc:.1f}" fill="{BL}"/>'
-    g += f'<line x1="104" y1="{y0p}" x2="830" y2="{y0p}" stroke="#B9B4AA"/><line x1="104" y1="{y0m}" x2="830" y2="{y0m}" stroke="#B9B4AA"/>'
-    g += T(110, 286, 'one bar per note of a song the readout never saw', 14, MUT) + T(830, 286, 'schematic', 13, MUT, 'end')
-    g += T(860, 196, 'Do they rise', 17, INK, 'start', 600) + T(860, 218, 'and fall together?', 17, INK, 'start', 600)
-    g += T(860, 244, 'one correlation', 15, MUT) + T(860, 262, 'per listener', 15, MUT)
-    # bottom: results, fragment 1
-    g += '<g class="fragment" data-fragment-index="1">'
-    g += f'<rect x="0" y="304" width="1100" height="120" rx="8" fill="{TINT}"/>'
-    g += T(20, 334, 'Readout frozen,', 17, INK, 'start', 700) + T(20, 356, 'then used on strangers', 17, INK, 'start', 700)
-    g += T(260, 334, '29 people, 107 pop songs', 17, INK, 'start', 600) + dots(29, 29, 270, 360, cols=15, r=8, gap=20) + T(580, 380, '29 of 29', 22, ACC, 'start', 700)
-    g += T(720, 334, '21 musicians, Bach chorales', 17, INK, 'start', 600) + dots(21, 19, 730, 360, cols=11, r=8, gap=20) + T(960, 380, '19 of 21', 22, ACC, 'start', 700)
-    g += T(20, 408, 'filled: predicted and measured rose and fell together for that person', 14, MUT) + '</g>'
-    g += (f'<g class="fragment" data-fragment-index="2">' + T(20, 456, 'Same model, never trained:', 17, INK, 'start', 600)
-          + f'<rect x="250" y="440" width="{0.090 / 0.12 * 300:.0f}" height="22" fill="{ACC}"/>' + T(260 + 0.090 / 0.12 * 300, 457, 'trained, r = 0.090', 16, INK)
-          + f'<rect x="680" y="440" width="4" height="22" fill="#ACA39A"/>' + T(692, 457, 'never trained, about 0', 16, MUT) + '</g>')
+    g = '<style>@keyframes pf{0%{opacity:0}3%{opacity:1}17%{opacity:1}20%{opacity:0}100%{opacity:0}}.pf{opacity:0;animation:pf 6s infinite}</style>'
+    # input notes
+    g += ''.join(f'<line x1="10" y1="{150 + 9 * k}" x2="130" y2="{150 + 9 * k}" stroke="#B9B4AA" stroke-width="1.2"/>' for k in range(5))
+    for k, st in enumerate((3, 5, 4, 7, 6)):
+        x, y = 26 + 23 * k, 196 - st * 4.5
+        g += f'<ellipse cx="{x}" cy="{y}" rx="7" ry="5" fill="{INK}" transform="rotate(-20 {x} {y})"/>'
+    g += T(70, 232, 'the notes', 15, MUT, 'middle')
+    g += f'<path d="M138,170 L170,170" stroke="{SLATE}" stroke-width="2.5"/><path d="M162,163 L172,170 L162,177" fill="none" stroke="{SLATE}" stroke-width="2.5"/>'
+    # network
+    layers = [(200, 5), (280, 8), (380, 12), (480, 8), (560, 5)]
+    pos = []
+    for x, n in layers:
+        h = 26 * (n - 1); pos.append([(x, 170 - h / 2 + 26 * i) for i in range(n)])
+    for L in range(4):
+        for (x1, y1) in pos[L]:
+            for (x2, y2) in pos[L + 1]:
+                g += f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#DDD8D0" stroke-width=".8"/>'
+    g += f'<rect x="362" y="{pos[2][0][1] - 18}" width="36" height="{pos[2][-1][1] - pos[2][0][1] + 36}" rx="18" fill="none" stroke="{ACC}" stroke-width="2" stroke-dasharray="5 4"/>'
+    for L, col in enumerate(pos):
+        for (x, y) in col:
+            g += f'<circle cx="{x}" cy="{y}" r="{8 if L == 2 else 7}" fill="{SLATE if L != 2 else "#fff"}" stroke="{SLATE}" stroke-width="2"/>'
+    g += T(380, 340, 'music model, middle layer', 16, ACC, 'middle', 700)
+    # brain
+    BX, BY, BW, BH = 720, 70, 330, 226
+    g += f'<image href="{_brain_uri}" x="{BX}" y="{BY}" width="{BW}" height="{BH}"/>'
+    g += T(BX + BW / 2, 340, 'the listener&#39;s EEG', 16, BL, 'middle', 700)
+    groups = [(0, 1, 2), (3, 4), (5, 6, 7), (8, 9), (10, 11)]
+    spots = [(0.72, 0.22), (0.45, 0.16), (0.22, 0.32), (0.55, 0.45), (0.80, 0.50)]
+    for k, (grp, (sx, sy)) in enumerate(zip(groups, spots)):
+        bx, by = BX + sx * BW, BY + sy * BH
+        cy = sum(pos[2][i][1] for i in grp) / len(grp)
+        o = f'<g class="pf" style="animation-delay:{k * 1.2}s">'
+        for i in grp:
+            x, y = pos[2][i]
+            o += f'<circle cx="{x}" cy="{y}" r="13" fill="{ACC}" opacity=".35"/><circle cx="{x}" cy="{y}" r="8" fill="{ACC}"/>'
+        o += f'<path d="M398,{cy:.0f} C560,{cy:.0f} {bx - 140:.0f},{by:.0f} {bx - 16:.0f},{by:.0f}" fill="none" stroke="{ACC}" stroke-width="2.5" stroke-dasharray="6 5"/>'
+        o += f'<circle cx="{bx:.0f}" cy="{by:.0f}" r="22" fill="{ACC}" opacity=".3"/><circle cx="{bx:.0f}" cy="{by:.0f}" r="11" fill="{ACC}" opacity=".9"/>'
+        g += o + '</g>'
+    g += T(1050, 362, 'schematic', 13, MUT, 'end')
     return g
-S.append(sec(3, 'A readout learned on Bach predicts the EEG of strangers hearing pop',
-    svgfig(1100, 470, _transfer(), 1000)
-    + keybox('Not Bach equals pop: the brain answers the ' + kw('last few notes') + ' alike, and the model learned how.', 3, '.1em'),
+S.append(sec(3, 'Parts of a music model light up with parts of the listening brain',
+    svgfig(1100, 370, _transfer(), 960)
+    + '<div class="fragment" data-fragment-index="1" style="display:flex;gap:16px;align-items:stretch;margin:0 30px"><div style="flex:0 0 250px;font:600 19px et-book,Georgia,serif;color:#1F1E1B;text-align:left;line-height:1.3;align-self:center">Learned on 20 Bach listeners, frozen, then tried on strangers:</div><div style="flex:1;background:#F4F1EC;border-radius:6px;padding:8px 14px;text-align:left"><div style="font:600 34px et-book,Georgia,serif;color:#C45200;line-height:1.1">29 of 29 <span style="font-size:22px;color:#5F5D50">· 100%</span></div><div style="font:19px et-book,Georgia,serif;color:#1F1E1B">people hearing 107 pop songs</div></div><div style="flex:1;background:#F4F1EC;border-radius:6px;padding:8px 14px;text-align:left"><div style="font:600 34px et-book,Georgia,serif;color:#C45200;line-height:1.1">19 of 21 <span style="font-size:22px;color:#5F5D50">· 90%</span></div><div style="font:19px et-book,Georgia,serif;color:#1F1E1B">musicians hearing Bach chorales</div></div><div style="flex:1;background:#F4F1EC;border-radius:6px;padding:8px 14px;text-align:left"><div style="font:600 34px et-book,Georgia,serif;color:#C45200;line-height:1.1">0.090 <span style="font-size:22px;color:#5F5D50">· vs about 0</span></div><div style="font:19px et-book,Georgia,serif;color:#1F1E1B">trained model vs never trained</div></div></div>'
+    + keybox('What the model ' + kw('learned') + ' about music, the brain tracks too, across people and styles.', 2, '.4em'),
     ref('Chen et al., music model and EEG, in progress. Data: Di Liberto 2020, OpenNeuro ds005876, Marion 2021'),
-    'Our own work, in progress, preregistered. Top row, how a prediction is made, for every note. The music model reads the score, MIDI-LLM, and we take its middle layer, layer 8, at that note. A readout, one weighted sum, turns that into one number: the predicted EEG response to this note. We learn the weights once, on 20 people listening to Bach piano. Middle: predicted against measured, one bar per note, the picture is a schematic. For each listener we ask one thing: do the two rise and fall together, one correlation per person. Click: freeze the readout and use it on strangers. 29 people hearing 107 pop songs: positive for all 29, mean r 0.090. 21 musicians hearing Bach chorale melodies: 19 of 21, mean 0.159. Click: the same model with random weights gives about 0, so it is what the model learned. Click: this does not say Bach and pop are the same music. Most of what the readout uses is how the current note relates in pitch to the last three or four notes, and the brain reacts to that local pattern the same way in both. Honest caveat if asked: a small lookup table of the last three intervals, learned straight from the Bach EEG, gets about 0.078 of the 0.090, the model adds a real but smaller extra part. Per note the correlations are small, the strength is that they hold for nearly every person.', st='In progress'))
+    "Our own work, in progress, preregistered. The animation is a schematic: groups of units in the middle layer of a music model, MIDI-LLM layer 8, light up with parts of the listener's EEG. In the real analysis one readout, a weighted sum of that layer for every note, predicts the EEG response to that note, mostly at FCz on top of the head. We learn the readout once, on 20 people listening to Bach piano, then freeze it. Click: tried on strangers. 29 of 29 people hearing 107 pop songs, predicted and measured EEG rise and fall together, mean r 0.090. 19 of 21 musicians hearing Bach chorale melodies, mean 0.159. The same model with random weights gives about 0, so it is what the model learned, not its architecture. Click: this does not say Bach and pop are the same music. Most of what the readout uses is how the current note relates in pitch to the last three or four notes, and the brain reacts to that local pattern the same way in both. Honest caveat if asked: a small lookup table of the last three intervals, learned straight from the Bach EEG, gets 0.078 of the 0.090, the model adds a real but smaller extra part. Per note the correlations are small, the strength is that they hold for nearly every person.", st='In progress'))
 
 # Part 4. Write
 def _writers():
@@ -796,11 +794,11 @@ def _recap():
         return f'<svg viewBox="0 0 100 70" style="width:74px;height:52px;display:block;flex:0 0 74px">{g}</svg>'
     cols = [('open', 'Opening', '#5F5D50', '#F1EDE7', 'Music already acts on us',
              [('Prediction', 'four notes name a song'), ('Pleasure', 'dopamine and natural painkillers'), ('Medicine', 'nobody knows the active ingredient')]),
-            ('read', 'Part 1 · Read', BL, '#E3EBF2', 'The brain can be read',
+            ('read', 'Part 1 · Read', '#5F5D50', '#F1EDE7', 'The brain can be read',
              [('Electrodes', 'a song played back'), ('fMRI and EEG', 'the gist and the timing'), ('Wristband', 'the heart, all day')]),
-            ('model', 'Part 2 · Model', '#C45200', '#FDE7D6', 'The brain guesses ahead',
+            ('model', 'Part 2 · Model', '#5F5D50', '#F1EDE7', 'The brain guesses ahead',
              [('Pleasure', 'peaks in the learning zone'), ('Memory', 'the last few notes'), ('Transfer', 'learned on Bach, works on pop')]),
-            ('write', 'Part 3 · Write', '#1F1E1B', '#ECE8E1', 'Music becomes the dial',
+            ('write', 'Part 3 · Write', '#5F5D50', '#F1EDE7', 'Music becomes the dial',
              [('One dial', 'comfort, learning, panic'), ('EEG as judge', 'real Bach, 96%'), ('Next', 'a loop that learns')])]
     out = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:0 0 720px">'
     for k, (mode, name, col, tint, head, rows) in enumerate(cols):
@@ -918,7 +916,7 @@ S.append(sec(1, 'Trials grew sixfold, but few define the music or record the bra
     ref('ClinicalTrials.gov API, intervention = music, 2026-12-01: counts of studies whose record mentions EEG or HRV, or tempo, bpm or beats per minute, upper bounds'),
     'Click at the end: an imagined drug facts label for music, what this work aims for. Point at the two orange rows: predictability and surprise, what the brain can predict plus a little change, the same thing the pleasure and wires slides were about. Every ingredient is a setting a generator can hold, each with a dose and a purpose, adjusted from the listener\'s brain and heart response. It is a goal, not a product. The point is not that there are few trials or few successes, research fails often anyway. It is that the trials cannot add up: the music is not defined as a variable, and almost none measure the brain or body, so nobody can tell which part of the music did the work or for whom. The posted results count is weak evidence, since posting is mostly not required for behavioral trials, so say it only in passing: of 1,541 completed studies, 120, about 8 percent, posted results (registry query December 1, 2026). Our own count from the ClinicalTrials.gov registry, December 1, 2026. Studies with music as an intervention, by start year: 58 in 2014, 335 in 2025, about six times more. Of 2,621 in total, only 132 have posted results, about one in twenty. Only 264, about one in ten, mention EEG or heart rate variability. These are upper bounds, because music as a control or background also matches the query. The box is the conclusion of this part: music works, nobody knows the active ingredient, almost nobody records the brain. That is the opening for this room.'))
 def _ladder():
-    steps = [('Brain scan', ['reward chemical', 'peaks with music'], '2011', False), ('Brain scan', ['natural painkillers', 'track the chills'], '2025', False),
+    steps = [('Brain scan', ['reward chemical', 'peaks with music'], '2011', False), ('Brain scan', ['music chills track', 'natural painkillers'], '2025', False),
              ('A pill', ['more reward chemical,', 'more pleasure'], '27 people, 2019', True),
              ('Magnet on the head', ['turns pleasure', 'up or down'], '2018', True), ('Painkiller blocker', ['music moves', 'people less'], '2017', True)]
     XS = {0: 10, 1: 208, 2: 430, 3: 628, 4: 826}
@@ -939,7 +937,7 @@ def _ladder():
               + f'<path d="M{x + 82},384 L{x + 94},398 L{x + 106},384 z" fill="{ACC}"/></g>')
     return f'<svg viewBox="0 110 1024 290" style="width:900px;max-width:100%;height:auto;display:block;margin:0 auto">{g}</svg>'
 _det = [('Brain scan, 2011', ['People lay in a scanner with their favorite music', 'Dopamine, the reward chemical, rose before the best part', 'and peaked at the best part itself'], 'pet_scanner.jpg'),
-        ('Brain scan, 2025', ['This time the scan tracked the brain&#39;s own painkillers', 'More chills, stronger signal'], 'pet_brain.jpg'),
+        ('Brain scan, 2025', ['People heard music they love in the scanner', 'It tracked the brain&#39;s own painkillers', 'More chills from the music, stronger signal'], 'pet_brain.jpg'),
         ('A pill, both ways, 2019', ['27 people, a real pill or a sugar pill', 'More dopamine: more pleasure, paid more for songs', 'Less dopamine: both went down'], 'pills_drug.jpg'),
         ('Magnet on the head, 2018', ['Painless magnetic pulses over the forehead', 'One setting: pleasure up, paid more', 'The other setting: both down'], 'tms_coil.jpg'),
         ('Painkiller blocker, 2017', ['A pill that blocks the brain&#39;s own painkillers', 'Music moved people less', 'Happy and sad music alike'], 'naltrexone.jpg')]
@@ -1554,7 +1552,7 @@ new.append(sec(3, 'Part 2. Model: can a model predict what the brain expects?', 
     'Same picture, the other half lit. The top arc: music goes in, and a model of the listener predicts how the brain will answer, the dashed orange line against the measured blue one. That is Model. The thread of this part: the brain predicts the next note, a small graph of notes captures the prediction, music generators learn it, and we can watch it live. In Part 3 both halves light up and the loop closes.'))
 for t in ['We like music most when it plays', 'The simplest model of expectation', "Occam", 'The brain tracks how surprising', 'How far back does the listener',
           '__wb__', 'A music generator is a language model', 'Do music generation models encode music theory?', 'Inside a music generator, music theory has a shape', "A music AI&#39;s layers" if any(_t(x).startswith("A music AI&#39;s") for x in S) else "A music AI's layers",
-          '__eegdemo__', 'A readout learned on Bach']:
+          '__eegdemo__', 'Parts of a music model light up']:
     new.append(_backups(_find(t), _find('Fold 88'), _find('Richer nodes'), _find('The longest memory')) if t == 'Occam' else _backups(_wb, _find('MusicGen is a next token')) if t == '__wb__' else _backups(_find(t), _find('Averaged over hundreds')) if t == '__eegdemo__' else _backups(_find(t), _find('Predict the next word')) if t.startswith('A music AI') else _find(t))
 w0 = [k for k, x in enumerate(S) if _t(x).startswith('Part 4. Write')][0]
 new.append(sec(4, 'Part 3. Write: close the loop, the brain tunes the generator', _loopfig('write') + _loopsteps,
