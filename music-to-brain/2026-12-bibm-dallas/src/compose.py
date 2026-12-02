@@ -611,28 +611,31 @@ S.append(sec(4, 'Three experiments you could run next month with these stimuli',
     '', 'The ask, made concrete, and the map once more with Write lit. An EEG lab can run the three orders tomorrow. A wearables lab can run the three tempi. A clinical team can start by logging what was played, so trials stop being playlists.'))
 
 def _recap():
-    BL = '#2F5F8A'
-    def icon(kind):
-        if kind == 'read':
-            g = '<polyline fill="none" stroke="#2F5F8A" stroke-width="3" points="4,30 10,22 16,36 22,14 28,40 34,24 40,30"/><path d="M46,30 L62,30" stroke="#8A8577" stroke-width="2.5"/><text x="80" y="40" font-size="30" fill="#F76902" text-anchor="middle" font-family="FreeSerif,serif">♫</text>'
-        elif kind == 'model':
-            g = '<text x="14" y="40" font-size="30" fill="#F76902" text-anchor="middle" font-family="FreeSerif,serif">♫</text><path d="M30,30 L46,30" stroke="#8A8577" stroke-width="2.5"/><polyline fill="none" stroke="#2F5F8A" stroke-width="2.5" points="52,32 58,30 64,18 70,34 76,30 92,30"/><polyline fill="none" stroke="#F76902" stroke-width="2.5" stroke-dasharray="4 3" points="52,33 58,31 64,20 70,35 76,31 92,31"/>'
-        else:
-            g = '<path d="M20,22 C30,4 64,4 76,20" fill="none" stroke="#F76902" stroke-width="3"/><path d="M76,38 C64,56 30,56 20,40" fill="none" stroke="#2F5F8A" stroke-width="3"/><path d="M70,14 L78,22 L68,25 z" fill="#F76902"/><path d="M26,46 L18,38 L28,35 z" fill="#2F5F8A"/>'
-        return f'<svg viewBox="0 0 96 60" style="width:86px;height:54px;display:block">{g}</svg>'
-    cols = [('read', 'Read', BL, 'Brain and body can be read',
-             ['A song played back from electrodes', 'fMRI gives the gist, EEG the timing', 'A wristband reads the heart']),
-            ('model', 'Model', '#F76902', 'The brain predicts the next few notes',
-             ['Pleasure peaks in the learning zone', 'It looks back about eight notes', 'A music model&#39;s surprise tracks EEG']),
-            ('write', 'Write', '#1F1E1B', 'The music itself becomes the dial',
-             ['One setting moves a tune between zones', 'EEG tells real Bach from a model', 'Next: a loop that learns what to change'])]
-    out = '<div style="display:flex;gap:18px;margin:10px 30px 0">'
-    for k, (kind, name, col, head, pts) in enumerate(cols):
-        out += (f'<div class="fragment" data-fragment-index="{k + 1}" style="flex:1;background:#F4F1EC;border-top:5px solid {col};border-radius:8px;padding:12px 16px 14px;text-align:left;font-family:et-book,Georgia,serif">'
-                f'<div style="display:flex;align-items:center;gap:10px">{icon(kind)}<div style="font:700 26px et-book,Georgia,serif;color:{col}">{name}</div></div>'
-                f'<div style="font-size:21px;font-weight:600;color:#1F1E1B;line-height:1.25;margin:6px 0 8px">{head}</div>'
-                + ''.join(f'<div style="font-size:18px;color:#3A3A35;line-height:1.35;padding:4px 0;border-top:1px solid #E4E0D9">{t}</div>' for t in pts)
-                + '</div>')
+    BL, OR = '#2F5F8A', '#F76902'
+    def mini(mode):
+        top_on = mode in ('model', 'write'); bot_on = mode in ('read', 'write')
+        g = (f'<path d="M86,22 C70,2 30,2 14,22" fill="none" stroke="{OR if top_on else "#D7D2CB"}" stroke-width="{4 if top_on else 2.5}" stroke-linecap="round"/>'
+             f'<path d="M14,48 C30,68 70,68 86,48" fill="none" stroke="{BL if bot_on else "#D7D2CB"}" stroke-width="{4 if bot_on else 2.5}" stroke-linecap="round"/>'
+             + (f'<path d="M20,14 L12,24 L24,25 z" fill="{OR}"/>' if top_on else '') + (f'<path d="M80,56 L88,46 L76,45 z" fill="{BL}"/>' if bot_on else '')
+             + '<circle cx="12" cy="35" r="9" fill="#fff" stroke="#1F1E1B" stroke-width="2"/><rect x="78" y="26" width="18" height="18" rx="3" fill="#fff" stroke="#1F1E1B" stroke-width="2"/>')
+        return f'<svg viewBox="0 0 100 70" style="width:74px;height:52px;display:block;flex:0 0 74px">{g}</svg>'
+    cols = [('read', 'Part 1 · Read', BL, '#E3EBF2', 'Brain and body can be read',
+             [('Electrodes', 'a song played back'), ('fMRI and EEG', 'the gist and the timing'), ('Wristband', 'the heart, all day')]),
+            ('model', 'Part 2 · Model', '#C45200', '#FDE7D6', 'The brain guesses ahead',
+             [('Pleasure', 'peaks in the learning zone'), ('Memory', 'about eight notes back'), ('MusicGen', 'its surprise tracks EEG')]),
+            ('write', 'Part 3 · Write', '#1F1E1B', '#ECE8E1', 'Music becomes the dial',
+             [('One dial', 'comfort, learning, panic'), ('EEG as judge', 'real Bach, 96%'), ('Next', 'a loop that learns')])]
+    out = '<div style="display:flex;gap:18px;margin:8px 30px 0;align-items:stretch">'
+    for k, (mode, name, col, tint, head, rows) in enumerate(cols):
+        out += (f'<div class="fragment" data-fragment-index="{k + 1}" style="flex:1;background:#fff;border:1.5px solid #E4E0D9;border-radius:10px;overflow:hidden;text-align:left;font-family:et-book,Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.05)">'
+                f'<div style="background:{tint};padding:10px 16px;display:flex;align-items:center;gap:12px">{mini(mode)}'
+                f'<div><div style="font:600 13px Fira Sans,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:{col}">{name}</div>'
+                f'<div style="font-size:21px;font-weight:600;color:#1F1E1B;line-height:1.2;margin-top:2px">{head}</div></div></div>'
+                '<div style="padding:6px 16px 10px">'
+                + ''.join(f'<div style="display:flex;align-items:baseline;gap:10px;padding:7px 0;{"border-top:1px solid #EFEBE5;" if i else ""}">'
+                          f'<span style="flex:0 0 112px;font:600 15px Fira Sans,sans-serif;color:{col}">{k_}</span><span style="font-size:18px;color:#1F1E1B">{v_}</span></div>'
+                          for i, (k_, v_) in enumerate(rows))
+                + '</div></div>')
     return out + '</div>'
 S.append(sec(5, 'Read the brain, model its guesses, write the music',
     _recap()
