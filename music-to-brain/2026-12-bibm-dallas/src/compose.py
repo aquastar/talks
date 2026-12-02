@@ -504,17 +504,18 @@ _kbtn = lambda c, lab: (f'<button class="kwin" data-win="{c}" style="height:34px
                         f'background:{"#1F1E1B" if c == 8 else "#fff"};color:{"#fff" if c == 8 else "#5F5D50"};font:600 15px et-book,sans-serif;cursor:pointer">{lab}</button>')
 S.append(sec(3, 'How far back does the listener look? About eight notes',
     '<div style="text-align:center;margin-top:2px">' + _chips() + '</div>'
-    + '<div style="text-align:center;font:15px et-book,Georgia,serif;color:#5F5D50;margin:2px 0 6px">Für Elise. The model sees the shaded notes and guesses the next one. Choose how far back it may look:</div>'
+    + '<div style="text-align:center;font:15px et-book,Georgia,serif;color:#5F5D50;margin:2px 0 6px">Für Elise. The model sees the shaded notes and guesses the next one. Each click lets it look further back:</div>'
     + '<div style="display:flex;gap:26px;align-items:flex-start;justify-content:center">'
     + '<div><div style="margin:0 0 4px 30px">' + _kbtn(1, 'last note') + _kbtn(8, 'last 8 notes') + _kbtn(25, 'last 25 notes') + '</div>' + _kern() + '</div>'
-    + '<div class="fragment" data-fragment-index="1" style="flex:0 0 360px;background:#F4F1EC;border-radius:6px;padding:14px 16px;text-align:left;font-family:et-book,Georgia,serif;margin-top:40px">'
+    + '<span class="fragment kstep" data-win="8" data-fragment-index="1"></span><span class="fragment kstep" data-win="25" data-fragment-index="2"></span>'
+    + '<div class="fragment" data-fragment-index="3" style="flex:0 0 360px;background:#F4F1EC;border-radius:6px;padding:14px 16px;text-align:left;font-family:et-book,Georgia,serif;margin-top:40px">'
       '<div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#C45200">our note graphs agree</div>'
       '<div style="font-size:19px;line-height:1.35;margin-top:8px"><b>Style:</b> 1 or 2 notes of memory, each with its length, already name the tradition, 88.7%.</div>'
       '<div style="font-size:19px;line-height:1.35;margin-top:10px"><b>Generation:</b> the longest memory sounds most typical, by copying.</div></div>'
     + '</div>'
-    + keybox('Short memory, rich notes: true for the ' + kw('brain') + ', and for musical style.', 2, '.5em'),
+    + keybox('Short memory, rich notes: true for the ' + kw('brain') + ', and for musical style.', 4, '.5em'),
     ref(a('Kern et al., eLife 2022', 'https://doi.org/10.7554/eLife.80935') + ': brain fit peaks at short context though the model keeps improving', 'note graph results: Chen et al., in progress'),
-    'Start with the buttons. Last note: the model sees only one note, it guesses poorly, and its surprise tracks the brain poorly too. Last 8 notes: the brain fit peaks here. Last 25 notes: the model guesses the next note even better, the blue line keeps rising, but its surprise fits the brain worse, the orange line falls. Kern and colleagues, eLife 2022, with MEG and intracranial recordings: the listening brain runs on short range predictions, about the last eight notes, even though longer context would predict the music better. The curves are redrawn and approximate, not the paper data. Click: our own note graphs say the same thing for style. One or two notes of memory, with each note carrying its length, already name the tradition at 88.7 percent, and the model with the longest memory sounds most typical only because it copies whole passages from training, the backup slides under Occam show both. Click: short memory, rich notes. This matters for writing music for a brain: the dials that count are local, what the next few notes do.'))
+    'No need to click the buttons, each click moves the window. On arrival: last note, the model sees only one note, it guesses poorly, and its surprise tracks the brain poorly too. Click, last 8 notes: the brain fit peaks here. Click, last 25 notes: the model guesses the next note even better, the blue line keeps rising, but its surprise fits the brain worse, the orange line falls. Kern and colleagues, eLife 2022, with MEG and intracranial recordings: the listening brain runs on short range predictions, about the last eight notes, even though longer context would predict the music better. The curves are redrawn and approximate, not the paper data. Click: our own note graphs say the same thing for style. One or two notes of memory, with each note carrying its length, already name the tradition at 88.7 percent, and the model with the longest memory sounds most typical only because it copies whole passages from training, the backup slides under Occam show both. Click: short memory, rich notes. This matters for writing music for a brain: the dials that count are local, what the next few notes do.'))
 S.append(colk('MusicGen is a next token predictor for sound', 3))
 S.append(pick('A music generator is a language model, with a pitch graph inside', 3))
 S.append(pick('Do music generation models encode music theory?', 3))
@@ -1693,9 +1694,13 @@ Reveal.on('slidechanged',function(){if(odeRun){cancelAnimationFrame(odeRun.raf);
 (function(){
 function setw(sec,w){sec.querySelectorAll('.kwin').forEach(function(b){var on=b.dataset.win==w;b.style.background=on?'#1F1E1B':'#fff';b.style.color=on?'#fff':'#5F5D50';});
  sec.querySelectorAll('.kmark').forEach(function(g){g.style.opacity=g.dataset.win==w?'1':'0';});
- sec.querySelectorAll('.kchip').forEach(function(c){c.style.background=(+c.dataset.back)<w?'#FAD2B4':'#F1EDE7';});}
+ sec.querySelectorAll('.kchip').forEach(function(c){var on=(+c.dataset.back)<w;c.style.background=on?'#FAD2B4':'#F1EDE7';c.style.opacity=on?'1':'.28';c.style.color=on?'#1F1E1B':'#8A8577';});}
+function upd(sec){if(!sec||!sec.querySelector('.kwin'))return;var w=1;sec.querySelectorAll('.kstep.visible').forEach(function(f){w=+f.dataset.win;});setw(sec,w);}
+Reveal.on('fragmentshown',function(e){if(e.fragment.classList.contains('kstep'))upd(e.fragment.closest('section'));});
+Reveal.on('fragmenthidden',function(e){if(e.fragment.classList.contains('kstep'))upd(e.fragment.closest('section'));});
+Reveal.on('slidechanged',function(e){upd(e.currentSlide);});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.kwin');if(!b)return;e.stopPropagation();setw(b.closest('section'),+b.dataset.win);},true);
-function init(){document.querySelectorAll('.kwin').length&&document.querySelectorAll('section').forEach(function(s){if(s.querySelector('.kwin'))setw(s,8);});}
+function init(){document.querySelectorAll('section').forEach(function(s){if(s.querySelector('.kwin')&&!s.querySelector('section'))upd(s);});}
 if(window.Reveal&&Reveal.isReady&&Reveal.isReady())init();else document.addEventListener('DOMContentLoaded',function(){setTimeout(init,500);});
 })();
 </script>
