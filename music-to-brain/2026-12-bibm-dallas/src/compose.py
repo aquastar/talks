@@ -482,27 +482,24 @@ S.append(oldk('A neural generator plays the same three melodies', 4))
 def _blind():
     import math
     BL = '#2F5F8A'
-    def eegline(x0, y0, seed):
-        return '<polyline fill="none" stroke="' + BL + '" stroke-width="2" points="' + ' '.join(f'{x0 + i * 4},{y0 + 8 * math.sin(i * 0.9 + seed) + 5 * math.sin(i * 2.3 + 2 * seed):.1f}' for i in range(40)) + '"/>'
-    g = T(10, 22, 'the test', 15, MUT, 'start', 700)
-    g += f'<rect x="10" y="34" width="150" height="120" rx="8" fill="#F1EDE7"/>' + T(85, 70, 'a Bach opening', 16, INK, 'middle', 600) + ''.join(T(40 + 18 * i, 108, ch_, 24, INK, 'middle') for i, ch_ in enumerate('♪♫♪♪♫'))
-    g += f'<path d="M165,94 L195,64" stroke="#8A8577" stroke-width="2"/><path d="M165,94 L195,124" stroke="#8A8577" stroke-width="2"/>'
-    for k, (lab, yy, sd) in enumerate([('A', 30, 0.3), ('B', 104, 1.7)]):
-        g += f'<rect x="200" y="{yy}" width="210" height="62" rx="8" fill="#fff" stroke="#D7D2CB"/>' + T(218, yy + 38, lab, 22, INK, 'middle', 700) + eegline(240, yy + 31, sd)
-    g += T(305, 186, 'two continuations, 80 notes each: real Bach or a model&#39;s', 13, MUT, 'middle')
-    g += T(305, 204, 'the listener&#39;s EEG to each', 13, BL, 'middle', 600)
-    g += f'<text x="440" y="110" font-size="46" fill="{ACC}" font-family="et-book,Georgia,serif" font-weight="700">?</text>' + T(468, 82, 'which one', 15, INK, 'start', 600) + T(468, 100, 'is real?', 15, INK, 'start', 600)
-    # judges
-    jy = 250
-    g += T(10, jy - 18, 'the judges, 93 passages they never saw', 15, MUT, 'start', 700)
-    X = lambda v: 250 + (v - 40) / 60 * 300
-    rows = [('37 note features', 51, '#B9B4AA', 'chance'), ('one listener&#39;s EEG', 65, '#7E9DB4', 'median'), ('group EEG + music model', 96, ACC, '')]
-    for i, (lab, v, col, note) in enumerate(rows):
-        y = jy + i * 46
-        g += T(240, y + 21, lab, 16, INK if i == 2 else MUT, 'end', 700 if i == 2 else 400)
-        g += f'<rect x="{X(40)}" y="{y}" width="{X(v) - X(40):.0f}" height="30" rx="3" fill="{col}"/>' + T(X(v) + 8, y + 21, f'{v}%', 18, INK, 'start', 700)
-    g += f'<line x1="{X(50):.0f}" y1="{jy - 6}" x2="{X(50):.0f}" y2="{jy + 134}" stroke="#1F1E1B" stroke-dasharray="4 4"/>' + T(X(50), jy + 152, 'coin flip, 50%', 13, MUT, 'middle')
-    return f'<svg viewBox="0 0 600 410" style="width:600px;height:auto;display:block">{g}</svg>'
+    eeg = '<polyline fill="none" stroke="' + BL + '" stroke-width="2.2" points="' + ' '.join(f'{150 + i * 4},{66 + 8 * math.sin(i * 0.9) + 5 * math.sin(i * 2.3):.1f}' for i in range(45)) + '"/>'
+    g = T(10, 22, '1 · the listener hears real Bach, EEG is recorded', 15, INK, 'start', 700)
+    g += f'<rect x="10" y="36" width="120" height="56" rx="8" fill="#F1EDE7"/>' + T(70, 70, 'real Bach', 16, INK, 'middle', 600) + eeg + T(340, 72, 'EEG', 14, BL, 'start', 700)
+    g += T(10, 122, '2 · a model writes a fake continuation, leaps matched', 15, INK, 'start', 700)
+    g += f'<rect x="10" y="134" width="120" height="44" rx="8" fill="#fff" stroke="#D7D2CB"/>' + T(70, 162, 'real notes', 15, INK, 'middle')
+    g += f'<rect x="150" y="134" width="120" height="44" rx="8" fill="#fff" stroke="#D7D2CB" stroke-dasharray="5 4"/>' + T(210, 162, 'fake notes', 15, MUT, 'middle')
+    g += T(10, 208, '3 · which notes does the EEG fit better?', 15, INK, 'start', 700)
+    g += T(10, 228, 'each note is turned into a predicted EEG response, then matched note by note', 13, MUT, 'start')
+    jy = 262
+    X = lambda v: 300 + (v - 40) / 60 * 260
+    rows = [('read the notes with 37 hand made features', 51, '#B9B4AA'), ('read with a music model, one listener', 65, '#7E9DB4'), ('read with a music model, 20 listeners', 96, ACC)]
+    for i, (lab, v, col) in enumerate(rows):
+        y = jy + i * 42
+        g += T(290, y + 20, lab, 14.5, INK if i == 2 else MUT, 'end', 700 if i == 2 else 400)
+        g += f'<rect x="{X(40):.0f}" y="{y}" width="{X(v) - X(40):.0f}" height="28" rx="3" fill="{col}"/>' + T(X(v) + 8, y + 20, f'{v}%', 17, INK, 'start', 700)
+    g += f'<line x1="{X(50):.0f}" y1="{jy - 6}" x2="{X(50):.0f}" y2="{jy + 124}" stroke="#1F1E1B" stroke-dasharray="4 4"/>' + T(X(50), jy + 140, 'coin flip', 13, MUT, 'middle')
+    g += T(10, jy + 160, '93 new passages of 80 notes', 13, MUT, 'start')
+    return f'<svg viewBox="0 0 620 430" style="width:600px;height:auto;display:block">{g}</svg>'
 def _headmap():
     g = '<circle cx="150" cy="150" r="110" fill="#fff" stroke="#1F1E1B" stroke-width="2.5"/>'
     g += '<path d="M135,42 L150,22 L165,42" fill="#fff" stroke="#1F1E1B" stroke-width="2.5"/>'
@@ -514,7 +511,7 @@ def _headmap():
         g += f'<circle cx="{x}" cy="{y}" r="11" fill="#fff" stroke="#2F5F8A" stroke-width="3"/>'
     g += T(150, 290, 'top of the head, nose up', 13, MUT, 'middle')
     return f'<svg viewBox="0 0 300 300" style="width:250px;height:auto;display:block">{g}</svg>'
-S.append(sec(4, 'EEG tells real Bach from a machine&#39;s version. Note features cannot.',
+S.append(sec(4, 'The EEG knows which notes it heard, if a music model reads them',
     '<div style="display:flex;gap:30px;align-items:flex-start;justify-content:center;margin-top:4px">' + _blind()
     + '<div class="fragment" data-fragment-index="1" style="flex:0 0 360px;text-align:left">'
       '<div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#5F5D50;margin-bottom:4px">which electrodes carry it</div>'
@@ -522,9 +519,9 @@ S.append(sec(4, 'EEG tells real Bach from a machine&#39;s version. Note features
       + '<div style="font-family:et-book,Georgia,serif;font-size:18px;line-height:1.35">'
         '<div><span style="color:#F76902;font-weight:700">FCz alone: 96%</span><br>one spot on top</div>'
         '<div style="margin-top:12px"><span style="color:#2F5F8A;font-weight:700">headband spots:</span><br><span style="color:#2F5F8A;font-weight:700">50 to 54%</span>, chance<br>forehead, behind the ears</div></div></div></div></div>'
-    + keybox('The brain hears what note statistics miss. It is a ' + kw('judge') + ' a generator can be graded by.', 2, '.4em'),
+    + keybox('Hand made features miss it. A music model hears what the brain heard, so the brain can ' + kw('grade') + ' music.', 2, '.4em'),
     ref('Chen et al., music model and EEG, in progress. Data: ' + a('Di Liberto et al., eLife 2020', 'https://doi.org/10.7554/eLife.51784')),
-    'The core result, in progress and preregistered, told as a blind test. Take a Bach opening. Two continuations of 80 notes: the real one, and one a music model wrote, chosen so its leaps match the real piece. Which is real? Three judges. 37 standard note features, intervals, pitch range and so on, get 51 percent, a coin flip: on paper the two continuations look alike. One listener alone, from EEG, gets about 65 percent, 19 of 20 listeners above chance. The EEG of the group, read through a music model, picks the real Bach 96 percent of the time on 93 passages it never saw. Click: one electrode at FCz, on top of the head, is enough for 96 percent. The positions a consumer headband uses, forehead and behind the ears, the four blue rings, are at chance, 50 to 54. So the hardware matters, see the devices slide. Click: the brain hears something the note statistics miss, and that makes it a judge for a generator.'))
+    'The core result, in progress and preregistered. Step 1: 20 people listened to Bach piano pieces and their EEG was recorded, they only ever heard the real music. Step 2: for each passage a music model, AMT, writes a fake continuation from the same opening, picked so its leap size matches the real one. Step 3: which set of notes does the recorded EEG fit better? To answer, each note is turned into a predicted EEG response, a linear readout fitted on other Bach pieces, and the predicted responses are correlated with the measured ones note by note over 80 notes. The real notes should fit better. Two ways to describe a note. Hand made: 37 standard note features, intervals, pitch, duration and so on, computed for each note from it and the notes before it. That gets 51 percent, a coin flip. Music model: the middle layer state of MIDI-LLM at each note, a different model from the one that wrote the fakes, so it is not recognizing its own writing. One listener alone gets about 65 percent, 19 of 20 above chance, the group EEG gets 96 percent on 93 new 80 note passages. There is no model only number: without EEG the model has nothing to judge, the test is always EEG read through one description of the notes. Click: one electrode at FCz, on top of the head, is enough for 96 percent. The positions a consumer headband uses, forehead and behind the ears, the four blue rings, are at chance, 50 to 54. So the hardware matters, see the devices slide. Click: the brain hears something the note statistics miss, and that makes it a judge for a generator.'))
 def _steer():
     import math, random
     g = T(10, 22, 'inside the model', 15, MUT, 'start', 700)
