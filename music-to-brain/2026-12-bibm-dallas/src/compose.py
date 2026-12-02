@@ -259,17 +259,17 @@ S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBF
     <p style="font:400 14px/1 et-book,Georgia,serif;letter-spacing:.16em;color:{MUT};text-transform:uppercase;margin:0 0 26px">Keynote · AI4BioSig Workshop · IEEE BIBM 2026 · Dallas</p>
     <h1 style="font-family:et-book,Georgia,serif;font-weight:400;margin:0;text-transform:none;letter-spacing:0;color:{INK};text-align:left">
       <span style="display:block;font-size:44px;line-height:1.15">The Music That Plays the</span>
-      <span style="display:block;font-size:168px;line-height:.95;color:#0F8C8C;margin:4px 0 0 -8px">Brain</span></h1>
-    <div style="width:120px;height:3px;background:#0F8C8C;margin:30px 0 22px"></div>
+      <span style="display:block;font-size:168px;line-height:.95;color:#F76902;margin:4px 0 0 -8px">Brain</span></h1>
+    <div style="width:120px;height:3px;background:#F76902;margin:30px 0 22px"></div>
     <p style="font-family:et-book,Georgia,serif;font-size:24px;color:{INK};margin:0;font-weight:600">Zhiqian Chen</p>
     <p style="font-family:et-book,Georgia,serif;font-size:19px;color:{MUT};margin:4px 0 0;line-height:1.4">Department of Computer Science<br>Golisano College of Computing and Information Sciences</p>
     <img src="figs/rit_logo_full.svg" alt="Rochester Institute of Technology" style="height:38px;display:block;margin:30px 0 0">
   </div>
   <div id="covereeg" style="position:absolute;left:716px;top:24px;width:480px;aspect-ratio:520/600"><canvas style="width:100%;height:100%;display:block"></canvas></div>
-  <p style="position:absolute;left:730px;top:592px;width:480px;margin:0;font:400 14px/1.45 et-book,Georgia,serif;color:{MUT};text-align:left">Real EEG of 19 listeners hearing Home on the Range, averaged.<br>Scalp map at each moment: teal more positive, indigo more negative.</p>
+  <p style="position:absolute;left:730px;top:592px;width:480px;margin:0;font:400 14px/1.45 et-book,Georgia,serif;color:{MUT};text-align:left">Real EEG of 19 listeners hearing Home on the Range, averaged.<br>Scalp map at each moment: orange more positive, blue more negative.</p>
   </div>
   <script type="application/json" id="covereegdata">''' + open(os.path.join(DECK, 'figs', 'cover-eeg.json')).read() + f'''</script>
-  <aside class="notes">Open with sound, not with me. The picture on the right is real: the EEG of 19 listeners hearing Home on the Range, averaged, from the OpenNeuro song familiarity data. The scalp map follows the song, the playhead runs along the melody, teal notes are the ones MusicGen found surprising, and the trace at the bottom is FCz, the spot that comes back later in the talk. Go straight to the next slide.</aside>
+  <aside class="notes">Open with sound, not with me. The picture on the right is real: the EEG of 19 listeners hearing Home on the Range, averaged, from the OpenNeuro song familiarity data. The scalp map follows the song, the playhead runs along the melody, orange notes are the ones MusicGen found surprising, and the trace at the bottom is FCz, the spot that comes back later in the talk. Go straight to the next slide.</aside>
 </section>''')
 
 S.append(sec(0, 'People with advanced dementia still sing the hymns of their youth',

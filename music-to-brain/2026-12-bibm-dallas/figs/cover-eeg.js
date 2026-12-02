@@ -4,7 +4,7 @@
   var host=document.getElementById('covereeg'); if(!host) return;
   var cv=host.querySelector('canvas'), ctx=cv.getContext('2d'), D=null;
   var W=520,H=600, CX=260, CY=205, R=168;
-  var NEG=[58,63,143], MID=[247,244,238], POS=[15,140,140];
+  var NEG=[47,95,138], MID=[247,244,238], POS=[247,105,2];
   function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
   function cmap(v){ v=Math.max(-1,Math.min(1,v)); return v<0?lerp(MID,NEG,-v):lerp(MID,POS,v); }
   var G=72, grid=null, gw=null, off=document.createElement('canvas'); off.width=G; off.height=G;
@@ -43,14 +43,14 @@
     var Y0=420, Y1=500, pmin=55, pmax=76, py=function(m){return Y1-(m-pmin)/(pmax-pmin)*(Y1-Y0);};
     ctx.fillStyle='rgba(31,30,27,.04)'; ctx.fillRect(X0,Y0-6,X1-X0,Y1-Y0+12);
     D.notes.forEach(function(n){ if(n[1]<D.t0) return; var on=Math.max(n[0],D.t0), x0=tx(on), x1=tx(n[1]), y=py(n[2]); var past=t>=n[0], now=t>=n[0]&&t<n[1];
-      var hot=n[3]>1.0; var base=hot?[15,140,140]:[95,93,80];
+      var hot=n[3]>1.0; var base=hot?[247,105,2]:[95,93,80];
       ctx.fillStyle='rgba('+base.join(',')+','+(now?1:past?0.7:0.28)+')'; ctx.beginPath(); ctx.roundRect(x0,y-3.5,Math.max(3,x1-x0-1.5),7,3); ctx.fill();
-      if(now){ ctx.strokeStyle='rgba(15,140,140,.5)'; ctx.lineWidth=6; ctx.beginPath(); ctx.roundRect(x0-2,y-6,Math.max(3,x1-x0+2),12,5); ctx.stroke(); } });
-    ctx.font='12px et-book,Georgia,serif'; ctx.fillStyle='#5F5D50'; ctx.fillText('the melody, teal = a surprising note for MusicGen',X0,Y0-12);
+      if(now){ ctx.strokeStyle='rgba(247,105,2,.45)'; ctx.lineWidth=6; ctx.beginPath(); ctx.roundRect(x0-2,y-6,Math.max(3,x1-x0+2),12,5); ctx.stroke(); } });
+    ctx.font='12px et-book,Georgia,serif'; ctx.fillStyle='#5F5D50'; ctx.fillText('the melody, orange = a surprising note for MusicGen',X0,Y0-12);
     // FCz trace
     var E0=556, ch=D.eeg[fcz]; ctx.beginPath();
     for(var s=0;s<=k;s+=1){ var tt=D.t0+s/D.fs, x=tx(tt), y=E0-ch[s]/D.vlim*16; s?ctx.lineTo(x,y):ctx.moveTo(x,y); }
-    ctx.strokeStyle='#3A3F8F'; ctx.lineWidth=1.8; ctx.stroke();
+    ctx.strokeStyle='#2F5F8A'; ctx.lineWidth=1.8; ctx.stroke();
     ctx.fillStyle='#5F5D50'; ctx.fillText('EEG at FCz',X0,E0-30);
     // playhead
     var px=tx(t); ctx.strokeStyle='rgba(31,30,27,.55)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(px,Y0-8); ctx.lineTo(px,E0+24); ctx.stroke();
