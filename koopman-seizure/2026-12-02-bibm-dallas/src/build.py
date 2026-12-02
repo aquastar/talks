@@ -365,7 +365,7 @@ g += F(3, T(660, 394, 'Ours, 120 scalp patients: no rise beyond fake seizure tim
        + keybox(0, 422, 1120, f'No conclusion yet. It may work in some settings, e.g. as a {kw("slow risk signal")} over days: worth exploring', 19))
 slide('A tipping point before seizures? | Open direction, a quick look', SVG(g) + demo('tip', 0, 100, 620, 310) + steps(2), mark='Open directions',
       ref=Q['scheffer']['ref'] + ' | Maturana et al., Nat. Commun. 2020 | Wilkat, Rings, Lehnertz, Chaos 2019',
-      notes=withbg('Two ideas I want to leave you with, as potential directions. First, a tipping point. Think of the brain state as a ball in a landscape, kicked around by noise. The left valley is the normal state, the right valley is a seizure. In a deep valley, a kick fades fast. Click: as the valley flattens, the ball takes longer and longer to roll back. Scheffer and colleagues call this critical slowing down. In Koopman terms, persistence creeps toward one. Click: and once the valley is gone, a small kick is enough, the ball falls into the seizure. Click: does the brain do this? Two long intracranial studies measure the same thing, variance and autocorrelation, and disagree. Maturana and colleagues, 14 patients, look at risk over hours to days and call it a reliable indicator. Wilkat, Rings and Lehnertz, 28 patients, look at the time before each seizure, compare with random times, and find no evidence. Why do they disagree? They ask different questions. Maturana asks whether risk is higher on some days than others, Wilkat asks whether a warning appears before each seizure, and Wilkat tests against random times. Click: our scalp data look like Wilkat. So no conclusion yet, but not a dead end. It may work in some settings, for example as a slow risk signal over days in long intracranial recordings, and persistence read from K gives it without any seizure labels. Worth exploring. A device could even probe it, send a tiny pulse and time how fast the brain recovers.',
+      notes=withbg('Two ideas I want to leave you with, as potential directions. First, a tipping point. Think of the brain state as a ball in a landscape, kicked around by noise. The left valley is the normal state, the right valley is a seizure. In a deep valley, a kick fades fast: persistence is low, 0.6. Click: as the valley flattens, the ball takes longer and longer to roll back. Scheffer and colleagues call this critical slowing down. In Koopman terms, persistence creeps toward one, here from 0.6 to 0.98, the orange curve. Click: and once the valley is gone, a small kick is enough, the ball falls into the seizure. Click: does the brain do this? Two long intracranial studies measure the same thing, variance and autocorrelation, and disagree. Maturana and colleagues, 14 patients, look at risk over hours to days and call it a reliable indicator. Wilkat, Rings and Lehnertz, 28 patients, look at the time before each seizure, compare with random times, and find no evidence. Why do they disagree? They ask different questions. Maturana asks whether risk is higher on some days than others, Wilkat asks whether a warning appears before each seizure, and Wilkat tests against random times. Click: our scalp data look like Wilkat. So no conclusion yet, but not a dead end. It may work in some settings, for example as a slow risk signal over days in long intracranial recordings, and persistence read from K gives it without any seizure labels. Worth exploring. A device could even probe it, send a tiny pulse and time how fast the brain recovers.',
       ['两篇文献具体是什么（他问过）：都在测同一件事，临界减速的两个经典信号：脑电的方差变大、lag-1 自相关变高（lag-1 自相关就是“这一刻和上一刻有多像”，等于动画里的持续度）。(1) Maturana 等 2020 Nature Communications（墨尔本，Cook 和 Freestone 组）：14 个局灶性癫痫病人，长期植入的颅内电极，连续记录数月以上。发现方差和自相关不是在发作前几分钟突然升，而是在几小时到几天的尺度上起伏（有日节律和多日节律），这两个指标高的时段发作风险更高，再加上发作间期放电，就能做风险预测。所以他们说临界减速是“可靠的指标”，但指的是慢变的风险高低，不是发作前的倒计时。DOI 10.1038/s41467-020-15908-3。(2) Wilkat、Rings、Lehnertz 2019 Chaos（波恩癫痫中心）：28 个病人的长时间多通道颅内记录，105 次发作。同样算方差和 lag-1 自相关，但用替代数据（surrogate）检验灵敏度和特异度，也就是先问“随便挑个时间点会不会也一样”。结论：发作前没有临界减速的证据。DOI 10.1063/1.5122759。两者为什么不一样：时间尺度不同（几天的风险起伏 vs 发作前的短窗口），检验方法不同（Wilkat 用替代数据，和我们的假发作时间是同一个思路）。我们的结果和 Wilkat 更像：头皮 120 人和假发作时间分不开。',
        '最白话版（他说还是不懂）：大脑像碗里的一个球，碗越深越稳。噪声不停地推它，推一下它就滚回碗底。如果碗在发作前慢慢变浅，球每次被推开后滚回来就越来越慢。持续度就是“推一下之后每一步还剩多少”：0.5 是马上消失，0.99 是几乎不消失。所以只要看到持续度一天天往 1 靠，就是预警，不需要任何发作标签。碗完全平掉的那一刻，一个小推就让球滚进旁边的发作碗。文献对大脑是否真这样还有争论（Maturana 说是，Wilkat 说不是）。',
        '是不是物理实验（他问过）：是一个思想实验的模拟，不是真实物理实验，也不是数据。小球在一个形状会变的山谷里，每一步被随机踢一下，按“往谷底滚 + 随机踢”的方程算位置（这就是 Scheffer 那类理论用的最简模型）。右边曲线是算出来的小球位置，持续度是对这条曲线拟合出的一步相关。它只是用来说明原理，大脑是不是这样要看真实数据，这正是右边两篇论文在争的事。',
@@ -440,7 +440,7 @@ slide('Non-normal dynamics: the signal can grow before it fades | Open direction
 qr_svg = ''
 try:
     import segno
-    qr_svg = segno.make('https://zhiqian.ai/talks', error='m').svg_inline(scale=5, dark=INK, light=BG, border=2)
+    qr_svg = segno.make('https://zhiqian.ai/talks', error='m').svg_inline(scale=5, dark=INK, light=BG, border=2, omitsize=True)
 except Exception:
     qr_svg = f'<div style="width:190px;height:190px;border:1px dashed {AXIS}"></div>'
 MUSIC_URL = 'https://aquastar.github.io/talks/music-to-brain/2026-12-bibm-dallas/'
@@ -454,7 +454,7 @@ for j, t_ in enumerate(TAKE):
     y = 40 + j * 78
     g += C(18, y - 10, 18, ACC) + T(18, y - 2, str(j + 1), 20, 700, '#fff', 'middle') + T(52, y, t_, 32, 600, INK)
 g += T(0, 262, 'Let us talk if you have long intracranial EEG or run forecasting trials.', 20, 400, ACC_T)
-g += R(0, 318, 800, 104, GROUP, 3) + R(0, 318, 6, 104, ACC, 0)
+g += R(0, 318, 640, 104, GROUP, 3) + R(0, 318, 6, 104, ACC, 0)
 g += T(28, 346, 'ALSO AT BIBM, ANOTHER TALK', 13, 600, ACC_T, 'start', 'letter-spacing="2"')
 g += T(28, 382, 'The Music That Plays the Brain', 28, 400, INK)
 g += T(28, 408, 'AI4BioSig workshop, Reunion E to F', 16, 400, INK2)
@@ -541,8 +541,8 @@ html,body,.reveal-viewport{{background:{BG} !important}}
 .reveal section.cover.present .eig{{animation:eigp 3.2s ease-in-out infinite}}
 @keyframes eigp{{0%,100%{{opacity:.35}}50%{{opacity:1}}}}
 @media (prefers-reduced-motion:reduce){{.reveal section.cover .eig{{animation:none !important}}}}
-.reveal section.close .qr{{position:absolute;right:50px;top:178px;width:340px;text-align:center}}
-.reveal section.close .qr svg{{width:320px;height:320px}}
+.reveal section.close .qr{{position:absolute;right:40px;top:150px;width:420px;text-align:center}}
+.reveal section.close .qr svg{{width:400px;height:400px;display:block;margin:0 auto}}
 .reveal section.close .qr2{{position:absolute;right:120px;top:478px;line-height:0}}
 .reveal section.close .qr2 svg{{width:98px;height:98px}}
 .reveal section.close .qr-cap{{font:600 26px/1.3 {FONT};color:{INK};margin-top:6px}}.reveal section.close .qr-sub{{font:400 17px/1.3 {FONT};color:{INK2}}}

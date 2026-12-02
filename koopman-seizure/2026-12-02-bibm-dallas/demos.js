@@ -248,7 +248,7 @@
 
   // ===== D3: a ball in a flattening valley (critical slowing down) =====
   REG.tip = function (el) {
-    var c = canvasFor(el), g = c.g, W = c.w, H = c.h, r = DM.rng(5), k = 1, kT = 1, xs = [], xv = 0, raf = 0, on = false, tipped = false;
+    var c = canvasFor(el), g = c.g, W = c.w, H = c.h, r = DM.rng(5), k = 1, kT = 1, xs = [], xv = 0, raf = 0, on = false, tipped = false, ph = 0, phT = 0;
     var dt = 0.05, sig = 0.35, UH = 1.8, UR = 3.6, D = 2.2, cx = 95, sx = 36, sy = 34, base = H - 110;
     function V(u) { var vh = 0.5 * k * UH * UH; if (u <= UH) return 0.5 * k * u * u; var z = (u - UR) / (UR - UH); return vh - D * (1 - z * z); }
     function Y(u) { return base - V(u) * sy; }
@@ -264,27 +264,35 @@
       txt(g, 'seizure', cx + UR * sx, Y(UR) + 26, 15, C.accT, 'center', 600);
       var u0 = tipped ? xv : Math.max(-2.3, Math.min(UH - 0.05, xv));
       dot(g, cx + u0 * sx, Y(u0) - 11, 11, C.acc);
-      var x0 = 340, x1 = W - 10, mid = H / 2 - 30;
-      txt(g, 'position of the ball over time', x0, 22, 15, C.ink2);
+      var x0 = 340, x1 = W - 10, mid = 78;
+      txt(g, 'position of the ball over time', x0, 22, 14, C.ink2);
       line(g, x0, mid, x1, mid, C.rule, 1);
       g.beginPath(); g.strokeStyle = C.ink2; g.lineWidth = 1.2;
-      xs.forEach(function (v, i) { var px = x0 + i / 300 * (x1 - x0), py = mid - Math.max(-3, Math.min(3, v)) * 30; if (i) g.lineTo(px, py); else g.moveTo(px, py); });
+      xs.forEach(function (v, i) { var px = x0 + i / 300 * (x1 - x0), py = mid - Math.max(-3, Math.min(3, v)) * 16; if (i) g.lineTo(px, py); else g.moveTo(px, py); });
       g.stroke();
-      var n = xs.length, ac = 0;
-      if (n > 50) { var m = 0, i; for (i = 0; i < n; i++) m += xs[i]; m /= n; var num = 0, den = 0; for (i = 1; i < n; i++) num += (xs[i] - m) * (xs[i - 1] - m); for (i = 0; i < n; i++) den += (xs[i] - m) * (xs[i] - m); ac = num / den; }
-      var acc = Math.max(0, Math.min(0.999, ac)), hl = acc > 0 ? Math.log(0.5) / Math.log(acc) : 0;
-      txt(g, 'persistence ' + acc.toFixed(2), x0, H - 60, 26, acc > 0.95 ? C.accT : C.ink, 'left', 600);
-      txt(g, 'a kick takes ' + Math.round(hl) + ' steps to fade by half', x0, H - 34, 15, C.ink2);
+      // persistence across the three stages
+      var cy0 = 160, cy1 = H - 40, cxA = x0 + 30, cxB = x1 - 40;
+      function PX(s_) { return cxA + s_ / 2 * (cxB - cxA); } function PY(v) { return cy1 - (v - 0.5) / 0.52 * (cy1 - cy0); }
+      function pv(s_) { return s_ <= 1 ? 0.6 + 0.38 * (1 - Math.pow(1 - s_, 2)) : 0.98 + 0.02 * (s_ - 1); }
+      txt(g, 'persistence', x0, cy0 - 22, 18, C.accT, 'left', 700); txt(g, 'share of a kick kept per step', x0 + 98, cy0 - 22, 14, C.ink2);
+      line(g, x0, PY(1), x1, PY(1), C.axis, 1, [4, 4]); txt(g, '1 = never fades', PX(0) - 8, PY(1) - 6, 13, C.ink2, 'left');
+      txt(g, '0.6', x0 + 2, PY(0.6) + 4, 12, C.ink2);
+      g.beginPath(); g.strokeStyle = C.acc; g.lineWidth = 3;
+      for (var q = 0; q <= ph + 1e-6; q += 0.02) { var X_ = PX(q), Y_ = PY(pv(q)); if (q) g.lineTo(X_, Y_); else g.moveTo(X_, Y_); }
+      g.stroke();
+      dot(g, PX(ph), PY(pv(ph)), 7, C.acc);
+      txt(g, pv(ph).toFixed(2), PX(ph), PY(pv(ph)) + 26, 20, C.accT, 'center', 700);
+      ['deep valley', 'flattening', 'tipped'].forEach(function (lab, j) { var on_ = Math.abs(ph - j) < 0.5; txt(g, lab, PX(j), H - 8, 15, on_ ? C.accT : C.ink2, 'center', on_ ? 700 : 400); line(g, PX(j), cy1 + 4, PX(j), cy1 + 10, C.axis, 1); });
     }
     function loop() {
       if (!on) return;
-      k += (kT - k) * 0.01;
+      k += (kT - k) * 0.01; ph += (phT - ph) * 0.02;
       if (tipped) { xv += (UR - xv) * 0.04; }
       else for (var s = 0; s < 2; s++) { xv += -k * xv * dt + sig * Math.sqrt(dt) * DM.gauss(r); xv = Math.max(-2.3, Math.min(UH - 0.05, xv)); xs.push(xv); if (xs.length > 300) xs.shift(); }
       draw(); raf = requestAnimationFrame(loop);
     }
     return { start: function () { on = true; loop(); }, stop: function () { on = false; cancelAnimationFrame(raf); },
-      step: function (f) { kT = f >= 0 ? 0.04 : 1; var tp = f >= 1; if (tipped && !tp) xv = 0; tipped = tp; }, draw: draw };
+      step: function (f) { kT = f >= 0 ? 0.04 : 1; phT = Math.max(0, Math.min(2, f + 1)); var tp = f >= 1; if (tipped && !tp) xv = 0; tipped = tp; }, draw: function () { ph = phT; draw(); } };
   };
 
   // ===== D4: all eigenvalues decay, the signal still grows first (non normal operator) =====
