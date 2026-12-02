@@ -36,7 +36,7 @@
     ctx.beginPath(); ctx.moveTo(CX-16,CY-R+2); ctx.lineTo(CX,CY-R-20); ctx.lineTo(CX+16,CY-R+2); ctx.stroke();
     [[-1],[1]].forEach(function(s){ s=s[0]; ctx.beginPath(); ctx.ellipse(CX+s*(R+8),CY+4,10,30,0,0,7); ctx.stroke(); });
     for(var c2=0;c2<D._P.length;c2++){ var x=CX+D._P[c2][0]*R, y=CY+D._P[c2][1]*R; ctx.fillStyle=c2===fcz?'#1F1E1B':'rgba(31,30,27,.35)'; ctx.beginPath(); ctx.arc(x,y,c2===fcz?4:2.2,0,7); ctx.fill(); }
-    ctx.font='600 12px "Fira Sans",sans-serif'; ctx.fillStyle='#1F1E1B'; ctx.fillText('FCz',CX+D._P[fcz][0]*R+7,CY+D._P[fcz][1]*R-6);
+    ctx.font='600 11px "Fira Sans",sans-serif'; ctx.fillStyle='#8A8577'; ctx.fillText('FCz',CX+D._P[fcz][0]*R+7,CY+D._P[fcz][1]*R-6);
     // time axis
     var X0=24, X1=W-24, tx=function(s){return X0+(s-D.t0)/(D.dur-D.t0)*(X1-X0);};
     // melody as a real staff
@@ -57,12 +57,12 @@
       ctx.strokeStyle=col; ctx.lineWidth=1.3; ctx.beginPath(); if(st<4){ ctx.moveTo(x+4.6,y-1); ctx.lineTo(x+4.6,y-26); } else { ctx.moveTo(x-4.6,y+1); ctx.lineTo(x-4.6,y+26); } ctx.stroke();
       if(SHP[m%12]){ ctx.font='13px FreeSerif, serif'; ctx.fillText('♯',x-15,y+4); }
     });
-    ctx.font='13px et-book,Georgia,serif'; ctx.fillStyle='#5F5D50'; ctx.fillText('the melody, orange = a note MusicGen found surprising',X0,ytop-30);
+    ctx.font='12px et-book,Georgia,serif'; ctx.fillStyle='#B9B4AA'; ctx.fillText('the melody, orange = a note MusicGen found surprising',X0,ytop-30);
     // FCz trace
     var E0=556, ch=D.eeg[fcz]; ctx.beginPath();
     for(var s=0;s<=k;s+=1){ var tt=D.t0+s/D.fs, x=X0+40+(tt-D.t0)/(D.dur-D.t0)*(X1-X0-48), y=E0-ch[s]/D.vlim*16; s?ctx.lineTo(x,y):ctx.moveTo(x,y); }
     ctx.strokeStyle='#2F5F8A'; ctx.lineWidth=1.8; ctx.stroke();
-    ctx.fillStyle='#5F5D50'; ctx.fillText('EEG at FCz',X0,E0-30);
+    ctx.font='12px et-book,Georgia,serif'; ctx.fillStyle='#B9B4AA'; ctx.fillText('EEG at FCz',X0,E0-30);
     // playhead
     var px=X0+40+(t-D.t0)/(D.dur-D.t0)*(X1-X0-48); ctx.strokeStyle='rgba(31,30,27,.55)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(px,ytop-22); ctx.lineTo(px,E0+24); ctx.stroke();
   }
