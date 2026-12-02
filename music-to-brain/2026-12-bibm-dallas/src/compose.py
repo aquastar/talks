@@ -649,38 +649,107 @@ S.append(sec(2, 'Research grade devices: cleaner signals, worn outside the lab',
     + keybox('For music note by note: ' + kw('EEG') + '. For a daily dose: a ' + kw('chest strap') + ' or a research wristband.', 3, '.3em'),
     ref('Device names are examples, not endorsements. Prices: rough US list prices, quotes vary, check before buying', a('Debener et al., Sci Rep 2015', 'https://doi.org/10.1038/srep16743') + ': EEG from printed electrodes around the ear, recorded on a smartphone'),
     'Three tiers for the three signals this talk uses. Everyday: a smartwatch reads heart rate well at rest, beat to beat timing is less reliable when the wrist moves, skin conductance is rare, and consumer EEG headbands such as Muse have four electrodes on the forehead and behind the ears. Research wearables, the middle row and the sweet spot for music medicine: a chest strap ECG such as the Polar H10 or an ECG patch such as Bittium Faros gives every heartbeat, a research wristband such as Empatica EmbracePlus or a Shimmer3 finger sensor gives skin conductance, and for EEG there are printed electrodes around the ear, cEEGrid, and wireless caps such as Brain Products LiveAmp or mBrainTrain Smartfones with 8 to 64 channels. Lab: 64 to 256 channel systems such as BioSemi or EGI in a shielded room. Click by click, one tier at a time. The point: to follow music note by note we need EEG, to dose music every day a chest strap or wristband is enough. Names are examples, not endorsements, check current models before the talk. Photos: wristband, PamD, Wikimedia Commons, CC BY-SA 4.0. Chest strap, Vi..Cult..., retouched by Palosirkka, via Wikimedia Commons, CC BY-SA 3.0. EEG cap as on the EEG loop slide. Lab EEG, Flexagoon, via Wikimedia Commons, CC0. Prices in orange are rough US list prices from memory of vendor pages, not from papers, verify before the talk: a smartwatch 250 to 800 dollars, Muse 250 to 500, a Polar chest strap about 100, a clinical ECG patch a few thousand, a research wristband or Shimmer sensor 1,000 to 3,000 and often sold by quote or subscription, a mobile EEG system 5,000 to 40,000 depending on channels, a lab physiology system such as BIOPAC 10,000 to 20,000, and a 64 to 256 channel lab EEG 50,000 to 150,000 or more. The order of magnitude is the message: a heart signal costs about a hundred dollars, good EEG costs a car.'))
-def _sb(lab, f, c):
-    return btn(lab, f, c).replace('min-width:200px;height:40px', 'min-width:0;height:34px;padding:0 10px').replace('font:600 15px', 'font:600 14px').replace('margin:4px 6px', 'margin:3px 6px 3px 0')
-def _saddle():
+# ---------- slide 23: pleasure map with four switchable examples (his design 2026-12-02) ----------
+_PZC = {'e': INK, 'u': '#5B7F95', 's': '#DA291C', 'h': ACC}
+_PZL = {'e': 'expected', 'u': 'unclear key', 's': 'surprise', 'h': 'back home'}
+def _n(sp):
+    """'Ab4' -> (letter, acc, octave)"""
+    L = sp[0]; acc = sp[1] if sp[1] in 'b#' else ''; o = int(sp[len(L) + len(acc):]); return L, acc, o
+_PZ = [
+    (1, 'You were sure, and it surprised you', 'learning zone', True, 'pleasure_sure_surprise.mp3',
+     'Six plain chords set up C major. The ear expects C. A flat major arrives instead.',
+     [('C', 'C3 C4 E4 G4', 'e'), ('F', 'F3 C4 F4 A4', 'e'), ('G', 'G2 B3 D4 G4', 'e'), ('C', 'C3 C4 E4 G4', 'e'), ('F', 'F3 C4 F4 A4', 'e'), ('G7', 'G2 B3 D4 F4 G4', 'e'), ('A♭', 'Ab2 C4 Eb4 Ab4', 's')]),
+    (2, 'You were lost, and it came home', 'learning zone', True, 'pleasure_lost_sure.mp3',
+     'Five chords with no clear key. Then G7 to C, and you are home.',
+     [('E♭°7', 'Eb3 A3 C4 Eb4 Gb4', 'u'), ('C+', 'C3 C4 E4 G#4', 'u'), ('F♯°', 'F#3 C4 Eb4 F#4', 'u'), ('D♭+', 'Db3 Db4 F4 A4', 'u'), ('E♭+', 'Eb3 B3 Eb4 G4', 'u'), ('G7', 'G2 B3 D4 F4 G4', 'h'), ('C', 'C3 C4 E4 G4', 'h')]),
+    (3, 'You were sure, and it came as expected', 'comfort zone', False, 'pleasure_sure_expected.mp3',
+     'Seven plain chords, ending on C as expected. Nothing new.',
+     [('C', 'C3 C4 E4 G4', 'e'), ('F', 'F3 C4 F4 A4', 'e'), ('G', 'G2 B3 D4 G4', 'e'), ('C', 'C3 C4 E4 G4', 'e'), ('F', 'F3 C4 F4 A4', 'e'), ('G7', 'G2 B3 D4 F4 G4', 'e'), ('C', 'C3 C4 E4 G4', 'e')]),
+    (4, 'You were lost, and it stayed strange', 'panic zone', False, 'pleasure_lost_surprise.mp3',
+     'No clear key, and the ending is as strange as the rest.',
+     [('E♭°7', 'Eb3 A3 C4 Eb4 Gb4', 'u'), ('C+', 'C3 C4 E4 G#4', 'u'), ('F♯°', 'F#3 C4 Eb4 F#4', 'u'), ('D♭+', 'Db3 Db4 F4 A4', 'u'), ('E♭+', 'Eb3 B3 Eb4 G4', 'u'), ('D', 'D3 D4 F#4 A4', 's'), ('cluster', 'B2 Bb3 E4 F4', 's')])]
+def _score(chords):
+    W, colw, x0 = 700, 88, 72
+    tb, bb = 96, 176           # bottom line of treble and bass staff
+    g = f'<rect class="pzcur" x="-200" y="20" width="{colw}" height="176" rx="6" fill="#FDEFE3"/>'
+    for y0 in (tb, bb):
+        for i in range(5): g += f'<line x1="20" y1="{y0 - i * 10}" x2="{x0 + colw * len(chords)}" y2="{y0 - i * 10}" stroke="#8A8577" stroke-width="1"/>'
+    g += f'<line x1="20" y1="{tb - 40}" x2="20" y2="{bb}" stroke="#8A8577" stroke-width="1.5"/>'
+    g += f'<text x="24" y="{tb - 4}" font-size="50" font-family="FreeSerif,Apple Symbols,Noto Music,serif" fill="#1F1E1B">\U0001D11E</text>'
+    g += f'<text x="24" y="{bb - 12}" font-size="40" font-family="FreeSerif,Apple Symbols,Noto Music,serif" fill="#1F1E1B">\U0001D122</text>'
+    LI = 'CDEFGAB'
+    for k, (sym, notes, kind) in enumerate(chords):
+        cx = x0 + colw * k + colw / 2; col = _PZC[kind]
+        g += f'<line x1="{x0 + colw * (k + 1)}" y1="{tb - 40}" x2="{x0 + colw * (k + 1)}" y2="{bb}" stroke="#8A8577" stroke-width="1"/>'
+        g += T(cx, 44, sym, 20, col, 'middle', 700)
+        prev = None; accn = 0
+        for sp in notes.split():
+            L, acc, o = _n(sp); midi = 12 * (o + 1) + [0, 2, 4, 5, 7, 9, 11][LI.index(L)] + (1 if acc == '#' else -1 if acc == 'b' else 0)
+            step = o * 7 + LI.index(L)
+            if midi >= 60: y = tb - (step - 30) * 5
+            else: y = bb - (step - 18) * 5
+            dx = 12 if (prev is not None and step - prev == 1 and midi >= 60) == True else 0
+            if prev is not None and step - prev == 1: dx = 12
+            prev = step
+            if midi >= 60 and step <= 28: g += f'<line x1="{cx - 13}" y1="{tb + 10}" x2="{cx + 13}" y2="{tb + 10}" stroke="#8A8577"/>'
+            g += f'<ellipse cx="{cx + dx}" cy="{y}" rx="7.5" ry="5.4" fill="none" stroke="{col}" stroke-width="2.6" transform="rotate(-18 {cx + dx} {y})"/>'
+            if acc:
+                g += f'<text x="{cx - 14 - 9 * (accn % 2)}" y="{y + 6}" font-size="17" fill="{col}" text-anchor="end" font-family="FreeSerif,Apple Symbols,serif">{"♭" if acc == "b" else "♯"}</text>'; accn += 1
+    return f'<svg class="pzscore" viewBox="0 0 {x0 + colw * len(chords) + 10} 200" style="width:100%;height:auto;display:block" data-colw="{colw}" data-x0="{x0}">{g}</svg>'
+def _pzcol(v):
+    lo, mid, hi = (0x2F, 0x5F, 0x8A), (0xF2, 0xEE, 0xE6), (0xF7, 0x69, 0x02)
+    a_, b_, t = (lo, mid, v / 0.5) if v < 0.5 else (mid, hi, (v - 0.5) / 0.5)
+    return '#%02X%02X%02X' % tuple(round(x + (y - x) * t) for x, y in zip(a_, b_))
+def _pzmap():
     g = ''
     N = 9
     for i in range(N):
         for j in range(N):
             u = i / (N - 1); sp = j / (N - 1)
             v = (1 - u) * sp + u * (1 - sp)
-            g += f'<rect x="{80 + i * 34}" y="{20 + (N - 1 - j) * 34}" width="34" height="34" fill="{ACC}" fill-opacity="{0.08 + 0.8 * v:.2f}"/>'
+            g += f'<rect x="{80 + i * 34}" y="{20 + (N - 1 - j) * 34}" width="34" height="34" fill="{_pzcol(v)}" pointer-events="none"/>'
     g += T(233, 350, 'uncertainty before the chord', 17, MUT, 'middle') + f'<text x="40" y="173" font-size="17" fill="{MUT}" text-anchor="middle" transform="rotate(-90 40 173)" font-family="et-book,Georgia,serif">surprise of the chord</text>'
-    g += ''.join(f'<rect x="{150 + i * 18}" y="362" width="18" height="14" fill="{ACC}" fill-opacity="{0.08 + 0.8 * i / 9:.2f}"/>' for i in range(10))
-    g += T(142, 374, 'liked less', 15, MUT, 'end') + T(338, 374, 'liked more', 15, INK, 'start', 600)
-    g += T(233, 398, 'schematic of the paper\'s result', 14, MUT, 'middle')
     g += T(80, 340, 'low', 14, MUT, 'start') + T(386, 340, 'high', 14, MUT, 'end') + T(70, 326, 'low', 14, MUT, 'end') + T(70, 32, 'high', 14, MUT, 'end')
-    g += f'<circle cx="104" cy="44" r="16" fill="#fff"/>' + T(104, 50, '1', 18, ACC, 'middle', 700)
-    g += f'<circle cx="362" cy="302" r="16" fill="#fff"/>' + T(362, 308, '2', 18, ACC, 'middle', 700)
-    g += f'<circle cx="104" cy="302" r="16" fill="#fff" stroke="{MUT}" stroke-width="1.5"/>' + T(104, 308, '3', 18, MUT, 'middle', 700)
-    g += f'<circle cx="362" cy="44" r="16" fill="#fff" stroke="{MUT}" stroke-width="1.5"/>' + T(362, 50, '4', 18, MUT, 'middle', 700)
-    return svgfig(420, 405, g, 400)
+    g += ''.join(f'<rect x="{150 + i * 18}" y="364" width="18" height="14" fill="{_pzcol(i / 9)}"/>' for i in range(10))
+    g += T(142, 376, 'liked less', 15, '#2F5F8A', 'end', 600) + T(338, 376, 'liked more', 15, ACC, 'start', 600)
+    g += T(233, 400, 'schematic of the paper\'s result', 14, MUT, 'middle')
+    for k, cx, cy, zx, zy, anc in [(1, 104, 44, 126, 50, 'start'), (2, 362, 302, 340, 308, 'end'), (3, 104, 302, 126, 308, 'start'), (4, 362, 44, 340, 50, 'end')]:
+        hot = k in (1, 2); zone = 'learning zone' if hot else ('comfort zone' if k == 3 else 'panic zone')
+        g += (f'<g class="pzk" data-k="{k}" style="cursor:pointer">'
+              f'<circle class="pzring" cx="{cx}" cy="{cy}" r="24" fill="none" stroke="#1F1E1B" stroke-width="3.5" opacity="0"/>'
+              f'<circle cx="{cx}" cy="{cy}" r="17" fill="#fff" stroke="{ACC if hot else MUT}" stroke-width="2"/>' + T(cx, cy + 6, str(k), 19, ACC if hot else MUT, 'middle', 700)
+              + f'<text x="{zx + (14 if anc == "start" else -14)}" y="{zy}" font-size="14" font-style="italic" fill="{INK if hot else MUT}" text-anchor="{anc}" font-family="et-book,Georgia,serif" paint-order="stroke" stroke="#fff" stroke-width="4">{zone}</text></g>')
+    return svgfig(420, 410, g, 400)
+def _pzpanel(k, title_, zone, hot, audio, desc, chords):
+    kinds = []
+    for _, _, kd in chords:
+        if kd not in kinds: kinds.append(kd)
+    leg = ''.join(f'<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px"><span style="width:12px;height:12px;border-radius:50%;border:2.6px solid {_PZC[kd]};display:inline-block"></span>{_PZL[kd]}</span>' for kd in kinds)
+    return (f'<div class="pzpanel" data-k="{k}" style="display:{"block" if k == 1 else "none"}">'
+            f'<div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 26px et-book,Georgia,serif;color:{ACC if hot else MUT}">{k}</span>'
+            f'<span style="font:400 26px et-book,Georgia,serif;color:{INK}">{title_}</span></div>'
+            f'<div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:{ACC if hot else MUT};margin:2px 0 4px 26px">{zone} · {"liked most" if hot else "liked less"}</div>'
+            + _score(chords)
+            + f'<div style="display:flex;align-items:center;gap:16px;margin-top:4px">'
+            + btn('play', audio, f'pz{k}').replace('class="playclip"', f'class="playclip" data-pzn="{len(chords)}"')
+            + f'<div style="font-family:et-book,Georgia,serif;font-size:19px;color:{INK};text-align:left;line-height:1.3">{desc}</div></div>'
+            f'<div style="font-family:Fira Sans,sans-serif;font-size:13px;color:{MUT};margin-top:6px;text-align:left">{leg}</div></div>')
 S.append(sec(3, 'Pleasure peaks where surprise meets certainty',
-    two(_saddle(), line('<b>Uncertainty:</b> before a chord, how unsure you are of what comes next.', 20, INK, 0)
-        + line('<b>Surprise:</b> when it arrives, how unexpected it is.', 20, INK, 6)
-        + line('A model scored both for 80,000 chords from pop hits. Darker means people liked it more.', 20, INK, 10)
-        + '<div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;color:#C45200;text-transform:uppercase;margin-top:12px">liked most, dark corners</div>'
-        + _sb('1 · you were sure, and it surprised you', 'pleasure_sure_surprise.mp3', 'plz1') + _sb('2 · you were lost, and it came home', 'pleasure_lost_sure.mp3', 'plz2')
-        + '<div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;color:#5F5D50;text-transform:uppercase;margin-top:8px">liked less, light corners</div>'
-        + _sb('3 · you were sure, and it came as expected', 'pleasure_sure_expected.mp3', 'plz3') + _sb('4 · you were lost, and it stayed strange', 'pleasure_lost_surprise.mp3', 'plz4')
-        + line('Why? The brain rewards a surprise it can learn from. Too predictable or too random teaches nothing.', 20, INK, 12)
-        + line('A music AI computes these two numbers for every note it writes. Chords synthesized for this talk.', 17, MUT, 8), lw=400),
-    ref(a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067') + ': pleasure depends on the interaction of uncertainty and surprise, tracked in amygdala, hippocampus and auditory cortex'),
-    'Darker squares mean chords people liked more. Play the dark corners first, then the light ones. 3, sure then as expected: the same clear progression ending plainly on C, nothing new, it sounds dull. 4, lost then strange again: unclear chords and an ending that is just as strange, nothing to hold on to. Why the dark corners? Three layers. First, the brain predicts the next sound all the time, learned from a lifetime of listening, the ERAN on slide 4 is the trace of a broken prediction, and Meyer argued in 1956 that musical emotion comes from expectations delayed, met or broken. Second, the gap between prediction and outcome, the prediction error, drives the dopamine reward system, the same one that responds to food and money: dopamine is released at peak moments of music (Salimpoor 2011) and drugs that raise or lower dopamine raise or lower musical pleasure (Ferreri 2019). Third, why these two corners: a surprise when you were sure is a large but still sensible prediction error, highly informative, and a clear chord when you were lost removes the uncertainty, a release like a resolved suspense. Fully predictable teaches nothing and bores, fully random cannot be learned and irritates. One account, Gold and colleagues 2019, says the brain rewards moments it can learn from, which fits the inverted U of moderate complexity. Be honest: Cheung shows that uncertainty times surprise predicts pleasure, the learning account is an interpretation, not settled. Play both. 1, sure then surprised: a clear C major progression, and where the ear expects the return home after G7, an A flat major chord arrives instead. 2, lost then sure: diminished and augmented chords that hide the key, then a plain G7 to C. Both synthesized for the talk on the paper\'s principle, not the paper\'s stimuli. Cheung and colleagues 2019: a statistical model scored 80,000 chords from Billboard songs for uncertainty, how unsure you are before the chord, and surprise, how unexpected the chord is. Pleasure was highest in two corners: low uncertainty with high surprise, and high uncertainty with low surprise. Amygdala, hippocampus and auditory cortex tracked this interaction. The heat map is a schematic of the finding, not the data. Bridge: where do these numbers come from? From a model of which note follows which.'))
+    '<div style="display:flex;gap:30px;align-items:flex-start;margin:0 20px">'
+    + '<div style="flex:0 0 400px">' + _pzmap() + '</div>'
+    + '<div style="flex:1;text-align:left">'
+    + line('<b>Uncertainty:</b> before a chord, how unsure you are of what comes next. <b>Surprise:</b> when it arrives, how unexpected it is.', 18, INK, 0)
+    + line('Cheung et al. scored 80,000 chords from pop hits. Orange: liked more. Blue: liked less. Click a corner:', 18, MUT, 4)
+    + '<div style="margin-top:10px">' + ''.join(_pzpanel(*p) for p in _PZ) + '</div></div></div>'
+    + line('Why? We are built to learn. Most human synapses form after birth, and 8 month olds look longest at events neither too simple nor too complex.', 19, INK, 8).replace('text-align:left', 'text-align:center'),
+    ref(a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067') + ': the pleasure map',
+        a('Kidd et al., PLoS ONE 2012', 'https://doi.org/10.1371/journal.pone.0036399') + ': infants watch the middle',
+        a('Liu et al., Genome Res 2012', 'https://doi.org/10.1101/gr.127324.111') + ': human synapses peak years later'),
+    'How to drive it: click a number on the map, the right side switches to that example, then press play, the shaded column follows the chord being played. Colors in the score: black chords are expected, blue gray chords hide the key, red is the surprise, orange is the return home. '
+    'The map: orange squares mean chords people liked more, blue squares less, the pale band in between is neutral. Two dark corners, the learning zone: 1, sure then surprised, a clear C major progression where the ear expects C after G7 and gets A flat major. 2, lost then home, diminished and augmented chords that hide the key, then a plain G7 to C. Two light corners: 3, the comfort zone, the same clear progression ending plainly on C, nothing new. 4, the panic zone, no clear key and an ending just as strange. All four synthesized for the talk on the paper\'s principle, not the paper\'s stimuli. '
+    'The zone names are an analogy everyone knows, comfort, learning, panic, not the paper\'s terms. The research version of the same shape is Berlyne\'s inverted U for complexity in art and music, 1971. '
+    'Why the dark corners? The brain predicts the next sound all the time, learned from a lifetime of listening, the ERAN on slide 4 is the trace of a broken prediction, and Meyer argued in 1956 that musical emotion comes from expectations delayed, met or broken. The gap between prediction and outcome drives the dopamine reward system: dopamine is released at peak moments of music (Salimpoor 2011), and drugs that raise or lower dopamine raise or lower musical pleasure (Ferreri 2019). A surprise when you were sure is a large but sensible prediction error, a clear chord when you were lost removes the uncertainty. Fully predictable teaches nothing, fully random cannot be learned. '
+    'Bottom line evidence: the human brain is built for a long learning period, synaptic gene expression in prefrontal cortex peaks under 1 year in chimpanzees and macaques but around 5 years in humans (Liu 2012). And 7 to 8 month old infants look away from sequences that are too simple or too complex and keep watching the intermediate ones (Kidd 2012, the Goldilocks effect). If asked about animals: other primates are not finished at birth, their synapses also form around birth, just much earlier and faster than ours. Be honest: Cheung shows that uncertainty times surprise predicts pleasure, the learning account is an interpretation, not settled.'))
 S.append(sec(4, 'A metronome hidden in music made patients walk faster, and it lasted',
     two('<div style="display:flex;gap:10px">' + img('gait_rehab.jpg', 200, 'Gait training') + img('metronome.jpg', 130, 'A mechanical metronome') + '</div>',
         btn('a metronome at 72 beats per minute', 'metronome_72bpm.mp3', 'met')
@@ -901,6 +970,28 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 Reveal.on('slidechanged',reset);})();
 </script>
 '''
+PZJS = """<script>
+(function(){
+function sel(sec,k){sec.querySelectorAll('.pzk').forEach(function(g){g.querySelector('.pzring').setAttribute('opacity',g.dataset.k==k?'1':'0');});
+ sec.querySelectorAll('.pzpanel').forEach(function(p){p.style.display=p.dataset.k==k?'block':'none';});
+ sec.querySelectorAll('.pzcur').forEach(function(r){r.setAttribute('x','-200');});
+ document.querySelectorAll('audio.clipaudio').forEach(function(a){a.pause();});
+ document.querySelectorAll('button.playclip').forEach(function(b){if(b.textContent.indexOf('\\u275a')>=0||b.innerHTML.indexOf('&#10074;')>=0){}});}
+document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.pzk');if(!g)return;e.stopPropagation();sel(g.closest('section'),g.dataset.k);},true);
+var run=null;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.playclip[data-pzn]');if(!b)return;
+ if(run){cancelAnimationFrame(run.raf);run=null;}
+ setTimeout(function(){var au=document.getElementById('au_'+b.dataset.clip);var svg=b.closest('.pzpanel').querySelector('svg.pzscore');var cur=svg.querySelector('.pzcur');
+  if(!au||au.paused){cur.setAttribute('x','-200');return;}
+  var n=+b.dataset.pzn,cw=+svg.dataset.colw,x0=+svg.dataset.x0,me={};run=me;
+  function tick(){if(run!==me)return;var k=Math.min(n-1,Math.floor(au.currentTime/0.95));cur.setAttribute('x',x0+cw*k);
+   if(au.ended||au.paused){if(au.ended)setTimeout(function(){if(run===me){cur.setAttribute('x','-200');run=null;}},1200);else cur.setAttribute('x','-200');return;}me.raf=requestAnimationFrame(tick);}
+  tick();},40);},true);
+Reveal.on('slidechanged',function(){if(run){cancelAnimationFrame(run.raf);run=null;}});
+var ring0=function(){document.querySelectorAll('.pzk[data-k="1"] .pzring').forEach(function(r){r.setAttribute('opacity','1');});};ring0();
+})();
+</script>
+"""
 FFJS = '''<script>
 (function(){function post(k){var s=Reveal.getCurrentSlide(),f=s&&s.querySelector('iframe.ffh');if(f&&f.contentWindow)f.contentWindow.postMessage({ffstep:k},'*');}
 function pos(e){return Array.prototype.indexOf.call(Reveal.getCurrentSlide().querySelectorAll('.ffstep'),e.fragment)+1;}
@@ -908,7 +999,7 @@ Reveal.on('fragmentshown',function(e){if(e.fragment.classList.contains('ffstep')
 Reveal.on('fragmenthidden',function(e){if(e.fragment.classList.contains('ffstep'))post(pos(e));});})();
 </script>
 '''
-tail = tail.replace('</body>', FFJS + ANIMJS + '</body>', 1)
+tail = tail.replace('</body>', FFJS + ANIMJS + PZJS + '</body>', 1)
 tail = tail.replace("var CHN={'0':'Overview','1':'Part 1. Language','2':'Part 2. Music','3':'Part 3. Beyond','4':'Close'};", "var CHN={'0':'Opening','2':'Part 1. Read','3':'Part 2. Model','4':'Part 3. Write','5':'Close'};", 1)
 tail = tail.replace("Reveal.configure({keyboard:{27:function(){toggle();}", "window.toggleGrid=toggle;Reveal.configure({keyboard:{27:function(){toggle();}", 1)
 assert 'window.toggleGrid' in tail and "'5':'Close'" in tail
