@@ -617,29 +617,31 @@ S.append(sec(1, 'Trials grew sixfold, but few define the music or record the bra
     ref('ClinicalTrials.gov API, intervention = music, 2026-12-01: counts of studies whose record mentions EEG or HRV, or tempo, bpm or beats per minute, upper bounds'),
     'Click at the end: an imagined drug facts label for music, what this work aims for. Every ingredient is a setting a generator can hold, each with a dose and a purpose, adjusted from the listener\'s brain and heart response. It is a goal, not a product. The point is not that there are few trials or few successes, research fails often anyway. It is that the trials cannot add up: the music is not defined as a variable, and almost none measure the brain or body, so nobody can tell which part of the music did the work or for whom. The posted results count is weak evidence, since posting is mostly not required for behavioral trials, so say it only in passing: of 1,541 completed studies, 120, about 8 percent, posted results (registry query December 1, 2026). Our own count from the ClinicalTrials.gov registry, December 1, 2026. Studies with music as an intervention, by start year: 58 in 2014, 335 in 2025, about six times more. Of 2,621 in total, only 132 have posted results, about one in twenty. Only 264, about one in ten, mention EEG or heart rate variability. These are upper bounds, because music as a control or background also matches the query. The box is the conclusion of this part: music works, nobody knows the active ingredient, almost nobody records the brain. That is the opening for this room.'))
 def _ladder():
-    steps = [('Brain scan', ['dopamine released', 'at the peak'], 'PET, 2011', False), ('Drug, both ways', ['levodopa up,', 'risperidone down'], 'n = 27, 2019', True),
-             ('Brain stimulation', ['TMS turns pleasure', 'up or down'], '2018', True), ('Opioid blocker', ['naltrexone dulls', 'the emotion'], 'double blind, 2017', True),
-             ('Opioid scan', ['first PET of the', 'opioid receptors'], '2025', False)]
-    g = ''
+    steps = [('Brain scan', ['dopamine released', 'at the peak'], 'PET, 2011', False), ('Opioid scan', ['first PET of the', 'opioid receptors'], '2025', False),
+             ('Drug, both ways', ['levodopa up,', 'risperidone down'], 'n = 27, 2019', True),
+             ('Brain stimulation', ['TMS turns pleasure', 'up or down'], '2018', True), ('Opioid blocker', ['naltrexone dulls', 'the emotion'], 'double blind, 2017', True)]
+    XS = {0: 10, 1: 208, 2: 430, 3: 628, 4: 826}
+    y = 150
     def box(k, h_, d_, w_, stroke, sw, fill):
-        x = 10 + k * 200; y = 230 - k * 42
+        x = XS[k]
         return (f'<rect x="{x}" y="{y}" width="188" height="130" rx="5" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>'
                 + T(x + 94, y + 32, h_, 20, INK, 'middle', 600) + T(x + 94, y + 62, d_[0], 17, MUT, 'middle') + T(x + 94, y + 84, d_[1], 17, MUT, 'middle') + T(x + 94, y + 114, w_, 16, MUT, 'middle'))
+    g = (T(203, 132, 'Seen in brain scans', 17, MUT, 'middle', 700) + f'<line x1="10" y1="140" x2="396" y2="140" stroke="#B9B4AA" stroke-width="2"/>'
+         + T(717, 132, 'Turned up or down in people, causal', 17, ACC, 'middle', 700) + f'<line x1="430" y1="140" x2="1014" y2="140" stroke="{ACC}" stroke-width="2"/>')
     for k, (h_, d_, w_, causal) in enumerate(steps):
         g += box(k, h_, d_, w_, ACC if causal else 'none', 2.5, TINT)
     for k, (h_, d_, w_, causal) in enumerate(steps):
-        x = 10 + k * 200; y = 230 - k * 42
+        x = XS[k]
         g += (f'<g class="fragment {"fade-in-then-out" if k < 4 else "fade-in"}" data-fragment-index="{k + 1}">'
               + box(k, h_, d_, w_, ACC, 5, '#FDEFE3')
               + f'<line x1="{x + 94}" y1="{y + 133}" x2="{x + 94}" y2="392" stroke="{ACC}" stroke-width="4"/>'
               + f'<path d="M{x + 82},384 L{x + 94},398 L{x + 106},384 z" fill="{ACC}"/></g>')
-    g += T(10, 92, 'Orange outline: a causal test in people.', 18, INK) + T(10, 118, 'Every step read out with skin conductance or heart rate.', 18, MUT)
-    return f'<svg viewBox="0 50 1010 350" style="width:880px;max-width:100%;height:auto;display:block;margin:0 auto">{g}</svg>'
+    return f'<svg viewBox="0 110 1024 290" style="width:900px;max-width:100%;height:auto;display:block;margin:0 auto">{g}</svg>'
 _det = [('Brain scan, 2011', 'PET while people heard their favorite music: dopamine rose in the striatum, in one part while they waited for the best moment, in another at the moment itself.', 'pet_scanner.jpg'),
+        ('Opioid scan, 2025', 'The first PET of the brain\'s opioid receptors during pleasurable music: the more chills a person had, the stronger the opioid signal in the reward hub.', 'pet_brain.jpg'),
         ('Drug, both ways, 2019', '27 people, three sessions: a pill that raises dopamine, one that blocks it, or a placebo. Raising it made the music more pleasurable and people paid more for it. Blocking it lowered both.', 'pills_drug.jpg'),
         ('Brain stimulation, 2018', 'Magnetic pulses over the left prefrontal cortex. One kind raised pleasure, skin conductance and the money paid for music. The other kind lowered all three.', 'tms_coil.jpg'),
-        ('Opioid blocker, 2017', 'Naltrexone, the drug that blocks opioids, in a double blind crossover: emotional responses to music became weaker, for happy and for sad music.', 'naltrexone.jpg'),
-        ('Opioid scan, 2025', 'The first PET of the brain\'s opioid receptors during pleasurable music: the more chills a person had, the stronger the opioid signal in the reward hub.', 'pet_brain.jpg')]
+        ('Opioid blocker, 2017', 'Naltrexone, the drug that blocks opioids, in a double blind crossover: emotional responses to music became weaker, for happy and for sad music.', 'naltrexone.jpg')]
 _detail = '<div style="position:relative;height:150px;margin:2px 60px 0">' + ''.join(
     f'<div class="fragment {"fade-in-then-out" if k < 4 else "fade-in"}" data-fragment-index="{k + 1}" style="position:absolute;inset:0;display:flex;gap:16px;background:#FDEFE3;border-top:5px solid #F76902;border-radius:3px;padding:10px 14px;text-align:left">'
     + (f'<img src="figs/{im}" alt="" style="width:200px;height:126px;object-fit:cover;border-radius:3px;flex:0 0 200px;margin:0">' if os.path.exists(os.path.join(DECK, 'figs', im)) else '') +
@@ -836,9 +838,12 @@ S.append(sec(4, 'One dial moves the same tune between the zones',
     + _oderow('panic', 3, 120, 'every note<br>panic zone', '#2F5F8A', 'ode_panic.mp3')
     + line('Same rhythm in all three. Red: the note that breaks the pattern.', 16, MUT, 6)
     + '</div></div>'
-    + keybox('Writing music for a brain: pick a place on the map, then check the brain went there.', None, '.8em'),
-    ref('Melodies synthesized for this talk. Zones as on the pleasure slide, after ' + a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067')),
-    'Back to the grid from the Model part, now as something we can set. One tune everyone knows, Ode to Joy, one dial: how many notes break the pattern. Play the first, comfort zone, nothing new. Play the second, learning zone, one note per phrase breaks the pattern, B flat at the end of the first phrase, A flat at the end of the second, the same move as the chord game. Play the third, panic zone, every pitch random, same rhythm. The dial on the left turns with each play. This is the shape of a stimulus set with one parameter, the thing the music trials never had. A generator can hold this dial, and the brain can tell us where the music actually landed. Backups below: the earlier F&uuml;r Elise version, MusicGen hitting a requested tempo within 2 beats per minute, and MusicGen playing melodies we feed it, if someone asks whether a generator can turn such dials.'))
+    + keybox('Writing music for a brain: pick a place on the map, then check the brain went there.', None, '.8em')
+    + '<div class="fragment" style="display:flex;gap:16px;align-items:center;margin:14px 60px 0;background:#F4F1EC;border-radius:6px;padding:10px 14px;text-align:left">'
+      '<img src="figs/chen2017-fusiongan-title.png" alt="FusionGAN paper title" style="height:64px;border-radius:3px;margin:0;background:#fff">'
+      '<div style="font-family:et-book,Georgia,serif;font-size:18px;line-height:1.35"><b>Our first generator aimed at the learning zone.</b> FusionGAN, ICDM 2017, fused jazz and folk melodies into a third style, kept equally far from both parents: familiar pieces, new as a whole.</div></div>',
+    ref('Melodies synthesized for this talk. Zones as on the pleasure slide, after ' + a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067'), a('Chen et al., ICDM 2017', 'https://scholar.google.com/scholar?q=Learning+to+Fuse+Music+Genres+with+Generative+Adversarial+Dual+Learning') + ': FusionGAN, a new style from two parents'),
+    'Back to the grid from the Model part, now as something we can set. One tune everyone knows, Ode to Joy, one dial: how many notes break the pattern. Play the first, comfort zone, nothing new. Play the second, learning zone, one note per phrase breaks the pattern, B flat at the end of the first phrase, A flat at the end of the second, the same move as the chord game. Play the third, panic zone, every pitch random, same rhythm. The dial on the left turns with each play. Click at the end: our own earlier generator. FusionGAN, ICDM 2017, took jazz and folk melodies and learned a third style, with a distance that keeps the fusion equally far from both parents. Listeners heard it as a fusion slightly more often than a plain GAN, a small margin. Novelty built this way is the learning zone: familiar parts, new as a whole. This is the shape of a stimulus set with one parameter, the thing the music trials never had. A generator can hold this dial, and the brain can tell us where the music actually landed. Backups below: the earlier F&uuml;r Elise version, MusicGen hitting a requested tempo within 2 beats per minute, and MusicGen playing melodies we feed it, if someone asks whether a generator can turn such dials.'))
 S.append(sec(4, 'A metronome hidden in music made patients walk faster, and it lasted',
     two('<div style="display:flex;gap:10px">' + img('gait_rehab.jpg', 200, 'Gait training') + img('metronome.jpg', 130, 'A mechanical metronome') + '</div>',
         btn('a metronome at 72 beats per minute', 'metronome_72bpm.mp3', 'met')
@@ -876,50 +881,67 @@ _wb = """<section data-ch="3" class="wbslide">
 </section>"""
 
 # ---------- co-adaptive closed loop, animated (his request 2026-12-02) ----------
-def _loopfig():
+def _loopfig(mode='write'):
     BL = '#2F5F8A'
-    g = '<defs><marker id="lpa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8A8577"/></marker></defs>'
-    # arcs
+    top_on = mode in ('model', 'write'); bot_on = mode in ('read', 'write')
+    g = ('<defs><marker id="lpa' + mode + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8A8577"/></marker>'
+         '<filter id="lpsh' + mode + '" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity=".12"/></filter></defs>')
     top = 'M 880,120 C 760,10 440,10 330,120'
     bot = 'M 330,330 C 440,440 760,440 880,330'
-    g += f'<path id="lptop" d="{top}" fill="none" stroke="#F7C9A6" stroke-width="10" stroke-linecap="round"/><path d="{top}" fill="none" stroke="{ACC}" stroke-width="2" stroke-dasharray="6 8" marker-end="url(#lpa)"/>'
-    g += f'<path id="lpbot" d="{bot}" fill="none" stroke="#BFD0DE" stroke-width="10" stroke-linecap="round"/><path d="{bot}" fill="none" stroke="{BL}" stroke-width="2" stroke-dasharray="6 8" marker-end="url(#lpa)"/>'
-    g += T(605, 84, 'music, one phrase at a time', 19, ACC, 'middle', 700) + T(605, 378, 'brain response, read from EEG', 19, BL, 'middle', 700)
-    # moving notes and pulses
+    tid, bid = 'lpt' + mode, 'lpb' + mode
+    g += (f'<g opacity="{1 if top_on else 0.16}"><path id="{tid}" d="{top}" fill="none" stroke="#F7C9A6" stroke-width="10" stroke-linecap="round"/>'
+          f'<path d="{top}" fill="none" stroke="{ACC}" stroke-width="2" stroke-dasharray="6 8" marker-end="url(#lpa{mode})"/></g>')
+    g += (f'<g opacity="{1 if bot_on else 0.16}"><path id="{bid}" d="{bot}" fill="none" stroke="#BFD0DE" stroke-width="10" stroke-linecap="round"/>'
+          f'<path d="{bot}" fill="none" stroke="{BL}" stroke-width="2" stroke-dasharray="6 8" marker-end="url(#lpa{mode})"/></g>')
+    toplab = {'read': 'music', 'model': 'music, and a guess of how the brain will answer', 'write': 'music, one phrase at a time'}[mode]
+    botlab = {'read': 'the brain&#39;s response, decoded back into music', 'model': 'EEG', 'write': 'brain response, read from EEG'}[mode]
+    g += T(605, 84, toplab, 19, ACC if top_on else '#B9B4AA', 'middle', 700) + T(605, 378, botlab, 19, BL if bot_on else '#B9B4AA', 'middle', 700)
     for k in range(4):
-        g += (f'<text font-size="30" fill="{ACC}" font-family="FreeSerif,Apple Symbols,serif" text-anchor="middle">{"♪" if k % 2 else "♫"}'
-              f'<animateMotion dur="4s" begin="{k}s" repeatCount="indefinite" rotate="0"><mpath href="#lptop"/></animateMotion></text>')
-        g += (f'<path d="M-14,0 L-8,0 L-5,-9 L-1,9 L3,-6 L6,0 L14,0" fill="none" stroke="{BL}" stroke-width="2.5" stroke-linejoin="round">'
-              f'<animateMotion dur="4s" begin="{k + 0.5}s" repeatCount="indefinite"><mpath href="#lpbot"/></animateMotion></path>')
-    # brain on the left
+        if top_on:
+            g += (f'<text font-size="30" fill="{ACC}" font-family="FreeSerif,Apple Symbols,serif" text-anchor="middle">{"♪" if k % 2 else "♫"}'
+                  f'<animateMotion dur="4s" begin="{k}s" repeatCount="indefinite"><mpath href="#{tid}"/></animateMotion></text>')
+        if bot_on:
+            g += (f'<path d="M-14,0 L-8,0 L-5,-9 L-1,9 L3,-6 L6,0 L14,0" fill="none" stroke="{BL}" stroke-width="2.5" stroke-linejoin="round">'
+                  f'<animateMotion dur="4s" begin="{k + 0.5}s" repeatCount="indefinite"><mpath href="#{bid}"/></animateMotion></path>')
     g += f'<g transform="translate(70,118) scale(.30)">{BRAIN}</g>' + T(195, 330, 'the listener', 20, INK, 'middle', 700)
-    g += '<polyline class="lpeeg" fill="none" stroke="#2F5F8A" stroke-width="2" points=""/>'
-    g += T(195, 395, 'EEG', 14, MUT, 'middle')
-    # generator network on the right
+    g += '<polyline class="lpeeg" fill="none" stroke="#2F5F8A" stroke-width="2" points=""/>' + T(195, 395, 'EEG', 14, MUT, 'middle')
     L = [[(930, 140 + 60 * i) for i in range(4)], [(1010, 110 + 60 * i) for i in range(5)], [(1090, 140 + 60 * i) for i in range(4)]]
     for a_, b_ in ((0, 1), (1, 2)):
         for (x1, y1) in L[a_]:
             for (x2, y2) in L[b_]:
-                g += f'<line class="lpw" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#8A8577" stroke-width="1.5" style="transition:stroke-width .9s,stroke .9s,opacity .9s"/>'
+                g += f'<line class="lpw" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#8A8577" stroke-width="1.4" opacity=".6" style="transition:stroke-width .9s,stroke .9s,opacity .9s"/>'
     for layer in L:
         for (x, y) in layer: g += f'<circle cx="{x}" cy="{y}" r="11" fill="#fff" stroke="#1F1E1B" stroke-width="2"/>'
-    g += T(1010, 420, 'the generator', 20, INK, 'middle', 700) + T(1010, 442, 'its weights move every round', 14, MUT, 'middle')
-    # centre: target and convergence
-    g += f'<rect x="470" y="150" width="270" height="150" rx="8" fill="#fff" stroke="#D7D2CB"/>'
-    g += T(605, 176, 'goal: keep her in the learning zone', 15, INK, 'middle', 600)
-    g += f'<line x1="490" y1="230" x2="720" y2="230" stroke="{ACC}" stroke-width="2" stroke-dasharray="5 5"/>' + T(724, 234, 'goal', 13, ACC, 'start')
-    g += '<polyline class="lpconv" fill="none" stroke="#1F1E1B" stroke-width="2.5" points=""/>'
-    g += '<text class="lpiter" x="605" y="290" font-size="15" fill="#5F5D50" text-anchor="middle" font-family="et-book,Georgia,serif">round 1</text>'
-    return f'<svg class="loopfig" viewBox="20 0 1150 450" style="width:100%;max-width:1120px;height:auto;display:block;margin:0 auto">{g}</svg>'
+    name, sub = {'read': ('a decoder', 'brain activity in, music out'), 'model': ('a model of the listener', 'music in, brain response out'), 'write': ('the generator', 'its weights move every round')}[mode]
+    g += T(1010, 420, name, 20, INK, 'middle', 700) + T(1010, 442, sub, 14, MUT, 'middle')
+    # centre card
+    g += f'<rect x="455" y="140" width="300" height="175" rx="10" fill="#fff" stroke="#E4E0D9" filter="url(#lpsh{mode})"/>'
+    if mode == 'read':
+        g += T(605, 168, 'Can we hear the music in the brain?', 15, INK, 'middle', 700)
+        g += '<polyline fill="none" stroke="#2F5F8A" stroke-width="2" points="' + ' '.join(f'{480 + i * 3},{232 + 9 * __import__("math").sin(i * 0.8) + 5 * __import__("math").sin(i * 2.1):.1f}' for i in range(36)) + '"/>'
+        g += f'<path d="M595,232 L625,232" stroke="#8A8577" stroke-width="2" marker-end="url(#lpa{mode})"/>'
+        g += ''.join(T(648 + 22 * i, 242, ch_, 26, ACC, 'middle') for i, ch_ in enumerate(['♪', '♫', '♪', '♫']))
+        g += T(535, 290, 'EEG, fMRI, electrodes', 13, MUT, 'middle') + T(680, 290, 'the song comes back', 13, MUT, 'middle')
+    elif mode == 'model':
+        g += T(605, 168, 'Can a model predict what the brain expects?', 15, INK, 'middle', 700)
+        import math
+        meas = ' '.join(f'{480 + i * 7},{238 - 30 * math.exp(-((i - 9) / 3.2) ** 2) + 16 * math.exp(-((i - 22) / 3) ** 2) + 3 * math.sin(i * 1.7):.1f}' for i in range(36))
+        pred = ' '.join(f'{480 + i * 7},{238 - 27 * math.exp(-((i - 9.5) / 3.4) ** 2) + 13 * math.exp(-((i - 22.5) / 3.2) ** 2):.1f}' for i in range(36))
+        g += f'<polyline fill="none" stroke="#2F5F8A" stroke-width="2" points="{meas}"/><polyline fill="none" stroke="{ACC}" stroke-width="2.5" stroke-dasharray="6 4" points="{pred}"/>'
+        g += f'<line x1="480" y1="200" x2="480" y2="270" stroke="#D7D2CB"/>' + T(535, 295, 'measured', 13, '#2F5F8A', 'middle', 600) + T(675, 295, 'predicted from the music', 13, ACC, 'middle', 600)
+    else:
+        g += T(475, 168, 'goal: keep her in the learning zone', 15, INK, 'start', 700)
+        g += '<text class="lpiter" x="496" y="307" font-size="13" fill="#5F5D50" text-anchor="start" font-family="et-book,Georgia,serif" font-weight="600">round 1</text>'
+        g += f'<rect x="490" y="212" width="245" height="34" rx="4" fill="#FDE3CF"/>' + T(731, 233, 'learning zone', 12, ACC, 'end', 600)
+        g += f'<line x1="490" y1="190" x2="490" y2="292" stroke="#B9B4AA"/><line x1="490" y1="292" x2="735" y2="292" stroke="#B9B4AA"/>'
+        g += T(484, 196, 'response', 11, MUT, 'end') + T(735, 307, 'rounds', 11, MUT, 'end')
+        g += '<polyline class="lpconv" fill="none" stroke="#1F1E1B" stroke-width="2.5" stroke-linejoin="round" points=""/><g class="lpdots"></g>'
+    return f'<svg class="loopfig" data-mode="{mode}" viewBox="20 0 1150 450" style="width:100%;max-width:1120px;height:auto;display:block;margin:0 auto">{g}</svg>'
 _loopsteps = ('<div class="wbsteps" style="margin-top:6px">'
     '<div class="st0"><b>1 &middot; Play</b>The generator writes the next phrase.</div>'
-    '<div class="fragment" data-fragment-index="1"><b>2 &middot; Read</b>EEG shows how the brain took it: surprised, bored, lost.</div>'
+    '<div class="fragment" data-fragment-index="1"><b>2 &middot; Read</b>EEG shows how the brain took it: surprised, bored, lost. Our KSNet at this BIBM reads EEG as rhythms.</div>'
     '<div class="fragment" data-fragment-index="2"><b>3 &middot; Update</b>The gap to the goal nudges the generator&#39;s weights.</div>'
     '<div class="fragment" data-fragment-index="3"><b>4 &middot; Repeat</b>The listener adapts to the music, the model adapts to the listener.</div></div>')
-S.append(sec(4, 'Close the loop: the brain tunes the generator, the generator tunes the brain',
-    _loopfig() + _loopsteps,
-    ref('Vision, not yet done for music. Closest published loop: ' + a('Li et al., Sleep Medicine 2025', 'https://doi.org/10.1016/j.sleep.2025.106693') + ', a hand written rule from EEG to tempo and volume'),
-    'The slide the whole talk builds to. Left, the listener, with EEG running. Right, a music generator. Top, it plays a phrase. Bottom, the EEG response goes back. Click: read, is she surprised, bored or lost, the same grid as before. Click: update, the gap between her response and the goal nudges the generator, not a hand written rule but its weights. The centre panel shows the response settling on the goal round by round. Click: repeat, and both sides adapt, she learns the music, the model learns her. Every published loop so far, like the sleep study on the previous slide, uses a fixed rule from one EEG number to tempo or volume. A loop that learns which part of the music to change has not been done. The animation is a schematic, not data.'))
 # ---------- final order (his review 2026-12-01): exciting demos first, then why it matters, then the map ----------
 def _t(x):
     if 'class="title full"' in x[:200]: return '__cover__'
@@ -1048,23 +1070,28 @@ new.append(_setch(_backups(_s10, _find('The biggest, best controlled trials'), _
 new += [_setch(_find('Music lowers pain after surgery'), 0), _setch(_find('Famous small trials'), 0), _setch(_find('Trials grew sixfold'), 0)]
 new.append(_setch(colk('How NIH came to fund music and health', 0), 0))
 new.append(_setch(_find('From here to music as medicine'), 0))
-new.append(_retitle(_find('Part 2. Read'), 'Part 2. Read', 'Part 1. Read'))
+new.append(sec(2, 'Part 1. Read: can we hear the music in the brain?', _loopfig('read') + keybox('Few trials treat the music itself as a variable. Before we set it, can we even ' + kw('see') + ' it in the brain?', None, '.2em'), '',
+    'The loop we will build over the talk, only one half lit for now. Left, the listener with EEG. The bottom arc: brain activity goes out, and a decoder on the right turns it back into music. That is Read. Top arc is dim, we come to it in Part 2. Start with the most famous example.'))
 new += [_find('Pink Floyd'), _find('From fMRI'), _find('The body reads music too'), _find('Research grade devices'),
         _backups(_find('The brain is read as a graph'), _find('The brain keeps enough'), _find('Your auditory cortex'), _find('Decoded music sounds right'))]
-new.append(_retitle(_find('Part 3. Model'), 'Part 3. Model: what does the listening brain expect?', 'Part 2. Model: can a model predict what the brain expects?'))
+new.append(sec(3, 'Part 2. Model: can a model predict what the brain expects?', _loopfig('model') + keybox('Read works, roughly. To ' + kw('set') + ' music for a brain, we first need to predict the brain from the music.', None, '.2em'), '',
+    'Same picture, the other half lit. The top arc: music goes in, and a model of the listener predicts how the brain will answer, the dashed orange line against the measured blue one. That is Model. The thread of this part: the brain predicts the next note, a small graph of notes captures the prediction, music generators learn it, and we can watch it live. In Part 3 both halves light up and the loop closes.'))
 for t in ['We like music most when it plays', 'The simplest model of expectation', "Occam", 'A note transition graph', 'How far back does the listener',
           '__wb__', 'Inside a music generator, music theory has a shape', "A music AI&#39;s layers" if any(_t(x).startswith("A music AI&#39;s") for x in S) else "A music AI's layers",
           'Predict the next word', 'Averaged over hundreds', '__eegdemo__', 'A brain readout learned on Bach']:
     new.append(_backups(_find(t), _find('Fold 88'), _find('Richer nodes'), _find('The longest memory')) if t == 'Occam' else _backups(_wb, _find('MusicGen is a next token')) if t == '__wb__' else _find(t))
 w0 = [k for k, x in enumerate(S) if _t(x).startswith('Part 4. Write')][0]
-new.append(_retitle(S[w0], 'Part 4. Write', 'Part 3. Write'))
-rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Close the loop: the brain tunes', 'Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
+new.append(sec(4, 'Part 3. Write: close the loop, the brain tunes the generator', _loopfig('write') + _loopsteps,
+    ref('Vision, not yet done for music. Closest published loop: ' + a('Li et al., Sleep Medicine 2025', 'https://doi.org/10.1016/j.sleep.2025.106693') + ', a hand written rule from EEG to tempo and volume'),
+    'Both halves lit, the loop closes. Left, the listener. Right, a music generator. Top, it plays a phrase. Bottom, the EEG response goes back. Click: read, is she surprised, bored or lost, the same grid as before. Reading the brain state fast and in an interpretable form is its own problem: our paper at this BIBM, KSNet, learns a Koopman operator that turns EEG into rhythms and predicts seizures from them, the same kind of readout a music loop would need, though not yet tested on music. Click: update, the gap between her response and the goal nudges the generator, not a hand written rule but its weights, watch the connections change. The card shows her response settling into the learning zone round by round. Click: repeat, both sides adapt, she learns the music, the model learns her. Every published loop so far uses a fixed rule from one EEG number to tempo or volume, a loop that learns which part of the music to change has not been done. The animation is a schematic, not data. The rest of this part shows the pieces we already have.'))
+new.append(_retitle(S[w0], 'Part 4. Write: vision and language', 'Vision and language'))
+rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
 pred = _find('Prediction: the more natural')
 new.append(_find('A metronome hidden'))
 for x in rest:
     if _t(x).startswith('Close the loop: the brain\'s response'):
-        new.append(_find('Close the loop on EEG'))
-        x = _backups(_find('Close the loop: the brain tunes'), x, _find('Our plan: a graph from inside'), _find('Three experiments you could run'))
+        new.append(_backups(_find('Close the loop on EEG'), x, _find('Our plan: a graph from inside'), _find('Three experiments you could run')))
+        continue
     if _t(x).startswith('One dial takes the same notes'):
         x = _backups(_find('One dial moves the same tune'), x, _find('Turn one dial inside MusicGen'), _find('A neural generator plays the same three'))
     if _t(x).startswith('One day a music therapy'):
@@ -1150,14 +1177,15 @@ Reveal.on('slidechanged',function(e){if(run){cancelAnimationFrame(run.raf);run=n
 LJS = """<script>
 (function(){var it=1,hist=[];
 function rnd(){return Math.random();}
-function step(){var f=document.querySelector('section.present svg.loopfig');if(!f)return;
+function step(){var f=document.querySelector('section.present svg.loopfig[data-mode="write"]');if(!f)return;
  it++;var spread=Math.max(0.08,1/it);var v=0.5+0.5*(1-Math.exp(-it/3))+(rnd()-0.5)*spread*0.6;hist.push(v);if(hist.length>12)hist.shift();
- var pts=hist.map(function(y,i){return (490+i*20)+','+(290-60*Math.min(1.3,y)).toFixed(1);}).join(' ');f.querySelector('.lpconv').setAttribute('points',pts);
+ var P=hist.map(function(y,i){return [496+i*20,(292-63*Math.min(1.45,y))];});f.querySelector('.lpconv').setAttribute('points',P.map(function(q){return q[0]+','+q[1].toFixed(1);}).join(' '));
+ var D=f.querySelector('.lpdots');D.innerHTML=P.map(function(q,i){return '<circle cx="'+q[0]+'" cy="'+q[1].toFixed(1)+'" r="'+(i==P.length-1?5.5:3.2)+'" fill="'+(i==P.length-1?'#F76902':'#1F1E1B')+'"/>';}).join('');
  f.querySelector('.lpiter').textContent='round '+it;
  f.querySelectorAll('.lpw').forEach(function(l){var w=rnd();l.style.strokeWidth=(0.6+3.2*w*w).toFixed(2);l.style.stroke=w>0.7?'#F76902':'#8A8577';l.style.opacity=(0.35+0.65*w).toFixed(2);});}
 function eeg(t){var f=document.querySelector('section.present svg.loopfig');if(f){var p=[];for(var i=0;i<60;i++){var x=110+i*3,y=372+6*Math.sin(i*0.7+t/120)+4*Math.sin(i*1.9+t/70);p.push(x+','+y.toFixed(1));}f.querySelector('.lpeeg').setAttribute('points',p.join(' '));}requestAnimationFrame(eeg);}
 requestAnimationFrame(eeg);setInterval(step,2000);
-Reveal.on('slidechanged',function(e){if(e.currentSlide&&e.currentSlide.querySelector('svg.loopfig')){it=0;hist=[];step();}});
+Reveal.on('slidechanged',function(e){if(e.currentSlide&&e.currentSlide.querySelector('svg.loopfig[data-mode="write"]')){it=0;hist=[];step();}});
 })();
 </script>
 """
