@@ -941,14 +941,34 @@ S.append(sec(4, 'Our first generator aimed at the learning zone: fuse two styles
     + keybox('Listeners heard it as a fusion a little more often than a plain GAN: a small margin, a first step.', 3, '.5em'),
     ref(a('Chen, Wu, Lu, Lerch, Lu, ICDM 2017', 'https://ieeexplore.ieee.org/document/8215561') + ': FusionGAN, learning to fuse music genres with generative adversarial dual learning'),
     'Our own earlier generator, and the reason I care about the learning zone. New musical styles are usually fusions: two parents, one combination nobody had made. FusionGAN, ICDM 2017, takes jazz melodies and folk melodies, each a cloud on this map. Click: it learns a third style in between, kept equally far from both parents by a Wasserstein distance, with three generator and judge pairs, one per parent and one for the fusion, trained together by dual learning. Click: that is the learning zone in generator terms. Copying one parent is the comfort zone, random notes are the panic zone, a fusion has familiar parts and is new as a whole. Play the three short clips under the map, jazz, the FusionGAN output, folk, they stream from SoundCloud so the room needs internet, about 10 to 14 seconds each. Click: say it honestly, listeners heard it as a fusion slightly more often than a plain GAN, a small margin. The map is a schematic, not the paper data.'))
-S.append(sec(4, 'A metronome hidden in music made patients walk faster, and it lasted',
-    two('<div style="display:flex;gap:10px">' + img('gait_rehab.jpg', 200, 'Gait training') + img('metronome.jpg', 130, 'A mechanical metronome') + '</div>',
-        btn('a metronome at 72 beats per minute', 'metronome_72bpm.mp3', 'met')
-        + line('<b>Parkinson\'s</b>, 15 patients, 3 weeks: walking speed gained 25% more than self paced training, and after the tape stopped they kept the pace within 2%.', 20, INK, 14)
-        + line('<b>Stroke</b>, 20 patients, 6 weeks: walking speed +164% against +107% with standard therapy.', 20, INK, 10)
-        + line('Today: an FDA cleared stroke device, with a Parkinson\'s version reported cleared in 2025.', 20, MUT, 10), lw=340),
+def _gait():
+    X = lambda v, x0, mx: x0 + v / mx * 230
+    g = T(10, 24, "Parkinson's, 15 patients, 3 weeks", 16, INK, 'start', 700) + T(10, 44, 'change in walking speed', 13, MUT, 'start')
+    rows = [('music with a beat', 25, ACC), ('self paced training', 7, '#B9B4AA'), ('no training', -7, '#B9B4AA')]
+    for i, (lab, v, col) in enumerate(rows):
+        y = 62 + i * 40; x0 = 200
+        w = abs(v) / 30 * 200
+        g += T(x0 - 10 - (w if v < 0 else 0), y + 20, lab, 15, INK if i == 0 else MUT, 'end', 600 if i == 0 else 400)
+        g += f'<rect x="{x0 if v >= 0 else x0 - w:.0f}" y="{y}" width="{w:.0f}" height="28" rx="3" fill="{col}"/>' + T((x0 + w + 8) if v >= 0 else (x0 + 8), y + 20, f'{v:+d}%', 17, INK, 'start', 700 if i == 0 else 400)
+    g += f'<line x1="200" y1="56" x2="200" y2="180" stroke="#1F1E1B"/>'
+    g += T(10, 228, 'Stroke, 20 patients, 6 weeks', 16, INK, 'start', 700) + T(10, 248, 'change in walking speed', 13, MUT, 'start')
+    for i, (lab, v, col) in enumerate([('music with a beat', 164, ACC), ('standard therapy', 107, '#B9B4AA')]):
+        y = 266 + i * 40; x0 = 200; w = v / 180 * 260
+        g += T(x0 - 10, y + 20, lab, 15, INK if i == 0 else MUT, 'end', 600 if i == 0 else 400) + f'<rect x="{x0}" y="{y}" width="{w:.0f}" height="28" rx="3" fill="{col}"/>' + T(x0 + w + 8, y + 20, f'+{v}%', 17, INK, 'start', 700 if i == 0 else 400)
+    g += f'<line x1="200" y1="260" x2="200" y2="340" stroke="#1F1E1B"/>'
+    return f'<svg viewBox="0 0 520 350" style="width:520px;height:auto;display:block">{g}</svg>'
+_beat = ('<div style="display:flex;align-items:center;gap:14px;margin-top:6px">'
+         + btn('a metronome at 72 beats per minute', 'metronome_72bpm.mp3', 'met').replace('class="playclip"', 'class="playclip" data-beat="72"')
+         + '<span class="beatdot" style="width:26px;height:26px;border-radius:50%;background:#F76902;opacity:.2;transition:opacity .08s,transform .08s;display:inline-block"></span></div>')
+S.append(sec(4, 'A steady beat in music made patients walk faster, and it lasted',
+    '<div style="display:flex;gap:34px;align-items:flex-start;justify-content:center;margin-top:6px">'
+    + '<div style="display:flex;flex-direction:column;gap:10px">' + '<div style="display:flex;gap:10px">' + img('gait_rehab.jpg', 190, 'Gait training') + img('metronome.jpg', 120, 'A mechanical metronome') + '</div>' + _beat + '</div>'
+    + _gait() + '</div>'
+    + '<div style="display:flex;gap:16px;justify-content:center;margin-top:10px">'
+    + '<div class="fragment" data-fragment-index="1" style="background:#FDE3CF;border-radius:8px;padding:8px 16px;font:19px et-book,Georgia,serif"><b>It lasted:</b> tape off, they kept the pace within 2%</div>'
+    + '<div class="fragment" data-fragment-index="2" style="background:#F4F1EC;border-radius:8px;padding:8px 16px;font:19px et-book,Georgia,serif"><b>Today:</b> an FDA cleared stroke device</div></div>',
     ref(a('Thaut et al., Mov Disord 1996', 'https://doi.org/10.1002/mds.870110213') + ': rhythmic cues in music improve Parkinsonian gait', a('Thaut et al., J Neurol Sci 1997', 'https://doi.org/10.1016/s0022-510x(97)00146-9') + ': same in stroke'),
-    'The one place where music became an approved medicine, and it is one parameter, the beat. Thaut 1996: 15 people with Parkinson disease trained at home for 3 weeks with a metronome embedded in music, walking speed gained 25 percent more than self paced training, and after the tape stopped they reproduced the last tempo within 2 percent. Thaut 1997, stroke, 20 patients: speed up 164 percent against 107 with standard therapy. That line led to MedRhythms: the stroke device is FDA cleared with a Medicare code, the Parkinson version was reported as a Class II listing in 2025 (news report, not checked in the FDA database). Play the metronome.'))
+    'The one place where music became an approved medicine, and it is one parameter, the beat. Play the metronome, the dot pulses with it. Thaut 1996: 15 people with Parkinson disease trained at home for 3 weeks with a metronome embedded in music, walking speed rose 25 percent, against 7 with self paced training and minus 7 without training, and after the tape stopped they reproduced the last tempo within 2 percent. Thaut 1997, stroke, 20 patients: speed up 164 percent against 107 with standard therapy. That line led to MedRhythms: the stroke device is FDA cleared with a Medicare code, the Parkinson version was reported as a Class II listing in 2025 (news report, not checked in the FDA database). Play the metronome.'))
 S.append(sec(4, 'Close the loop on EEG, then switch the loop off as the control',
     svgfig(1000, 230,
         f'<rect x="20" y="60" width="200" height="80" rx="6" fill="{TINT}"/>' + T(120, 95, 'EEG during sleep onset', 18, INK, 'middle') + T(120, 120, 'alpha to theta ratio', 16, MUT, 'middle')
@@ -1182,9 +1202,9 @@ new.append(sec(4, 'Part 3. Write: close the loop, the brain tunes the generator'
     ref('Vision, not yet done for music. Closest published loop: ' + a('Li et al., Sleep Medicine 2025', 'https://doi.org/10.1016/j.sleep.2025.106693') + ', a hand written rule from EEG to tempo and volume'),
     'Both halves lit, the loop closes. Left, the listener. Right, a music generator. Top, it plays a phrase. Bottom, the EEG response goes back. Click: read, is she surprised, bored or lost, the same grid as before. Reading the brain state fast and in an interpretable form is its own problem: our paper at this BIBM, KSNet, learns a Koopman operator that turns EEG into rhythms and predicts seizures from them, the same kind of readout a music loop would need, though not yet tested on music. Click: update, the gap between her response and the goal nudges the generator, not a hand written rule but its weights, watch the connections change. The card shows her response settling into the learning zone round by round. Click: repeat, both sides adapt, she learns the music, the model learns her. Every published loop so far uses a fixed rule from one EEG number to tempo or volume, a loop that learns which part of the music to change has not been done. The animation is a schematic, not data. The rest of this part shows the pieces we already have.'))
 new.append(_retitle(S[w0], 'Part 4. Write: vision and language', 'Vision and language'))
-rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Our first generator aimed', 'Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
+rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Our first generator aimed', 'Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A steady beat in music made', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
 pred = _find('Prediction: the more natural')
-new.append(_find('A metronome hidden'))
+new.append(_find('A steady beat in music made'))
 for x in rest:
     if _t(x).startswith('Close the loop: the brain\'s response'):
         new.append(_backups(_find('Close the loop on EEG'), x, _find('Our plan: a graph from inside'), _find('Three experiments you could run')))
@@ -1289,6 +1309,7 @@ Reveal.on('slidechanged',function(e){if(e.currentSlide&&e.currentSlide.querySele
 </script>
 """
 KJS = """<script>
+(function(){var bt=null;document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.playclip[data-beat]');if(!b)return;if(bt){clearInterval(bt);bt=null;}var d=b.parentNode.querySelector('.beatdot');setTimeout(function(){var au=document.getElementById('au_'+b.dataset.clip);if(!au||au.paused){d.style.opacity='.2';return;}var per=60/+b.dataset.beat;bt=setInterval(function(){if(au.paused||au.ended){clearInterval(bt);bt=null;d.style.opacity='.2';d.style.transform='scale(1)';return;}var ph=(au.currentTime%per)/per;var on=ph<0.18;d.style.opacity=on?'1':'.2';d.style.transform=on?'scale(1.25)':'scale(1)';},30);},40);},true);})();
 var odeRun=null;function odeClear(){document.querySelectorAll('.odec.cur').forEach(function(c){c.classList.remove('cur');});}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.playclip[data-dial]');if(!b)return;var p=b.closest('section').querySelector('.dialptr');if(p)p.style.transform='rotate('+b.dataset.dial+'deg)';
  if(odeRun){cancelAnimationFrame(odeRun.raf);odeRun=null;}odeClear();
