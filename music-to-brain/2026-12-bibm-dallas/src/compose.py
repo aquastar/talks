@@ -824,10 +824,10 @@ new.append(_retitle(_find('Part 2. Read'), 'Part 2. Read', 'Part 1. Read'))
 new += [_find('Pink Floyd'), _find('From fMRI'), _find('The body reads music too'), _find('Research grade devices'),
         _backups(_find('The brain is read as a graph'), _find('The brain keeps enough'), _find('Your auditory cortex'), _find('Decoded music sounds right'))]
 new.append(_retitle(_find('Part 3. Model'), 'Part 3. Model: what does the listening brain expect?', 'Part 2. Model: can a model predict what the brain expects?'))
-for t in ['Pleasure peaks where surprise meets certainty', 'The simplest model of expectation', 'Fold 88', "Occam", 'Richer nodes', 'The longest memory', 'A note transition graph', 'Past about eight notes',
+for t in ['Pleasure peaks where surprise meets certainty', 'The simplest model of expectation', 'Fold 88', "Occam", 'The longest memory', 'A note transition graph', 'Past about eight notes',
           'MusicGen is a next token', 'Inside a music generator, music theory has a shape', "A music AI&#39;s layers" if any(_t(x).startswith("A music AI&#39;s") for x in S) else "A music AI's layers",
           'Predict the next word', 'Averaged over hundreds', '__eegdemo__', 'A brain readout learned on Bach']:
-    new.append(_find(t))
+    new.append(_backups(_find(t), _find('Richer nodes')) if t == 'Occam' else _find(t))
 w0 = [k for k, x in enumerate(S) if _t(x).startswith('Part 4. Write')][0]
 new.append(_retitle(S[w0], 'Part 4. Write', 'Part 3. Write'))
 rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Research grade devices', 'A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'Pleasure peaks where'))]
@@ -855,6 +855,13 @@ def _nostrip(b):
         W, H = int(vm.group(1)), int(vm.group(2))
         b = b[:v] + f'<svg viewBox="0 46 {W} {H - 46}"' + b[v + vm.end():m.start()] + b[m.end():]
 body = _nostrip(body)
+body = body.replace('<text x="985" y="128" font-size="44" font-weight="600" fill="#C45200" text-anchor="middle" >70.2%</text><text x="985" y="166" font-size="16" font-weight="600" fill="#1F1E1B" text-anchor="middle" >five fold accuracy, chance 17%</text>',
+    '<text x="985" y="96" font-size="15.5" font-weight="400" fill="#5F5D50" text-anchor="middle" >this table, notes only: 70.2%</text>'
+    '<text x="985" y="142" font-size="44" font-weight="600" fill="#C45200" text-anchor="middle" >88.7%</text>'
+    '<text x="985" y="172" font-size="16" font-weight="600" fill="#1F1E1B" text-anchor="middle" >add each note&#39;s length, chance 17%</text>', 1)
+body = body.replace('<g class="fragment" data-fragment-index="3"><text x="820" y="396" font-size="15.5" font-weight="400" fill="#5F5D50" text-anchor="start" >Richer nodes help more than longer memory:</text><text x="820" y="416" font-size="15.5" font-weight="600" fill="#1F1E1B" text-anchor="start" >note plus its length reaches 86.8%.</text></g>', '', 1)
+assert '>88.7%</text>' in body and 'note plus its length reaches 86.8%' not in body
+body = body.replace('Rebuilt from scratch in Nov 2026: 70.2% plus or minus 2.7.', 'Rebuilt from scratch in Nov 2026: 70.2% plus or minus 2.7. The big number is the best graph: give each node the note and its length, and let the memory grow where it helps, 88.7%. The table is the simplest graph, notes only, 70.2%. The full comparison of node and memory choices is the backup slide below, down arrow.', 1)
 body = (body.replace('A note graph computes it (IDyOM, last slide).', 'A note graph computes it (IDyOM, a few slides back).')
             .replace('the same test as IDyOM on the last slide', 'the same test as IDyOM earlier')
             .replace(', Jul 2026<', '<').replace('Für Elise opening, animation from zhiqian.ai.', 'Für Elise opening, played as a walk on the graph.'))
