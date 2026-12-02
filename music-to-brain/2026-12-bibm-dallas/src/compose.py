@@ -656,19 +656,19 @@ def _n(sp):
     """'Ab4' -> (letter, acc, octave)"""
     L = sp[0]; acc = sp[1] if sp[1] in 'b#' else ''; o = int(sp[len(L) + len(acc):]); return L, acc, o
 _PZ = [
-    (1, 'You were sure, and it surprised you', 'learning zone', True, 'pleasure_sure_surprise.mp3',
-     'Six plain chords set up C major. The ear expects C. A flat major arrives instead.',
+    (1, 'Sure, then surprised: a thrill', 'learning zone', True, 'pleasure_sure_surprise.mp3',
+     'Six plain chords. What comes next? Everyone hears C. Then reveal.',
      [('C', 'C3 C4 E4 G4', 'e'), ('F', 'F3 C4 F4 A4', 'e'), ('G', 'G2 B3 D4 G4', 'e'), ('C', 'C3 C4 E4 G4', 'e'), ('F', 'F3 C4 F4 A4', 'e'), ('G7', 'G2 B3 D4 F4 G4', 'e'), ('A♭', 'Ab2 C4 Eb4 Ab4', 's')]),
-    (2, 'You were lost, and it came home', 'learning zone', True, 'pleasure_lost_sure.mp3',
+    (2, 'Not sure, then home: relief', 'learning zone', True, 'pleasure_lost_sure.mp3',
      'Five chords with no clear key. Then G7 to C, and you are home.',
      [('E♭°7', 'Eb3 A3 C4 Eb4 Gb4', 'u'), ('C+', 'C3 C4 E4 G#4', 'u'), ('F♯°', 'F#3 C4 Eb4 F#4', 'u'), ('D♭+', 'Db3 Db4 F4 A4', 'u'), ('E♭+', 'Eb3 B3 Eb4 G4', 'u'), ('G7', 'G2 B3 D4 F4 G4', 'h'), ('C', 'C3 C4 E4 G4', 'h')]),
-    (3, 'You were sure, and it came as expected', 'comfort zone', False, 'pleasure_sure_expected.mp3',
+    (3, 'Sure, and as expected: bored', 'comfort zone', False, 'pleasure_sure_expected.mp3',
      'Seven plain chords, ending on C as expected. Nothing new.',
      [('C', 'C3 C4 E4 G4', 'e'), ('F', 'F3 C4 F4 A4', 'e'), ('G', 'G2 B3 D4 G4', 'e'), ('C', 'C3 C4 E4 G4', 'e'), ('F', 'F3 C4 F4 A4', 'e'), ('G7', 'G2 B3 D4 F4 G4', 'e'), ('C', 'C3 C4 E4 G4', 'e')]),
-    (4, 'You were lost, and it stayed strange', 'panic zone', False, 'pleasure_lost_surprise.mp3',
+    (4, 'Not sure, then strange again: lost', 'panic zone', False, 'pleasure_lost_surprise.mp3',
      'No clear key, and the ending is as strange as the rest.',
      [('E♭°7', 'Eb3 A3 C4 Eb4 Gb4', 'u'), ('C+', 'C3 C4 E4 G#4', 'u'), ('F♯°', 'F#3 C4 Eb4 F#4', 'u'), ('D♭+', 'Db3 Db4 F4 A4', 'u'), ('E♭+', 'Eb3 B3 Eb4 G4', 'u'), ('D', 'D3 D4 F#4 A4', 's'), ('cluster', 'B2 Bb3 E4 F4', 's')])]
-def _score(chords):
+def _score(chords, hide_last=False):
     W, colw, x0 = 700, 88, 72
     tb, bb = 96, 176           # bottom line of treble and bass staff
     g = f'<rect class="pzcur" x="-200" y="20" width="{colw}" height="176" rx="6" fill="#FDEFE3"/>'
@@ -680,7 +680,9 @@ def _score(chords):
     LI = 'CDEFGAB'
     for k, (sym, notes, kind) in enumerate(chords):
         cx = x0 + colw * k + colw / 2; col = _PZC[kind]
+        last = hide_last and k == len(chords) - 1
         g += f'<line x1="{x0 + colw * (k + 1)}" y1="{tb - 40}" x2="{x0 + colw * (k + 1)}" y2="{bb}" stroke="#8A8577" stroke-width="1"/>'
+        if last: g += f'<text class="pzq" x="{cx}" y="{tb + 20}" font-size="54" fill="#8A8577" text-anchor="middle" font-family="et-book,Georgia,serif">?</text><g class="pzhide" style="opacity:0;transition:opacity .4s">'
         g += T(cx, 44, sym, 20, col, 'middle', 700)
         prev = None; accn = 0
         for sp in notes.split():
@@ -695,31 +697,29 @@ def _score(chords):
             g += f'<ellipse cx="{cx + dx}" cy="{y}" rx="7.5" ry="5.4" fill="none" stroke="{col}" stroke-width="2.6" transform="rotate(-18 {cx + dx} {y})"/>'
             if acc:
                 g += f'<text x="{cx - 14 - 9 * (accn % 2)}" y="{y + 6}" font-size="17" fill="{col}" text-anchor="end" font-family="FreeSerif,Apple Symbols,serif">{"♭" if acc == "b" else "♯"}</text>'; accn += 1
+        if last: g += '</g>'
     return f'<svg class="pzscore" viewBox="0 0 {x0 + colw * len(chords) + 10} 200" style="width:100%;height:auto;display:block" data-colw="{colw}" data-x0="{x0}">{g}</svg>'
 def _pzcol(v):
     lo, mid, hi = (0x2F, 0x5F, 0x8A), (0xF2, 0xEE, 0xE6), (0xF7, 0x69, 0x02)
     a_, b_, t = (lo, mid, v / 0.5) if v < 0.5 else (mid, hi, (v - 0.5) / 0.5)
     return '#%02X%02X%02X' % tuple(round(x + (y - x) * t) for x, y in zip(a_, b_))
-def _pzmap():
-    g = ''
-    N = 9
-    for i in range(N):
-        for j in range(N):
-            u = i / (N - 1); sp = j / (N - 1)
-            v = (1 - u) * sp + u * (1 - sp)
-            g += f'<rect x="{80 + i * 34}" y="{20 + (N - 1 - j) * 34}" width="34" height="34" fill="{_pzcol(v)}" pointer-events="none"/>'
-    g += T(233, 350, 'uncertainty before the chord', 17, MUT, 'middle') + f'<text x="40" y="173" font-size="17" fill="{MUT}" text-anchor="middle" transform="rotate(-90 40 173)" font-family="et-book,Georgia,serif">surprise of the chord</text>'
-    g += T(80, 340, 'low', 14, MUT, 'start') + T(386, 340, 'high', 14, MUT, 'end') + T(70, 326, 'low', 14, MUT, 'end') + T(70, 32, 'high', 14, MUT, 'end')
-    g += ''.join(f'<rect x="{150 + i * 18}" y="364" width="18" height="14" fill="{_pzcol(i / 9)}"/>' for i in range(10))
-    g += T(142, 376, 'liked less', 15, '#2F5F8A', 'end', 600) + T(338, 376, 'liked more', 15, ACC, 'start', 600)
-    g += T(233, 400, 'schematic of the paper\'s result', 14, MUT, 'middle')
-    for k, cx, cy, zx, zy, anc in [(1, 104, 44, 126, 50, 'start'), (2, 362, 302, 340, 308, 'end'), (3, 104, 302, 126, 308, 'start'), (4, 362, 44, 340, 50, 'end')]:
-        hot = k in (1, 2); zone = 'learning zone' if hot else ('comfort zone' if k == 3 else 'panic zone')
-        g += (f'<g class="pzk" data-k="{k}" style="cursor:pointer">'
-              f'<circle class="pzring" cx="{cx}" cy="{cy}" r="24" fill="none" stroke="#1F1E1B" stroke-width="3.5" opacity="0"/>'
-              f'<circle cx="{cx}" cy="{cy}" r="17" fill="#fff" stroke="{ACC if hot else MUT}" stroke-width="2"/>' + T(cx, cy + 6, str(k), 19, ACC if hot else MUT, 'middle', 700)
-              + f'<text x="{zx + (14 if anc == "start" else -14)}" y="{zy}" font-size="14" font-style="italic" fill="{INK if hot else MUT}" text-anchor="{anc}" font-family="et-book,Georgia,serif" paint-order="stroke" stroke="#fff" stroke-width="4">{zone}</text></g>')
-    return svgfig(420, 410, g, 400)
+def _pzgrid():
+    BL, OR = '#2F5F8A', '#F76902'
+    def cell(k, word, zone, hot):
+        c = OR if hot else BL
+        return (f'<div class="pzk{" on" if k == 1 else ""}" data-k="{k}" style="cursor:pointer;background:{"#FDE3CF" if hot else "#DCE6EF"};border-radius:8px;padding:12px 10px;text-align:center;border:3px solid transparent">'
+                f'<div style="font:700 30px et-book,Georgia,serif;color:{c};line-height:1">{k}</div>'
+                f'<div style="font:600 21px et-book,Georgia,serif;color:#1F1E1B;margin-top:4px">{word}</div>'
+                f'<div style="font:600 12.5px Fira Sans,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:{c};margin-top:3px">{zone}</div></div>')
+    hd = 'font:600 14px Fira Sans,sans-serif;letter-spacing:.03em;color:#5F5D50;text-align:center;line-height:1.25'
+    return ('<div style="display:grid;grid-template-columns:118px 1fr 1fr;grid-template-rows:auto 1fr 1fr;gap:10px;font-family:et-book,Georgia,serif">'
+            f'<div style="{hd};align-self:end;text-align:right;color:#1F1E1B">before the chord<br>how sure were you?</div>'
+            f'<div style="{hd};align-self:end">it came<br>as expected</div><div style="{hd};align-self:end">it<br>surprised you</div>'
+            f'<div style="{hd};align-self:center;text-align:right">sure</div>' + cell(3, 'Bored', 'comfort zone', False) + cell(1, 'A thrill', 'learning zone', True)
+            + f'<div style="{hd};align-self:center;text-align:right">not sure</div>' + cell(2, 'Relief', 'learning zone', True) + cell(4, 'Lost', 'panic zone', False)
+            + '</div>'
+            '<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font:600 14px Fira Sans,sans-serif">'
+            '<span style="color:#2F5F8A">liked less</span><span style="width:120px;height:12px;border-radius:6px;background:linear-gradient(90deg,#2F5F8A,#F2EEE6,#F76902)"></span><span style="color:#F76902">liked more</span></div>')
 def _pzpanel(k, title_, zone, hot, audio, desc, chords):
     kinds = []
     for _, _, kd in chords:
@@ -729,24 +729,23 @@ def _pzpanel(k, title_, zone, hot, audio, desc, chords):
             f'<div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 26px et-book,Georgia,serif;color:{ACC if hot else MUT}">{k}</span>'
             f'<span style="font:400 26px et-book,Georgia,serif;color:{INK}">{title_}</span></div>'
             f'<div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:{ACC if hot else MUT};margin:2px 0 4px 26px">{zone} · {"liked most" if hot else "liked less"}</div>'
-            + _score(chords)
+            + _score(chords, hide_last=(k == 1))
             + f'<div style="display:flex;align-items:center;gap:16px;margin-top:4px">'
-            + btn('play', audio, f'pz{k}').replace('class="playclip"', f'class="playclip" data-pzn="{len(chords)}"')
+            + (btn('play six, then guess', 'pleasure_setup.mp3', 'pz1a').replace('class="playclip"', f'class="playclip" data-pzn="{len(chords) - 1}"').replace('min-width:200px', 'min-width:0;padding:0 12px;white-space:nowrap')
+               + btn('reveal', audio, 'pz1').replace('class="playclip"', f'class="playclip" data-pzn="{len(chords)}" data-pzreveal="1"').replace('min-width:200px', 'min-width:0;padding:0 12px')
+               if k == 1 else btn('play', audio, f'pz{k}').replace('class="playclip"', f'class="playclip" data-pzn="{len(chords)}"'))
             + f'<div style="font-family:et-book,Georgia,serif;font-size:19px;color:{INK};text-align:left;line-height:1.3">{desc}</div></div>'
             f'<div style="font-family:Fira Sans,sans-serif;font-size:13px;color:{MUT};margin-top:6px;text-align:left">{leg}</div></div>')
-S.append(sec(3, 'Pleasure peaks where surprise meets certainty',
-    '<div style="display:flex;gap:30px;align-items:flex-start;margin:0 20px">'
-    + '<div style="flex:0 0 400px">' + _pzmap() + '</div>'
-    + '<div style="flex:1;text-align:left">'
-    + line('<b>Uncertainty:</b> before a chord, how unsure you are of what comes next. <b>Surprise:</b> when it arrives, how unexpected it is.', 18, INK, 0)
-    + line('Cheung et al. scored 80,000 chords from pop hits. Orange: liked more. Blue: liked less. Click a corner:', 18, MUT, 4)
-    + '<div style="margin-top:10px">' + ''.join(_pzpanel(*p) for p in _PZ) + '</div></div></div>'
-    + line('Why? We are built to learn. Most human synapses form after birth, and 8 month olds look longest at events neither too simple nor too complex.', 19, INK, 8).replace('text-align:left', 'text-align:center'),
-    ref(a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067') + ': the pleasure map',
+S.append(sec(3, 'We like music most when it plays with our guesses',
+    '<div style="display:flex;gap:30px;align-items:flex-start;margin:6px 20px 0">'
+    + '<div style="flex:0 0 400px">' + _pzgrid() + '</div>'
+    + '<div style="flex:1;text-align:left">' + ''.join(_pzpanel(*p) for p in _PZ) + '</div></div>'
+    + line('Why? We are built to learn. Most human synapses form after birth, and 8 month olds look longest at events neither too simple nor too complex.', 19, INK, 10).replace('text-align:left', 'text-align:center'),
+    ref(a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067') + ': 80,000 pop chords, pleasure from uncertainty (how sure) and surprise',
         a('Kidd et al., PLoS ONE 2012', 'https://doi.org/10.1371/journal.pone.0036399') + ': infants watch the middle',
         a('Liu et al., Genome Res 2012', 'https://doi.org/10.1101/gr.127324.111') + ': human synapses peak years later'),
-    'How to drive it: click a number on the map, the right side switches to that example, then press play, the shaded column follows the chord being played. Colors in the score: black chords are expected, blue gray chords hide the key, red is the surprise, orange is the return home. '
-    'The map: orange squares mean chords people liked more, blue squares less, the pale band in between is neutral. Two dark corners, the learning zone: 1, sure then surprised, a clear C major progression where the ear expects C after G7 and gets A flat major. 2, lost then home, diminished and augmented chords that hide the key, then a plain G7 to C. Two light corners: 3, the comfort zone, the same clear progression ending plainly on C, nothing new. 4, the panic zone, no clear key and an ending just as strange. All four synthesized for the talk on the paper\'s principle, not the paper\'s stimuli. '
+    'Start with the game: play six, stop, ask the room what comes next, everyone hums C, then reveal, A flat major. Then name the two questions: before the chord, how sure were you, after it, how surprised were you. Cheung calls them uncertainty and surprise, keep the jargon for questions. The grid is a simplified version of their map, liked more in orange, liked less in blue. How to drive it: click a cell in the grid, the right side switches to that example, then press play, the shaded column follows the chord being played. Colors in the score: black chords are expected, blue gray chords hide the key, red is the surprise, orange is the return home. '
+    'The grid: Two dark corners, the learning zone: 1, sure then surprised, a clear C major progression where the ear expects C after G7 and gets A flat major. 2, lost then home, diminished and augmented chords that hide the key, then a plain G7 to C. Two light corners: 3, the comfort zone, the same clear progression ending plainly on C, nothing new. 4, the panic zone, no clear key and an ending just as strange. All four synthesized for the talk on the paper\'s principle, not the paper\'s stimuli. '
     'The zone names are an analogy everyone knows, comfort, learning, panic, not the paper\'s terms. The research version of the same shape is Berlyne\'s inverted U for complexity in art and music, 1971. '
     'Why the dark corners? The brain predicts the next sound all the time, learned from a lifetime of listening, the ERAN on slide 4 is the trace of a broken prediction, and Meyer argued in 1956 that musical emotion comes from expectations delayed, met or broken. The gap between prediction and outcome drives the dopamine reward system: dopamine is released at peak moments of music (Salimpoor 2011), and drugs that raise or lower dopamine raise or lower musical pleasure (Ferreri 2019). A surprise when you were sure is a large but sensible prediction error, a clear chord when you were lost removes the uncertainty. Fully predictable teaches nothing, fully random cannot be learned. '
     'Bottom line evidence: the human brain is built for a long learning period, synaptic gene expression in prefrontal cortex peaks under 1 year in chimpanzees and macaques but around 5 years in humans (Liu 2012). And 7 to 8 month old infants look away from sequences that are too simple or too complex and keep watching the intermediate ones (Kidd 2012, the Goldilocks effect). If asked about animals: other primates are not finished at birth, their synapses also form around birth, just much earlier and faster than ours. Be honest: Cheung shows that uncertainty times surprise predicts pleasure, the learning account is an interpretation, not settled.'))
@@ -904,13 +903,13 @@ new.append(_retitle(_find('Part 2. Read'), 'Part 2. Read', 'Part 1. Read'))
 new += [_find('Pink Floyd'), _find('From fMRI'), _find('The body reads music too'), _find('Research grade devices'),
         _backups(_find('The brain is read as a graph'), _find('The brain keeps enough'), _find('Your auditory cortex'), _find('Decoded music sounds right'))]
 new.append(_retitle(_find('Part 3. Model'), 'Part 3. Model: what does the listening brain expect?', 'Part 2. Model: can a model predict what the brain expects?'))
-for t in ['Pleasure peaks where surprise meets certainty', 'The simplest model of expectation', 'Fold 88', "Occam", 'The longest memory', 'A note transition graph', 'Past about eight notes',
+for t in ['We like music most when it plays', 'The simplest model of expectation', "Occam", 'A note transition graph', 'Past about eight notes',
           'MusicGen is a next token', 'Inside a music generator, music theory has a shape', "A music AI&#39;s layers" if any(_t(x).startswith("A music AI&#39;s") for x in S) else "A music AI's layers",
           'Predict the next word', 'Averaged over hundreds', '__eegdemo__', 'A brain readout learned on Bach']:
-    new.append(_backups(_find(t), _find('Richer nodes')) if t == 'Occam' else _find(t))
+    new.append(_backups(_find(t), _find('Fold 88'), _find('Richer nodes'), _find('The longest memory')) if t == 'Occam' else _find(t))
 w0 = [k for k, x in enumerate(S) if _t(x).startswith('Part 4. Write')][0]
 new.append(_retitle(S[w0], 'Part 4. Write', 'Part 3. Write'))
-rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Research grade devices', 'A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'Pleasure peaks where'))]
+rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Research grade devices', 'A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
 pred = _find('Prediction: the more natural')
 new.append(_find('A metronome hidden'))
 for x in rest:
@@ -935,6 +934,8 @@ def _nostrip(b):
         W, H = int(vm.group(1)), int(vm.group(2))
         b = b[:v] + f'<svg viewBox="0 46 {W} {H - 46}"' + b[v + vm.end():m.start()] + b[m.end():]
 body = _nostrip(body)
+body = body.replace('Bridge: to compare pieces, fold the keys.', 'Bridge: fold every piece into the same 12 scale degrees, 144 numbers, and see what they tell us.', 1)
+body = body.replace('Details on richer nodes are on the backup slides under this one, press the down arrow key if asked.', 'Say in one line how the 144 numbers come about: every piece is folded into 12 scale degrees counted from its own key, so all pieces share the same 12 by 12 table. Backups under this slide, down arrow: the folding with Für Elise, the richer nodes chart, and generating melodies with the graphs.', 1)
 body = body.replace('<text x="985" y="128" font-size="44" font-weight="600" fill="#C45200" text-anchor="middle" >70.2%</text><text x="985" y="166" font-size="16" font-weight="600" fill="#1F1E1B" text-anchor="middle" >five fold accuracy, chance 17%</text>',
     '<text x="985" y="96" font-size="15.5" font-weight="400" fill="#5F5D50" text-anchor="middle" >this table, notes only: 70.2%</text>'
     '<text x="985" y="142" font-size="44" font-weight="600" fill="#C45200" text-anchor="middle" >88.7%</text>'
@@ -972,25 +973,26 @@ Reveal.on('slidechanged',reset);})();
 '''
 PZJS = """<script>
 (function(){
-function sel(sec,k){sec.querySelectorAll('.pzk').forEach(function(g){g.querySelector('.pzring').setAttribute('opacity',g.dataset.k==k?'1':'0');});
+function hideQ(sec,on){sec.querySelectorAll('.pzhide').forEach(function(g){g.style.opacity=on?'1':'0';});sec.querySelectorAll('.pzq').forEach(function(q){q.style.opacity=on?'0':'1';});}
+function sel(sec,k){sec.querySelectorAll('.pzk').forEach(function(c){c.classList.toggle('on',c.dataset.k==k);});
  sec.querySelectorAll('.pzpanel').forEach(function(p){p.style.display=p.dataset.k==k?'block':'none';});
  sec.querySelectorAll('.pzcur').forEach(function(r){r.setAttribute('x','-200');});
- document.querySelectorAll('audio.clipaudio').forEach(function(a){a.pause();});
- document.querySelectorAll('button.playclip').forEach(function(b){if(b.textContent.indexOf('\\u275a')>=0||b.innerHTML.indexOf('&#10074;')>=0){}});}
-document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.pzk');if(!g)return;e.stopPropagation();sel(g.closest('section'),g.dataset.k);},true);
+ document.querySelectorAll('audio.clipaudio').forEach(function(a){a.pause();});hideQ(sec,false);}
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.pzk');if(!c)return;e.stopPropagation();sel(c.closest('section'),c.dataset.k);},true);
 var run=null;
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.playclip[data-pzn]');if(!b)return;
  if(run){cancelAnimationFrame(run.raf);run=null;}
+ if(b.dataset.pzreveal)hideQ(b.closest('section'),true);
  setTimeout(function(){var au=document.getElementById('au_'+b.dataset.clip);var svg=b.closest('.pzpanel').querySelector('svg.pzscore');var cur=svg.querySelector('.pzcur');
   if(!au||au.paused){cur.setAttribute('x','-200');return;}
   var n=+b.dataset.pzn,cw=+svg.dataset.colw,x0=+svg.dataset.x0,me={};run=me;
   function tick(){if(run!==me)return;var k=Math.min(n-1,Math.floor(au.currentTime/0.95));cur.setAttribute('x',x0+cw*k);
    if(au.ended||au.paused){if(au.ended)setTimeout(function(){if(run===me){cur.setAttribute('x','-200');run=null;}},1200);else cur.setAttribute('x','-200');return;}me.raf=requestAnimationFrame(tick);}
   tick();},40);},true);
-Reveal.on('slidechanged',function(){if(run){cancelAnimationFrame(run.raf);run=null;}});
-var ring0=function(){document.querySelectorAll('.pzk[data-k="1"] .pzring').forEach(function(r){r.setAttribute('opacity','1');});};ring0();
+Reveal.on('slidechanged',function(e){if(run){cancelAnimationFrame(run.raf);run=null;}if(e.currentSlide)hideQ(e.currentSlide,false);});
 })();
 </script>
+<style>.reveal .pzk.on{border-color:#1F1E1B !important}.reveal .pzk:hover{filter:brightness(1.04)}</style>
 """
 FFJS = '''<script>
 (function(){function post(k){var s=Reveal.getCurrentSlide(),f=s&&s.querySelector('iframe.ffh');if(f&&f.contentWindow)f.contentWindow.postMessage({ffstep:k},'*');}
