@@ -449,8 +449,14 @@
       txt(g, f2(KK[1][0]), cA, 80, 19, C.ink, 'center'); txt(g, f2(KK[1][1]), cB, 80, 19, C.ink, 'center');
       }
       if (many > 0.5) txt(g, 'here K is 6 by 6: 6 eigenvalues', mx1, 112, 17, C.accT, 'right', 600);
-      else { txt(g, 'eig(K) = ' + f2(ka) + ' ± ' + f2(Math.abs(kb)) + 'i', mx1, 112, 17, C.accT, 'right', 600); txt(g, 'length ' + lam.r.toFixed(2) + ', angle ±' + lam.a.toFixed(2), mx1, 134, 16, C.accT, 'right'); }
-      var x0 = rx, x1 = W - 20, yM = H / 2 + 50, amp = (H - 130) / 2 - 20;
+      else {
+        var rs = lam.r.toFixed(2), as = lam.a.toFixed(2);
+        function seq(ps, x, y, size) { ps.forEach(function (p) { txt(g, p[0], x, y, size, p[1], 'left', p[2] || 400); g.font = (p[2] || 400) + ' ' + size + 'px ' + FONT; var m = g.measureText && g.measureText(p[0]); x += (m && m.width) || p[0].length * size * 0.47; }); }
+        seq([['in K:  ', C.ink2], [f2(ka), C.ink, 600], [' = ', C.ink], [rs, C.accT, 600], [' × cos ', C.ink], [as, C.slate, 600],
+             ['      ', C.ink], [f2(Math.abs(kb)), C.ink, 600], [' = ', C.ink], [rs, C.accT, 600], [' × sin ', C.ink], [as, C.slate, 600]], rx, 116, 19);
+        seq([['eig(K) = ', C.ink2], [f2(ka) + ' ± ' + f2(Math.abs(kb)) + 'i', C.ink, 600], ['  =  ', C.ink], [rs, C.accT, 600], [' × e^(± ', C.ink], [as, C.slate, 600], [' i)', C.ink]], rx, 148, 19);
+      }
+      var x0 = rx, x1 = W - 20, yM = H / 2 + 84, amp = (H - 130) / 2 - 52;
       line(g, x0, yM, x1, yM, C.rule, 1);
       txt(g, many > 0.5 ? 'several eigenvalues: the signal is the sum of their modes' : 'this mode over time: r to the power k, times cos(θk)', x0, yM - amp - 4, 17, C.ink2);
       var kmax = Math.min(N, sweep);
