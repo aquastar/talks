@@ -598,15 +598,37 @@ S.append(sec(4, 'Three experiments you could run next month with these stimuli',
     + keybox('Stimuli, settings and code are ' + kw('open') + '. Take them.', None, '.2em'),
     '', 'The ask, made concrete, and the map once more with Write lit. An EEG lab can run the three orders tomorrow. A wearables lab can run the three tempi. A clinical team can start by logging what was played, so trials stop being playlists.'))
 
-S.append(f'''<section data-ch="5">
-  <h2>Next time she sings, we choose the song, and her brain shows us what she responds to</h2>{status('Vision')}
-  {two(img('older_adults_choir.jpg', 440, 'Older adults singing together'),
-       line('We can read it. We can model it. Generators give us the dial, and the brain can grade it.', 22, INK, 0)
-       + line('Looking for an EEG or physiology lab with older or hearing impaired listeners.', 21, MUT, 14)
-       + f'<div style="display:flex;gap:18px;align-items:center;margin-top:16px"><img src="figs/qr_deck.svg" alt="QR code to this deck" style="width:150px;height:150px"><p style="font-family:et-book,Georgia,serif;font-size:20px;color:{MUT};margin:0">this deck<br>or zhiqian.ai, then Talks</p></div>', lw=440)}
-  {keybox('Next: make the music itself the ' + kw('controlled variable') + ', and let the brain ' + kw('grade') + ' it.', None, '.6em')}
-  <aside class="notes">Close the loop on the opening. She can still sing. Next time, we choose the song, and her brain tells us what she responds to. Three contributions, one line each: sound moves the brain but the music was never set, a small graph of notes tracks the brain, and the brain can grade a generator. The ask: a lab with older or hearing impaired listeners. Stay on this slide for questions so people can scan.</aside>
-</section>''')
+def _recap():
+    BL = '#2F5F8A'
+    def icon(kind):
+        if kind == 'read':
+            g = '<polyline fill="none" stroke="#2F5F8A" stroke-width="3" points="4,30 10,22 16,36 22,14 28,40 34,24 40,30"/><path d="M46,30 L62,30" stroke="#8A8577" stroke-width="2.5"/><text x="80" y="40" font-size="30" fill="#F76902" text-anchor="middle" font-family="FreeSerif,serif">♫</text>'
+        elif kind == 'model':
+            g = '<text x="14" y="40" font-size="30" fill="#F76902" text-anchor="middle" font-family="FreeSerif,serif">♫</text><path d="M30,30 L46,30" stroke="#8A8577" stroke-width="2.5"/><polyline fill="none" stroke="#2F5F8A" stroke-width="2.5" points="52,32 58,30 64,18 70,34 76,30 92,30"/><polyline fill="none" stroke="#F76902" stroke-width="2.5" stroke-dasharray="4 3" points="52,33 58,31 64,20 70,35 76,31 92,31"/>'
+        else:
+            g = '<path d="M20,22 C30,4 64,4 76,20" fill="none" stroke="#F76902" stroke-width="3"/><path d="M76,38 C64,56 30,56 20,40" fill="none" stroke="#2F5F8A" stroke-width="3"/><path d="M70,14 L78,22 L68,25 z" fill="#F76902"/><path d="M26,46 L18,38 L28,35 z" fill="#2F5F8A"/>'
+        return f'<svg viewBox="0 0 96 60" style="width:86px;height:54px;display:block">{g}</svg>'
+    cols = [('read', 'Read', BL, 'Brain and body can be read',
+             ['A song played back from electrodes', 'fMRI gives the gist, EEG the timing', 'A wristband reads the heart']),
+            ('model', 'Model', '#F76902', 'The brain predicts the next few notes',
+             ['Pleasure peaks in the learning zone', 'It looks back about eight notes', 'A music model&#39;s surprise tracks EEG']),
+            ('write', 'Write', '#1F1E1B', 'The music itself becomes the dial',
+             ['One setting moves a tune between zones', 'EEG tells real Bach from a model', 'Next: a loop that learns what to change'])]
+    out = '<div style="display:flex;gap:18px;margin:10px 30px 0">'
+    for k, (kind, name, col, head, pts) in enumerate(cols):
+        out += (f'<div class="fragment" data-fragment-index="{k + 1}" style="flex:1;background:#F4F1EC;border-top:5px solid {col};border-radius:8px;padding:12px 16px 14px;text-align:left;font-family:et-book,Georgia,serif">'
+                f'<div style="display:flex;align-items:center;gap:10px">{icon(kind)}<div style="font:700 26px et-book,Georgia,serif;color:{col}">{name}</div></div>'
+                f'<div style="font-size:21px;font-weight:600;color:#1F1E1B;line-height:1.25;margin:6px 0 8px">{head}</div>'
+                + ''.join(f'<div style="font-size:18px;color:#3A3A35;line-height:1.35;padding:4px 0;border-top:1px solid #E4E0D9">{t}</div>' for t in pts)
+                + '</div>')
+    return out + '</div>'
+S.append(sec(5, 'Read the brain, model its guesses, write the music',
+    _recap()
+    + '<div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px">'
+      '<img src="figs/qr_talks.svg" alt="QR code to zhiqian.ai/talks" style="width:120px;height:120px;margin:0">'
+      '<a href="https://zhiqian.ai/talks" style="font:400 26px et-book,Georgia,serif;color:#1F1E1B;text-decoration:none">zhiqian.ai/talks</a></div>',
+    '',
+    'Three steps, one line each, click by click. Read: music can be read from the brain and the body, a song played back from electrodes, fMRI for the gist, EEG for timing, a wristband for the heart. Model: the listening brain predicts the next few notes, pleasure peaks in the learning zone, it looks back about eight notes, and a music model&#39;s surprise tracks EEG. Write: the music itself becomes the dial, one setting moves a tune between comfort, learning and panic, EEG can tell real Bach from a model, and the next step is a loop that learns what to change. Leave the QR up for questions.'))
 
 
 
