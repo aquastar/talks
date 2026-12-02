@@ -519,7 +519,17 @@ S.append(sec(3, 'How far back does the listener look? About eight notes',
 S.append(colk('MusicGen is a next token predictor for sound', 3))
 S.append(pick('A music generator is a language model, with a pitch graph inside', 3))
 S.append(pick('Do music generation models encode music theory?', 3))
-S.append(colk('Inside a music generator, music theory has a shape', 3))
+# his note Dec 2: one plain takeaway under each of the three blocks, the closing two lines move down
+def _probe_add(x):
+    O = '<text x="{x}" y="390" font-size="16.5" font-weight="600" fill="#C45200" text-anchor="middle">{t}</text>'
+    for cap, cx, take in (('the smallest MusicGen reads best', 220, 'It already knows chords, intervals and keys'),
+                          ('Jukebox and MusicGen large', 600, 'It knows C4 and C5 are the same note'),
+                          ('MERT and MusicGen, ISMIR 2026', 980, 'It knows which keys are neighbors')):
+        k = x.index('</text>', x.index('>' + cap)) + len('</text>')
+        x = x[:k] + O.format(x=cx, t=take) + x[k:]
+    x = x.replace('x="590" y="414"', 'x="590" y="436"', 1).replace('x="590" y="446"', 'x="590" y="468"', 1)
+    return x
+S.append(_probe_add(colk('Inside a music generator, music theory has a shape', 3)))
 S.append(oldk("A music AI's layers line up", 3))
 S.append(colk('Predict the next word well, and you predict the brain', 3))
 S.append(oldk('Averaged over hundreds of notes', 3))
