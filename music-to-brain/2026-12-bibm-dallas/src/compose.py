@@ -896,12 +896,51 @@ S.append(sec(4, 'One dial moves the same tune between the zones',
     + _oderow('panic', 3, 120, 'every note<br>panic zone', '#2F5F8A', 'ode_panic.mp3')
     + line('Same rhythm in all three. Red: the note that breaks the pattern.', 16, MUT, 6)
     + '</div></div>'
-    + keybox('Writing music for a brain: pick a place on the map, then check the brain went there.', None, '.8em')
-    + '<div class="fragment" style="display:flex;gap:16px;align-items:center;margin:14px 60px 0;background:#F4F1EC;border-radius:6px;padding:10px 14px;text-align:left">'
-      '<img src="figs/chen2017-fusiongan-title.png" alt="FusionGAN paper title" style="height:64px;border-radius:3px;margin:0;background:#fff">'
-      '<div style="font-family:et-book,Georgia,serif;font-size:18px;line-height:1.35"><b>Our first generator aimed at the learning zone.</b> FusionGAN, ICDM 2017, fused jazz and folk melodies into a third style, kept equally far from both parents: familiar pieces, new as a whole.</div></div>',
-    ref('Melodies synthesized for this talk. Zones as on the pleasure slide, after ' + a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067'), a('Chen et al., ICDM 2017', 'https://scholar.google.com/scholar?q=Learning+to+Fuse+Music+Genres+with+Generative+Adversarial+Dual+Learning') + ': FusionGAN, a new style from two parents'),
-    'Back to the grid from the Model part, now as something we can set. One tune everyone knows, Ode to Joy, one dial: how many notes break the pattern. Play the first, comfort zone, nothing new. Play the second, learning zone, one note per phrase breaks the pattern, B flat at the end of the first phrase, A flat at the end of the second, the same move as the chord game. Play the third, panic zone, every pitch random, same rhythm. The dial on the left turns with each play. Click at the end: our own earlier generator. FusionGAN, ICDM 2017, took jazz and folk melodies and learned a third style, with a distance that keeps the fusion equally far from both parents. Listeners heard it as a fusion slightly more often than a plain GAN, a small margin. Novelty built this way is the learning zone: familiar parts, new as a whole. This is the shape of a stimulus set with one parameter, the thing the music trials never had. A generator can hold this dial, and the brain can tell us where the music actually landed. Backups below: the earlier F&uuml;r Elise version, MusicGen hitting a requested tempo within 2 beats per minute, and MusicGen playing melodies we feed it, if someone asks whether a generator can turn such dials.'))
+    + keybox('Writing music for a brain: pick a place on the map, then check the brain went there.', None, '.8em'),
+    ref('Melodies synthesized for this talk. Zones as on the pleasure slide, after ' + a('Cheung et al., Current Biology 2019', 'https://doi.org/10.1016/j.cub.2019.09.067')),
+    'Back to the grid from the Model part, now as something we can set. One tune everyone knows, Ode to Joy, one dial: how many notes break the pattern. Play the first, comfort zone, nothing new. Play the second, learning zone, one note per phrase breaks the pattern, B flat at the end of the first phrase, A flat at the end of the second, the same move as the chord game. Play the third, panic zone, every pitch random, same rhythm. The dial on the left turns with each play. This is the shape of a stimulus set with one parameter, the thing the music trials never had. A generator can hold this dial, and the brain can tell us where the music actually landed. Backups below: the earlier F&uuml;r Elise version, MusicGen hitting a requested tempo within 2 beats per minute, and MusicGen playing melodies we feed it, if someone asks whether a generator can turn such dials.'))
+def _fusion():
+    import random, math
+    random.seed(5)
+    BL, GR = '#2F5F8A', '#4F7F52'
+    g = T(20, 26, 'a map of melodies', 15, MUT, 'start', 700)
+    def cloud(cx, cy, col, n=26, r=46):
+        out = ''
+        for _ in range(n):
+            a_ = random.uniform(0, 2 * math.pi); d = r * math.sqrt(random.random())
+            out += f'<circle cx="{cx + d * math.cos(a_):.0f}" cy="{cy + d * math.sin(a_) * 0.8:.0f}" r="5" fill="{col}" opacity=".75"/>'
+        return out
+    J, F, U = (110, 210), (470, 210), (290, 120)
+    g += cloud(*J, BL) + cloud(*F, GR) + T(J[0], 290, 'jazz', 19, BL, 'middle', 700) + T(F[0], 290, 'folk', 19, GR, 'middle', 700)
+    g += f'<g class="fragment" data-fragment-index="1">' + cloud(*U, ACC, 18, 34) + T(U[0], 62, 'FusionGAN', 19, ACC, 'middle', 700)
+    g += f'<line x1="{J[0] + 40}" y1="{J[1] - 26}" x2="{U[0] - 30}" y2="{U[1] + 18}" stroke="{ACC}" stroke-width="2.5" stroke-dasharray="7 5"/>'
+    g += f'<line x1="{F[0] - 40}" y1="{F[1] - 26}" x2="{U[0] + 30}" y2="{U[1] + 18}" stroke="{ACC}" stroke-width="2.5" stroke-dasharray="7 5"/>'
+    g += T(175, 140, 'd', 20, ACC, 'middle', 700) + T(405, 140, 'd', 20, ACC, 'middle', 700) + T(U[0], 230, 'equally far from both parents', 14, ACC, 'middle', 600) + '</g>'
+    # three generator and judge pairs
+    g += T(20, 336, 'three generator and judge pairs train together', 14, MUT, 'start', 700)
+    for k, (lab, col) in enumerate([('jazz', BL), ('fusion', ACC), ('folk', GR)]):
+        x = 40 + k * 170
+        g += (f'<rect x="{x}" y="350" width="64" height="34" rx="5" fill="#fff" stroke="{col}" stroke-width="2"/>' + T(x + 32, 372, 'make', 13, col, 'middle', 600)
+              + f'<path d="M{x + 66},367 L{x + 84},367" stroke="#8A8577" stroke-width="2"/>'
+              + f'<rect x="{x + 86}" y="350" width="64" height="34" rx="5" fill="{col}" opacity=".15"/>' + T(x + 118, 372, 'judge', 13, col, 'middle', 600)
+              + T(x + 75, 402, lab, 13, col, 'middle', 700))
+    return f'<svg viewBox="0 0 580 410" style="width:560px;height:auto;display:block">{g}</svg>'
+def _fusionzones():
+    rows = [('copy one parent', 'familiar, nothing new', 'comfort zone', '#2F5F8A', '#DCE6EF'),
+            ('fuse two parents', 'familiar parts, new as a whole', 'learning zone', '#F76902', '#FDE3CF'),
+            ('random notes', 'new, nothing familiar', 'panic zone', '#2F5F8A', '#DCE6EF')]
+    out = '<div class="fragment" data-fragment-index="2" style="display:flex;flex-direction:column;gap:12px;flex:0 0 360px;margin-top:30px">'
+    for i, (h, d, z, c, bg) in enumerate(rows):
+        out += (f'<div style="background:{bg};border-radius:8px;padding:10px 14px;text-align:left;{"border:3px solid #1F1E1B;" if i == 1 else "border:3px solid transparent;"}">'
+                f'<div style="font:600 13px Fira Sans,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:{c}">{z}</div>'
+                f'<div style="font:600 21px et-book,Georgia,serif;color:#1F1E1B;margin-top:2px">{h}</div>'
+                f'<div style="font:17px et-book,Georgia,serif;color:#5F5D50">{d}</div></div>')
+    return out + '</div>'
+S.append(sec(4, 'Our first generator aimed at the learning zone: fuse two styles',
+    '<div style="display:flex;gap:40px;align-items:flex-start;justify-content:center;margin-top:4px">' + _fusion() + _fusionzones() + '</div>'
+    + keybox('Listeners heard it as a fusion a little more often than a plain GAN: a small margin, a first step.', 3, '.5em'),
+    ref(a('Chen, Wu, Lu, Lerch, Lu, ICDM 2017', 'https://scholar.google.com/scholar?q=Learning+to+Fuse+Music+Genres+with+Generative+Adversarial+Dual+Learning') + ': FusionGAN, learning to fuse music genres with generative adversarial dual learning'),
+    'Our own earlier generator, and the reason I care about the learning zone. New musical styles are usually fusions: two parents, one combination nobody had made. FusionGAN, ICDM 2017, takes jazz melodies and folk melodies, each a cloud on this map. Click: it learns a third style in between, kept equally far from both parents by a distance term, with three generator and judge pairs trained together. Click: that is the learning zone in generator terms. Copying one parent is the comfort zone, random notes are the panic zone, a fusion has familiar parts and is new as a whole. Click: say it honestly, listeners heard it as a fusion slightly more often than a plain GAN, a small margin. The map is a schematic, not the paper data.'))
 S.append(sec(4, 'A metronome hidden in music made patients walk faster, and it lasted',
     two('<div style="display:flex;gap:10px">' + img('gait_rehab.jpg', 200, 'Gait training') + img('metronome.jpg', 130, 'A mechanical metronome') + '</div>',
         btn('a metronome at 72 beats per minute', 'metronome_72bpm.mp3', 'met')
@@ -1143,7 +1182,7 @@ new.append(sec(4, 'Part 3. Write: close the loop, the brain tunes the generator'
     ref('Vision, not yet done for music. Closest published loop: ' + a('Li et al., Sleep Medicine 2025', 'https://doi.org/10.1016/j.sleep.2025.106693') + ', a hand written rule from EEG to tempo and volume'),
     'Both halves lit, the loop closes. Left, the listener. Right, a music generator. Top, it plays a phrase. Bottom, the EEG response goes back. Click: read, is she surprised, bored or lost, the same grid as before. Reading the brain state fast and in an interpretable form is its own problem: our paper at this BIBM, KSNet, learns a Koopman operator that turns EEG into rhythms and predicts seizures from them, the same kind of readout a music loop would need, though not yet tested on music. Click: update, the gap between her response and the goal nudges the generator, not a hand written rule but its weights, watch the connections change. The card shows her response settling into the learning zone round by round. Click: repeat, both sides adapt, she learns the music, the model learns her. Every published loop so far uses a fixed rule from one EEG number to tempo or volume, a loop that learns which part of the music to change has not been done. The animation is a schematic, not data. The rest of this part shows the pieces we already have.'))
 new.append(_retitle(S[w0], 'Part 4. Write: vision and language', 'Vision and language'))
-rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
+rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Our first generator aimed', 'Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A metronome hidden', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
 pred = _find('Prediction: the more natural')
 new.append(_find('A metronome hidden'))
 for x in rest:
@@ -1152,6 +1191,8 @@ for x in rest:
         continue
     if _t(x).startswith('One dial takes the same notes'):
         x = _backups(_find('One dial moves the same tune'), x, _find('Turn one dial inside MusicGen'), _find('A neural generator plays the same three'))
+        new.append(x)
+        x = _find('Our first generator aimed')
     if _t(x).startswith('One day a music therapy'):
         x = _backups(x, pred)
     new.append(x)
