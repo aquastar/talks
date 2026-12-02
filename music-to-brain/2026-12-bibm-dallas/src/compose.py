@@ -1308,14 +1308,20 @@ S.append(sec(4, 'A steady beat in music made patients walk faster, and it lasted
     ref(a('Thaut et al., Mov Disord 1996', 'https://doi.org/10.1002/mds.870110213') + ': rhythmic cues in music improve Parkinsonian gait', a('Thaut et al., J Neurol Sci 1997', 'https://doi.org/10.1016/s0022-510x(97)00146-9') + ': same in stroke'),
     'The exception to the last slide, and the hint for the whole talk: the one place where music became an approved medicine, it is one defined parameter, the beat. Play the metronome, the dot pulses with it. Thaut 1996: 15 people with Parkinson disease trained at home for 3 weeks with a metronome embedded in music, walking speed rose 25 percent, against 7 with self paced training and minus 7 without training, and after the tape stopped they reproduced the last tempo within 2 percent. Thaut 1997, stroke, 20 patients: speed up 164 percent against 107 with standard therapy. That line led to MedRhythms: the stroke device is FDA cleared with a Medicare code, the Parkinson version was reported as a Class II listing in 2025 (news report, not checked in the FDA database). Play the metronome.'))
 S.append(sec(4, 'Close the loop on EEG, then switch the loop off as the control',
-    svgfig(1000, 230,
-        f'<rect x="20" y="60" width="200" height="80" rx="6" fill="{TINT}"/>' + T(120, 95, 'EEG during sleep onset', 18, INK, 'middle') + T(120, 120, 'alpha to theta ratio', 16, MUT, 'middle')
-        + f'<path d="M222,100 L330,100" stroke="{SLATE}" stroke-width="3" marker-end="url(#ah)"/>'
-        + f'<circle cx="385" cy="100" r="50" fill="#fff" stroke="{ACC}" stroke-width="3"/><line x1="385" y1="100" x2="413" y2="72" stroke="{ACC}" stroke-width="3"/>' + T(385, 178, 'tempo and volume', 17, INK, 'middle')
-        + f'<path d="M440,100 L548,100" stroke="{SLATE}" stroke-width="3" marker-end="url(#ah)"/>'
-        + f'<rect x="552" y="60" width="200" height="80" rx="6" fill="{TINT}"/>' + T(652, 95, 'AI style music', 18, INK, 'middle') + T(652, 120, 'played to the sleeper', 16, MUT, 'middle')
-        + f'<path d="M652,140 C652,215 120,215 120,145" fill="none" stroke="{SLATE}" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ah)"/>'
-        + T(800, 85, 'Control: the same music,', 18, INK) + T(800, 110, 'loop switched off', 18, INK) + T(800, 140, 'Better: insomnia score,', 17, MUT) + T(800, 162, 'sleep quality, time to sleep', 17, MUT), 980)
+    svgfig(1000, 250,
+        # his note Dec 2: spell out what is on and what is off
+        T(20, 22, 'Li et al. 2025, people with insomnia, falling asleep to music', 16, MUT, 'start', 600)
+        + T(20, 92, 'Loop on', 19, ACC, 'start', 700) + T(20, 114, 'the treatment', 14, MUT)
+        + f'<rect x="150" y="50" width="200" height="80" rx="6" fill="{TINT}"/>' + T(250, 84, 'EEG while falling asleep', 17, INK, 'middle') + T(250, 108, 'alpha to theta ratio', 15, MUT, 'middle')
+        + f'<path d="M352,90 L410,90" stroke="{SLATE}" stroke-width="3" marker-end="url(#ah)"/>'
+        + f'<circle cx="455" cy="90" r="40" fill="#fff" stroke="{ACC}" stroke-width="3"/><line x1="455" y1="90" x2="478" y2="67" stroke="{ACC}" stroke-width="3"/>' + T(455, 150, 'sets tempo and volume', 15, INK, 'middle')
+        + f'<path d="M500,90 L558,90" stroke="{SLATE}" stroke-width="3" marker-end="url(#ah)"/>'
+        + f'<rect x="562" y="50" width="210" height="80" rx="6" fill="{TINT}"/>' + T(667, 84, 'AI restyled music', 17, INK, 'middle') + T(667, 108, 'follows the brain', 15, MUT, 'middle')
+        + f'<path d="M667,130 C667,172 250,172 250,135" fill="none" stroke="{SLATE}" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ah)"/>'
+        + T(20, 214, 'Loop off', 19, SLATE, 'start', 700) + T(20, 236, 'the control', 14, MUT)
+        + T(150, 222, 'The same music, but tempo and volume stay fixed. The EEG is not used.', 17, INK)
+        + T(800, 70, 'Loop on did better:', 17, ACC, 'start', 700) + T(800, 96, 'insomnia score', 16, INK) + T(800, 118, 'sleep quality', 16, INK) + T(800, 140, 'time to fall asleep', 16, INK)
+        + T(800, 172, 'Same music in both,', 14, MUT) + T(800, 190, 'so the gain comes from', 14, MUT) + T(800, 208, 'the loop itself.', 14, MUT), 980)
     + row(ptile('eeg_cap.jpg', 'An EEG cap', w=230, h=150), card('Marketing claims', '7x, 4x', 'focus and mood claims from music apps, no independent controlled data found', w=330, dim=True),
           card('Controlled evidence', '3 products', 'rhythm for walking, sound for tinnitus, one EEG loop for sleep', w=330), top=10)
     + keybox('Every loop so far uses a ' + kw('hand written rule') + '. None learns what to change.', None, '.3em'),
