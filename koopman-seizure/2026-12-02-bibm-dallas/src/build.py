@@ -449,25 +449,20 @@ try:
 except Exception:
     qr2_svg = ''
 g = ''
-cols = [('What this talk showed', ['KSNet learns a readable spectrum of EEG', 'tested patient by patient, every method falls near chance', 'a Koopman feature still adds 2.3% as a plug-in']),
-        ('Open, and where we want partners', ['confirm on new intracranial patients', 'features that see transient growth, not only eigenvalues', 'spectra read online in closed loop devices'])]
-for k, (h, items) in enumerate(cols):
-    x = k * 430
-    g += T(x, 30, h, 20, 600, INK)
-    for j, it in enumerate(items):
-        cut = it.rfind(' ', 0, 40) if len(it) > 40 else len(it)
-        g += C(x + 6, 72 + j * 62, 4.5, ACC if k == 1 else AXIS) + T(x + 22, 78 + j * 62, it[:cut], 17, 400, INK)
-        if cut < len(it):
-            g += T(x + 22, 100 + j * 62, it[cut + 1:], 17, 400, INK)
-g += R(0, 300, 1120, 118, GROUP, 3) + R(0, 300, 6, 118, ACC, 0)
-g += T(28, 332, 'ALSO AT BIBM, ANOTHER TALK', 13, 600, ACC_T, 'start', 'letter-spacing="2"')
-g += T(28, 368, 'The Music That Plays the Brain', 28, 400, INK)
-g += T(28, 400, 'How music moves brain rhythms, and how EEG can steer the music. AI4BioSig workshop, Reunion E to F', 16, 400, INK2)
+TAKE = ['KSNet reads EEG as frequency and persistence', 'On new patients, every method is near chance', 'As a plug-in, Koopman still adds 2.3%']
+for j, t_ in enumerate(TAKE):
+    y = 40 + j * 78
+    g += C(18, y - 10, 18, ACC) + T(18, y - 2, str(j + 1), 20, 700, '#fff', 'middle') + T(52, y, t_, 32, 600, INK)
+g += T(0, 262, 'Let us talk if you have long intracranial EEG or run forecasting trials.', 20, 400, ACC_T)
+g += R(0, 318, 800, 104, GROUP, 3) + R(0, 318, 6, 104, ACC, 0)
+g += T(28, 346, 'ALSO AT BIBM, ANOTHER TALK', 13, 600, ACC_T, 'start', 'letter-spacing="2"')
+g += T(28, 382, 'The Music That Plays the Brain', 28, 400, INK)
+g += T(28, 408, 'AI4BioSig workshop, Reunion E to F', 16, 400, INK2)
 SLIDES.append(f'''<section class="close"><span class="mark">Close</span>
   <h2>Koopman helps, if the test is honest</h2>
   {SVG(g)}
-  <div class="qr">{qr_svg}<div class="qr-cap">zhiqian.ai/talks</div></div>
-  <aside class="notes">Three things. KSNet learns a readable spectrum of EEG. Tested patient by patient, on their own past, every method falls near chance, ours included. And a simple Koopman feature still adds as a plug-in. If you have long intracranial recordings or run forecasting trials, I would love to talk. The QR code, zhiqian.ai/talks, has the slides of both talks. And if you like music, I also give a talk at the AI4BioSig workshop, on how music moves brain rhythms and how EEG can steer the music. Thank you.</aside>
+  <div class="qr">{qr_svg}<div class="qr-cap">zhiqian.ai/talks</div><div class="qr-sub">slides of both talks</div></div>
+  <aside class="notes">Three things to take home. One, KSNet reads EEG as rhythms, each with a frequency and a persistence. Two, tested on patients it has never seen, every method falls near chance, ours included. Three, as a plug-in, a simple Koopman feature still adds 2.3 percent. If you have long intracranial recordings or run forecasting trials, I would love to talk. The QR code, zhiqian.ai/talks, has the slides of both talks. And if you like music, I also give a talk at the AI4BioSig workshop, on how music moves brain rhythms and how EEG can steer the music. Thank you.</aside>
 </section>''')
 
 # ---------------- backups ----------------
@@ -546,11 +541,11 @@ html,body,.reveal-viewport{{background:{BG} !important}}
 .reveal section.cover.present .eig{{animation:eigp 3.2s ease-in-out infinite}}
 @keyframes eigp{{0%,100%{{opacity:.35}}50%{{opacity:1}}}}
 @media (prefers-reduced-motion:reduce){{.reveal section.cover .eig{{animation:none !important}}}}
-.reveal section.close .qr{{position:absolute;right:50px;top:190px;width:230px;text-align:center}}
-.reveal section.close .qr svg{{width:210px;height:210px}}
+.reveal section.close .qr{{position:absolute;right:50px;top:178px;width:340px;text-align:center}}
+.reveal section.close .qr svg{{width:320px;height:320px}}
 .reveal section.close .qr2{{position:absolute;right:120px;top:478px;line-height:0}}
 .reveal section.close .qr2 svg{{width:98px;height:98px}}
-.reveal section.close .qr-cap{{font:400 17px/1.3 {FONT};color:{INK2};margin-top:8px}}
+.reveal section.close .qr-cap{{font:600 26px/1.3 {FONT};color:{INK};margin-top:6px}}.reveal section.close .qr-sub{{font:400 17px/1.3 {FONT};color:{INK2}}}
 .reveal .ov-grid{{position:fixed;inset:0;z-index:50;background:{BG};display:none;overflow:auto;padding:24px;box-sizing:border-box}}
 .reveal .ov-grid.on{{display:block}}
 .reveal .ov-g{{display:grid;grid-template-columns:repeat(6,var(--tw));gap:14px;justify-content:center}}
