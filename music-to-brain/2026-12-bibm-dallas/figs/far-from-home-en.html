@@ -211,9 +211,9 @@ function drawDuo(){bg();const now=ctx?ctx.currentTime:0;
 }
 function enterDuo(on){duo=on;document.getElementById('duoA').style.display=on?'flex':'none';document.getElementById('duoB').style.display=on?'flex':'none';if(on){big.hidden=true;DS[0].t0=DS[1].t0=-1;drawDuo()}}
 // ---------- steps: the presenter advances one module at a time ----------
-const STEPS=[[0,15.8,'Wrong?'],[15.9,23.5,'Right'],[24.0,47.9,'Home'],[48.0,67.9,'Three endings'],[68.0,87.7,'How far'],[87.8,105.9,'Stand and lean'],[106.0,134.4,'Find home'],[134.5,152.1,'Your turn']];
+const STEPS=[[0,15.8,'Wrong?'],[15.9,23.5,'Right'],[48.0,67.9,'How far from home']];
 var step=0,segEnd=null;
-const STMT=['Eight short scenes. Click to begin.','Both stop on a wrong note, si and fi. Nobody studied this, yet everyone hears it.','Same songs, one note changed. Both now land on do, and they sound finished.','A song\'s home is the note it returns to. Years of listening taught your ear where it is.','Only the last note changes: si is one step short, sol is halfway there, and do is home.','Players by ear do not memorize notes. They hear how far each note is from home.','Do, mi and sol stand. Every other note leans toward one of them.','Hum to the last note, call it do, then match every note to it.','You always knew this note. Listening alone taught you to expect it.'];
+const STMT=['Three short scenes. Click to begin.','Both stop on a wrong note, si and fi. Nobody studied this, yet everyone hears it.','Same songs, one note changed. Both now land on do, the note a song calls home, and they sound finished.','Only the last note changes: si is one step short, sol is halfway, do is home. Your ear measures how far each note is from home.'];
 const stepsEl=document.getElementById('steps');
 STEPS.forEach((st,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+st[2];b.onclick=()=>goStep(i+1);stepsEl.appendChild(b)});
 function goStep(k){k=Math.max(0,Math.min(STEPS.length,k));step=k;stepsEl.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k-1));
