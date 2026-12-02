@@ -1123,6 +1123,47 @@ _loopsteps = ('<div class="wbsteps" style="margin-top:6px">'
     '<div class="fragment" data-fragment-index="1"><b>2 &middot; Read</b>EEG shows how the brain took it: surprised, bored, lost. Our KSNet at this BIBM reads EEG as rhythms.</div>'
     '<div class="fragment" data-fragment-index="2"><b>3 &middot; Update</b>The gap to the goal nudges the generator&#39;s weights.</div>'
     '<div class="fragment" data-fragment-index="3"><b>4 &middot; Repeat</b>The listener adapts to the music, the model adapts to the listener.</div></div>')
+
+def _timeline():
+    import math
+    W0, W1 = 150, 870
+    X = lambda t: W0 + t / 4.0 * (W1 - W0)
+    g = ''
+    g += T(W0 - 14, 36, 'the music', 18, INK, 'end', 700)
+    for i in range(14):
+        t = 0.1 + i * 0.28
+        g += f'<ellipse cx="{X(t):.0f}" cy="30" rx="7" ry="5" transform="rotate(-20 {X(t):.0f} 30)" fill="{ACC}"/><line x1="{X(t) + 6:.0f}" y1="29" x2="{X(t) + 6:.0f}" y2="8" stroke="{ACC}" stroke-width="1.6"/>'
+    g += T(W0 - 14, 96, 'EEG', 18, '#2F5F8A', 'end', 700)
+    pts = []
+    for i in range(0, 721, 2):
+        t = i / 720 * 4.0; ph = ((t - 0.1) % 0.28) / 0.28
+        v = 14 * math.exp(-((ph - 0.45) / 0.12) ** 2) - 6 * math.exp(-((ph - 0.25) / 0.08) ** 2) + 3 * math.sin(i * 0.9)
+        pts.append(f'{W0 + i},{92 - v:.1f}')
+    g += f'<polyline fill="none" stroke="#2F5F8A" stroke-width="2" points="{" ".join(pts)}"/>'
+    g += T(W1 + 16, 90, 'every few ms', 19, '#2F5F8A', 'start', 700) + T(W1 + 16, 112, 'one response per note', 16, '#2F5F8A', 'start')
+    g += T(W0 - 14, 156, 'fMRI', 18, '#8A6E99', 'end', 700)
+    g += f'<line x1="{W0}" y1="150" x2="{W1}" y2="150" stroke="#E4E0D9" stroke-width="2"/>'
+    for t in (0.0, 2.0, 4.0):
+        g += f'<rect x="{X(t) - 9:.0f}" y="141" width="18" height="18" rx="3" fill="#8A6E99"/>'
+    g += T(W1 + 16, 152, 'every 1 to 2 s', 19, '#8A6E99', 'start', 700) + T(W1 + 16, 174, 'seven notes in one picture', 16, '#8A6E99', 'start')
+    g += f'<line x1="{W0}" y1="182" x2="{W1}" y2="182" stroke="#8A8577"/>'
+    for t in range(5): g += f'<line x1="{X(t):.0f}" y1="178" x2="{X(t):.0f}" y2="186" stroke="#8A8577"/>' + T(X(t), 204, f'{t} s', 15, MUT, 'middle')
+    return f'<svg viewBox="40 0 1110 212" style="width:100%;max-width:1060px;height:auto;display:block;margin:0 auto">{g}</svg>'
+def _ef_card(img_, name, col, rows, used):
+    out = (f'<div style="flex:1;display:flex;gap:14px;background:#F4F1EC;border-top:4px solid {col};border-radius:8px;padding:10px 12px;text-align:left;font-family:et-book,Georgia,serif">'
+           f'<img src="figs/{img_}" alt="" style="width:130px;height:150px;object-fit:cover;border-radius:5px;margin:0;flex:0 0 130px">'
+           f'<div style="flex:1"><div style="font:700 22px et-book,Georgia,serif;color:{col}">{name}</div>')
+    for k, v in rows:
+        out += f'<div style="display:flex;gap:8px;font-size:16.5px;line-height:1.3;padding:2px 0"><span style="flex:0 0 66px;color:#5F5D50">{k}</span><span>{v}</span></div>'
+    return out + f'<div style="font-size:15.5px;color:{col};margin-top:5px;line-height:1.3"><b>In this talk:</b> {used}</div></div></div>'
+S.append(sec(2, 'EEG tells when, fMRI tells where: music needs the when',
+    _timeline()
+    + '<div class="fragment" data-fragment-index="1" style="display:flex;gap:18px;margin:8px 30px 0">'
+    + _ef_card('eeg_experiment.jpg', 'EEG', '#2F5F8A', [('time', 'milliseconds'), ('place', 'a few centimeters'), ('setting', 'quiet, wearable, cheap')], 'the odd chord, the live demo, real vs fake Bach')
+    + _ef_card('mri_scanner_patient.jpg', 'fMRI', '#8A6E99', [('time', '1 to 2 seconds'), ('place', 'millimeters, deep inside'), ('setting', 'loud scanner, lying still')], 'music decoded from scans, where pleasure lives')
+    + '</div>',
+    ref('EEG photo: Flexagoon, Wikimedia Commons, CC0', 'MRI photo: NIH Image Gallery, NIMH, public domain'),
+    'Before we move on from Read, why most of this talk uses EEG. Top: the music, a note about every 0.3 seconds. EEG gives a reading every few milliseconds, so every note gets its own response, you can see the bump after each note. fMRI takes one image every 1 to 2 seconds, so about seven notes blur into one picture. Click: the trade off. EEG is quiet, wearable and cheap, but only says roughly where, a few centimeters. fMRI says where to the millimeter, even deep structures like the reward system, but the scanner is loud and the listener lies still. In this talk EEG carried the odd chord, the live demo and the real versus fake Bach test. fMRI carried the decoded music and the pleasure regions. To set music note by note, we need the when, so EEG. The EEG trace is a schematic.'))
 # ---------- final order (his review 2026-12-01): exciting demos first, then why it matters, then the map ----------
 def _t(x):
     if 'class="title full"' in x[:200]: return '__cover__'
@@ -1254,7 +1295,7 @@ new.append(_setch(_find('From here to music as medicine'), 0))
 new.append(sec(2, 'Part 1. Read: can we hear the music in the brain?', _loopfig('read') + keybox('Few trials treat the music itself as a variable. Before we set it, can we even ' + kw('see') + ' it in the brain?', None, '.2em'), '',
     'The loop we will build over the talk, only one half lit for now. Left, the listener with EEG. The bottom arc: brain activity goes out, and a decoder on the right turns it back into music. That is Read. Top arc is dim, we come to it in Part 2. Start with the most famous example.'))
 new += [_find('Pink Floyd'), _find('From fMRI'), _find('The body reads music too'), _find('Research grade devices'),
-        _backups(_find('The brain is read as a graph'), _find('The brain keeps enough'), _find('Your auditory cortex'), _find('Decoded music sounds right'))]
+        _backups(_find('EEG tells when, fMRI tells where'), _find('The brain keeps enough'), _find('Your auditory cortex'), _find('Decoded music sounds right'))]
 new.append(sec(3, 'Part 2. Model: can a model predict what the brain expects?', _loopfig('model') + keybox('Read works, roughly. To ' + kw('set') + ' music for a brain, we first need to predict the brain from the music.', None, '.2em'), '',
     'Same picture, the other half lit. The top arc: music goes in, and a model of the listener predicts how the brain will answer, the dashed orange line against the measured blue one. That is Model. The thread of this part: the brain predicts the next note, a small graph of notes captures the prediction, music generators learn it, and we can watch it live. In Part 3 both halves light up and the loop closes.'))
 for t in ['We like music most when it plays', 'The simplest model of expectation', "Occam", 'A note transition graph', 'How far back does the listener',
@@ -1266,7 +1307,7 @@ new.append(sec(4, 'Part 3. Write: close the loop, the brain tunes the generator'
     ref('Vision, not yet done for music. Closest published loop: ' + a('Li et al., Sleep Medicine 2025', 'https://doi.org/10.1016/j.sleep.2025.106693') + ', a hand written rule from EEG to tempo and volume'),
     'Both halves lit, the loop closes. Left, the listener. Right, a music generator. Top, it plays a phrase. Bottom, the EEG response goes back. Click: read, is she surprised, bored or lost, the same grid as before. Reading the brain state fast and in an interpretable form is its own problem: our paper at this BIBM, KSNet, learns a Koopman operator that turns EEG into rhythms and predicts seizures from them, the same kind of readout a music loop would need, though not yet tested on music. Click: update, the gap between her response and the goal nudges the generator, not a hand written rule but its weights, watch the connections change. The card shows her response settling into the learning zone round by round. Click: repeat, both sides adapt, she learns the music, the model learns her. Every published loop so far uses a fixed rule from one EEG number to tempo or volume, a loop that learns which part of the music to change has not been done. The animation is a schematic, not data. The rest of this part shows the pieces we already have.'))
 new.append(_retitle(S[w0], 'Part 4. Write: vision and language', 'Vision and language'))
-rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('From a playlist to a dose', 'Steered along the brain', 'Our first generator aimed', 'Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A steady beat in music made', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
+rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('EEG tells when, fMRI', 'From a playlist to a dose', 'Steered along the brain', 'Our first generator aimed', 'Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A steady beat in music made', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
 pred = _find('Prediction: the more natural')
 for x in rest:
     if _t(x).startswith('Close the loop: the brain\'s response'):
