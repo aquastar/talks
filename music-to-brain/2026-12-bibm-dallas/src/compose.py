@@ -377,9 +377,56 @@ S.append(stack(pick('A note transition graph predicts the listening brain', 3), 
 old = OLDS
 kern = [t for t in old if title(t).startswith('Past about eight notes')][0]
 kern_svg = padvb(re.search(r'<svg class="fig".*?</svg>', kern, re.S).group(0)).replace('style="width:1000px"', 'style="width:900px;display:block;margin:6px auto 0"')
-S.append(sec(3, 'Past about eight notes, a better music model fits the brain worse', kern_svg,
-    ref('Redrawn after ' + a('Kern et al., eLife 2022', 'https://doi.org/10.7554/eLife.80935')),
-    'Kern and colleagues, eLife 2022: give a music model more and more context, it predicts the next note better and better, but its surprise fits the brain best at short context, under about ten notes, and worse after. The brain tracks short range expectations. Our own data agree: about four notes is enough.'))
+import math as _m
+_FE = 'E D♯ E D♯ E B D C A · C E A B · E G♯ B C · E E D♯ E D♯ E B D C'.split()
+def _kern():
+    C = [1, 2, 3, 5, 8, 12, 25, 50, 100, 200, 400]
+    brain = [0.35, 0.62, 0.78, 0.92, 1.0, 0.97, 0.9, 0.82, 0.74, 0.68, 0.66]
+    acc = [0.2, 0.45, 0.58, 0.68, 0.75, 0.8, 0.86, 0.9, 0.93, 0.95, 0.96]
+    X = lambda c: 60 + _m.log10(c) / _m.log10(400) * 560
+    Y = lambda v: 250 - v * 200
+    g = f'<line x1="60" y1="250" x2="630" y2="250" stroke="#8A8577"/>'
+    for c in (1, 8, 25, 100, 400): g += f'<line x1="{X(c):.0f}" y1="250" x2="{X(c):.0f}" y2="256" stroke="#8A8577"/>' + T(X(c), 274, str(c), 15, MUT, 'middle')
+    g += T(345, 298, 'notes of context the model may use', 16, MUT, 'middle')
+    g += f'<polyline fill="none" stroke="#5B7F95" stroke-width="3" points="{" ".join(f"{X(c):.1f},{Y(v):.1f}" for c, v in zip(C, acc))}"/>'
+    g += f'<polyline fill="none" stroke="{ACC}" stroke-width="3.5" points="{" ".join(f"{X(c):.1f},{Y(v):.1f}" for c, v in zip(C, brain))}"/>'
+    g += T(X(400) - 4, Y(0.96) - 12, 'the model guesses the next note better', 15, '#5B7F95', 'end', 600)
+    g += T(X(400) - 4, Y(0.66) + 24, 'but fits the brain worse', 15, ACC, 'end', 600)
+    g += T(X(8), Y(1.0) - 14, 'brain fit peaks', 15, ACC, 'middle', 600)
+    for c in (1, 8, 25):
+        i = C.index(c)
+        g += (f'<g class="kmark" data-win="{c}" style="opacity:{1 if c == 8 else 0};transition:opacity .3s">'
+              f'<line x1="{X(c):.0f}" y1="40" x2="{X(c):.0f}" y2="250" stroke="#1F1E1B" stroke-dasharray="4 4"/>'
+              f'<circle cx="{X(c):.0f}" cy="{Y(brain[i]):.0f}" r="7" fill="{ACC}" stroke="#fff" stroke-width="2"/>'
+              f'<circle cx="{X(c):.0f}" cy="{Y(acc[i]):.0f}" r="6" fill="#5B7F95" stroke="#fff" stroke-width="2"/></g>')
+    g += T(345, 306 + 14, 'redrawn after Kern et al. 2022, approximate, MEG and ECoG', 13, MUT, 'middle')
+    return f'<svg viewBox="30 20 620 310" style="width:600px;height:auto;display:block">{g}</svg>'
+def _chips():
+    out = ''; n = 0
+    idx = [i for i, t in enumerate(_FE) if t != '·']
+    last = idx[-1]
+    for i, t in enumerate(_FE):
+        if t == '·': out += '<span style="width:10px;display:inline-block"></span>'; continue
+        back = sum(1 for j in idx if i <= j <= last) - 1
+        out += (f'<span class="kchip" data-back="{back}" style="display:inline-block;min-width:30px;padding:3px 4px;margin:2px;border-radius:5px;background:#F1EDE7;'
+                f'font:600 17px et-book,Georgia,serif;color:#1F1E1B;text-align:center;transition:background .25s">{t}</span>')
+    out += '<span style="display:inline-block;min-width:34px;padding:3px 4px;margin:2px 2px 2px 8px;border-radius:5px;border:2px dashed #1F1E1B;font:700 17px et-book,Georgia,serif;text-align:center">?</span>'
+    return out
+_kbtn = lambda c, lab: (f'<button class="kwin" data-win="{c}" style="height:34px;padding:0 14px;margin-right:8px;border-radius:3px;border:2px solid #5F5D50;'
+                        f'background:{"#1F1E1B" if c == 8 else "#fff"};color:{"#fff" if c == 8 else "#5F5D50"};font:600 15px et-book,sans-serif;cursor:pointer">{lab}</button>')
+S.append(sec(3, 'How far back does the listener look? About eight notes',
+    '<div style="text-align:center;margin-top:2px">' + _chips() + '</div>'
+    + '<div style="text-align:center;font:15px et-book,Georgia,serif;color:#5F5D50;margin:2px 0 6px">Für Elise. The model sees the shaded notes and guesses the next one. Choose how far back it may look:</div>'
+    + '<div style="display:flex;gap:26px;align-items:flex-start;justify-content:center">'
+    + '<div><div style="margin:0 0 4px 30px">' + _kbtn(1, 'last note') + _kbtn(8, 'last 8 notes') + _kbtn(25, 'last 25 notes') + '</div>' + _kern() + '</div>'
+    + '<div class="fragment" data-fragment-index="1" style="flex:0 0 360px;background:#F4F1EC;border-radius:6px;padding:14px 16px;text-align:left;font-family:et-book,Georgia,serif;margin-top:40px">'
+      '<div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#C45200">our note graphs agree</div>'
+      '<div style="font-size:19px;line-height:1.35;margin-top:8px"><b>Style:</b> 1 or 2 notes of memory, each with its length, already name the tradition, 88.7%.</div>'
+      '<div style="font-size:19px;line-height:1.35;margin-top:10px"><b>Generation:</b> the longest memory sounds most typical, by copying.</div></div>'
+    + '</div>'
+    + keybox('Short memory, rich notes: true for the ' + kw('brain') + ', and for musical style.', 2, '.5em'),
+    ref(a('Kern et al., eLife 2022', 'https://doi.org/10.7554/eLife.80935') + ': brain fit peaks at short context though the model keeps improving', 'note graph results: Chen et al., in progress'),
+    'Start with the buttons. Last note: the model sees only one note, it guesses poorly, and its surprise tracks the brain poorly too. Last 8 notes: the brain fit peaks here. Last 25 notes: the model guesses the next note even better, the blue line keeps rising, but its surprise fits the brain worse, the orange line falls. Kern and colleagues, eLife 2022, with MEG and intracranial recordings: the listening brain runs on short range predictions, about the last eight notes, even though longer context would predict the music better. The curves are redrawn and approximate, not the paper data. Click: our own note graphs say the same thing for style. One or two notes of memory, with each note carrying its length, already name the tradition at 88.7 percent, and the model with the longest memory sounds most typical only because it copies whole passages from training, the backup slides under Occam show both. Click: short memory, rich notes. This matters for writing music for a brain: the dials that count are local, what the next few notes do.'))
 S.append(colk('MusicGen is a next token predictor for sound', 3))
 S.append(pick('A music generator is a language model, with a pitch graph inside', 3))
 S.append(pick('Do music generation models encode music theory?', 3))
@@ -916,7 +963,7 @@ new.append(_retitle(_find('Part 2. Read'), 'Part 2. Read', 'Part 1. Read'))
 new += [_find('Pink Floyd'), _find('From fMRI'), _find('The body reads music too'), _find('Research grade devices'),
         _backups(_find('The brain is read as a graph'), _find('The brain keeps enough'), _find('Your auditory cortex'), _find('Decoded music sounds right'))]
 new.append(_retitle(_find('Part 3. Model'), 'Part 3. Model: what does the listening brain expect?', 'Part 2. Model: can a model predict what the brain expects?'))
-for t in ['We like music most when it plays', 'The simplest model of expectation', "Occam", 'A note transition graph', 'Past about eight notes',
+for t in ['We like music most when it plays', 'The simplest model of expectation', "Occam", 'A note transition graph', 'How far back does the listener',
           '__wb__', 'Inside a music generator, music theory has a shape', "A music AI&#39;s layers" if any(_t(x).startswith("A music AI&#39;s") for x in S) else "A music AI's layers",
           'Predict the next word', 'Averaged over hundreds', '__eegdemo__', 'A brain readout learned on Bach']:
     new.append(_backups(_find(t), _find('Fold 88'), _find('Richer nodes'), _find('The longest memory')) if t == 'Occam' else _backups(_wb, _find('MusicGen is a next token')) if t == '__wb__' else _find(t))
@@ -1008,6 +1055,17 @@ Reveal.on('slidechanged',function(e){if(run){cancelAnimationFrame(run.raf);run=n
 </script>
 <style>.reveal .pzk.on{border-color:#1F1E1B !important}.reveal .pzk:hover{filter:brightness(1.04)}</style>
 """
+KJS = """<script>
+(function(){
+function setw(sec,w){sec.querySelectorAll('.kwin').forEach(function(b){var on=b.dataset.win==w;b.style.background=on?'#1F1E1B':'#fff';b.style.color=on?'#fff':'#5F5D50';});
+ sec.querySelectorAll('.kmark').forEach(function(g){g.style.opacity=g.dataset.win==w?'1':'0';});
+ sec.querySelectorAll('.kchip').forEach(function(c){c.style.background=(+c.dataset.back)<w?'#FAD2B4':'#F1EDE7';});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.kwin');if(!b)return;e.stopPropagation();setw(b.closest('section'),+b.dataset.win);},true);
+function init(){document.querySelectorAll('.kwin').length&&document.querySelectorAll('section').forEach(function(s){if(s.querySelector('.kwin'))setw(s,8);});}
+if(window.Reveal&&Reveal.isReady&&Reveal.isReady())init();else document.addEventListener('DOMContentLoaded',function(){setTimeout(init,500);});
+})();
+</script>
+"""
 FFJS = '''<script>
 (function(){function post(k){var s=Reveal.getCurrentSlide(),f=s&&s.querySelector('iframe.ffh');if(f&&f.contentWindow)f.contentWindow.postMessage({ffstep:k},'*');}
 function pos(e){return Array.prototype.indexOf.call(Reveal.getCurrentSlide().querySelectorAll('.ffstep'),e.fragment)+1;}
@@ -1015,7 +1073,7 @@ Reveal.on('fragmentshown',function(e){if(e.fragment.classList.contains('ffstep')
 Reveal.on('fragmenthidden',function(e){if(e.fragment.classList.contains('ffstep'))post(pos(e));});})();
 </script>
 '''
-tail = tail.replace('</body>', FFJS + ANIMJS + PZJS + '<script src="figs/wb3d-music.js?v=' + _ver('wb3d-music.js') + '"></script>\n</body>', 1)
+tail = tail.replace('</body>', FFJS + ANIMJS + PZJS + KJS + '<script src="figs/wb3d-music.js?v=' + _ver('wb3d-music.js') + '"></script>\n</body>', 1)
 tail = tail.replace("var CHN={'0':'Overview','1':'Part 1. Language','2':'Part 2. Music','3':'Part 3. Beyond','4':'Close'};", "var CHN={'0':'Opening','2':'Part 1. Read','3':'Part 2. Model','4':'Part 3. Write','5':'Close'};", 1)
 tail = tail.replace("Reveal.configure({keyboard:{27:function(){toggle();}", "window.toggleGrid=toggle;Reveal.configure({keyboard:{27:function(){toggle();}", 1)
 assert 'window.toggleGrid' in tail and "'5':'Close'" in tail
