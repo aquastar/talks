@@ -488,15 +488,15 @@
       var w = E.win[win], n = w.x[0].length, h = Math.max(1, Math.min(n - 1, Math.floor(head)));
       function xs(j) { return X0 + j / (n - 1) * (X1 - X0); }
       E.ch.forEach(function (ch, k) {
-        var yc = 22 + k * 42, v = w.x[k];
+        var sp = (H - 30) / 3, yc = 14 + k * sp, v = w.x[k];
         txt(g, ch, 62, yc + 4, 13, C.ink2, 'right');
-        function seg(a, b, col, lw) { g.beginPath(); g.strokeStyle = col; g.lineWidth = lw; for (var j = a; j <= b; j++) { var y = yc - Math.max(-150, Math.min(150, v[j])) * 0.12; if (j === a) g.moveTo(xs(j), y); else g.lineTo(xs(j), y); } g.stroke(); }
+        function seg(a, b, col, lw) { g.beginPath(); g.strokeStyle = col; g.lineWidth = lw; for (var j = a; j <= b; j++) { var y = yc - Math.max(-150, Math.min(150, v[j])) * sp * 0.0029; if (j === a) g.moveTo(xs(j), y); else g.lineTo(xs(j), y); } g.stroke(); }
         seg(h, n - 1, C.rule, 0.8); seg(0, h, C.ink2, 0.9);
-        dot(g, xs(h), yc - Math.max(-150, Math.min(150, v[h])) * 0.12, 3, C.acc);
+        dot(g, xs(h), yc - Math.max(-150, Math.min(150, v[h])) * sp * 0.0029, 3, C.acc);
       });
-      var tx = xs(h); line(g, tx, 6, tx, 128, C.acc, 1.5); txt(g, 't', tx + 4, 8, 14, C.accT, 'left', 400, true);
+      var tx = xs(h); line(g, tx, 4, tx, H - 22, C.acc, 1.5); txt(g, 't', tx + 4, 8, 14, C.accT, 'left', 400, true);
       var vals = [0, 1, 2].map(function (k) { return Math.round(w.x[k][h]).toString().replace('-', '−'); });
-      txt(g, 'x(t) = (' + vals.join(', ') + ') µV', X0, 152, 15, C.ink2);
+      txt(g, 'x(t) = (' + vals.join(', ') + ') µV', X0, H - 4, 13, C.axis);
     }
     function loop(ts) {
       if (!live) return;
@@ -557,7 +557,7 @@
     function order(l) { return [l.filter(function (z) { return Math.abs(z[1]) < 1e-6; })[0], l.filter(function (z) { return z[1] > 1e-6; })[0], l.filter(function (z) { return z[1] < -1e-6; })[0]]; }
     function pol(z) { return [Math.hypot(z[0], z[1]), Math.atan2(z[1], z[0])]; }
     var A = order(E.win.before.lam).map(pol), B = order(E.win.seizure.lam).map(pol);
-    var vx0 = 30, vx1 = 430, vy0 = 6, vy1 = H - 6, ox = (vx0 + vx1) / 2, oy = (vy0 + vy1) / 2;
+    var vx0 = 30, vx1 = 530, vy0 = 6, vy1 = H - 6, ox = (vx0 + vx1) / 2, oy = (vy0 + vy1) / 2;
     var FULL = { cr: 0, ci: 0, s: (vy1 - vy0) / 2.4 }, ZOOM = { cr: 0.83, ci: 0, s: (vx1 - vx0) / 0.40 };
     var view = { cr: 0, ci: 0, s: FULL.s }, goalV = FULL, mR = 0, gR = 0, mT = 0, gT = 0, shown = 0, goalShown = 0, step = -1;
     function P(z) { return [ox + (z[0] - view.cr) * view.s, oy - (z[1] - view.ci) * view.s]; }
@@ -590,22 +590,22 @@
         if (mR > 0.02) A.forEach(function (z, k) { var p = P(cart(z[0], z[1])); dot(g, p[0], p[1], 5, C.axis, shown); });
         A.forEach(function (z, k) {
           var w = cur(k), q = P(cart(w[0], w[1])), col = k ? (mR > 0.5 ? C.acc : C.slate) : C.ink2;
-          dot(g, q[0], q[1], 7, col, shown);
-          g.globalAlpha = shown; txt(g, NAMES[k], q[0] + (k ? 12 : -2), q[1] + (k === 2 ? 22 : k ? -10 : 26), 16, col, k ? 'left' : 'center', 600); g.globalAlpha = 1;
+          dot(g, q[0], q[1], 9, col, shown);
+          g.globalAlpha = shown; txt(g, NAMES[k], q[0] + (k ? 14 : -2), q[1] + (k === 2 ? 26 : k ? -12 : 30), 20, col, k ? 'left' : 'center', 600); g.globalAlpha = 1;
         });
       }
       g.restore();
       g.strokeStyle = C.rule; g.lineWidth = 1; g.strokeRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-      txt(g, view.s > 300 ? 'zoomed in near 1' : 'the unit circle', vx0 + 8, vy1 - 10, 13, C.ink2);
-      var tx = 480, y = 40;
-      txt(g, 'radius: persistence, closer to 1 = lasts longer', tx, y, 19, C.ink2);
-      txt(g, 'angle: frequency, larger = faster', tx, y + 34, 19, C.ink2);
+      txt(g, view.s > 300 ? 'zoomed in near 1' : 'the unit circle', vx0 + 8, vy1 - 10, 15, C.ink2);
+      var tx = 585, y = 40;
+      txt(g, 'radius: persistence, closer to 1 = lasts longer', tx, y, 20, C.ink2);
+      txt(g, 'angle: frequency, larger = faster', tx, y + 32, 20, C.ink2);
       if (step >= 2) {
         var la = Math.log(0.5) / Math.log(A[1][0]), lb = Math.log(0.5) / Math.log(B[1][0]), da = -Math.log(A[1][0]) * fs, db = -Math.log(B[1][0]) * fs;
-        txt(g, 'In the seizure', tx, y + 96, 19, C.accT, 'left', 600);
-        txt(g, '1. moves out: persistence ' + A[1][0].toFixed(2) + ' to ' + B[1][0].toFixed(2) + ', lasts ' + (lb / la).toFixed(1) + '× longer', tx, y + 130, 19, mR > 0.5 ? C.accT : C.ink2, 'left', 600);
+        txt(g, 'In the seizure', tx, y + 100, 24, C.accT, 'left', 600);
+        txt(g, '1. moves out: persistence ' + A[1][0].toFixed(2) + ' to ' + B[1][0].toFixed(2), tx, y + 144, 24, mR > 0.5 ? C.accT : C.ink2, 'left', 600); txt(g, 'the rhythm lasts ' + (lb / la).toFixed(1) + '× longer', tx + 24, y + 172, 18, C.ink2);
       }
-      if (step >= 3) txt(g, '2. turns: frequency ' + hz(A[1][1]).replace(' Hz', '') + ' to ' + hz(B[1][1]), tx, y + 164, 19, mT > 0.5 ? C.accT : C.ink2, 'left', 600);
+      if (step >= 3) txt(g, '2. turns: frequency ' + hz(A[1][1]).replace(' Hz', '') + ' to ' + hz(B[1][1]), tx, y + 222, 24, mT > 0.5 ? C.accT : C.ink2, 'left', 600);
     }
     function loop() {
       if (!live) return;

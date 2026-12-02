@@ -169,35 +169,34 @@ slide('Each eigenvalue of K is one rhythm | Its angle gives the frequency, its r
 
 # 5b. worked example on real EEG: 3 channels, a 3 by 3 K, 3 eigenvalues
 E3 = json.load(open(os.path.join(HERE, 'chb01_3ch.json')))
-g = T(0, 14, '1  Each time point is 3 numbers', 18, 600, INK) + T(430, 14, '2  Fit one 3 × 3 matrix K', 18, 600, INK) + T(790, 14, '3  Compute its 3 eigenvalues', 18, 600, INK)
+g = T(0, 4, '1  Each time point is 3 numbers', 15, 600, INK2) + T(440, 4, '2  Fit one 3 × 3 matrix K', 15, 600, INK2) + T(790, 4, '3  Compute its 3 eigenvalues', 15, 600, INK2)
 def row3(win, y0, label, col):
-    w = E3['win'][win]; out = T(0, y0 + 20, label, 16, 600, col)
-    out += arrow(392, y0 + 100, 420, y0 + 100)
-    out += TI(440, y0 + 44, 'x(t+1) ≈ K · x(t)', 19, INK)
-    mx0, mx1 = 470, 700
+    w = E3['win'][win]; out = T(0, y0 + 8, label, 14, 600, col)
+    out += arrow(396, y0 + 70, 424, y0 + 70)
+    out += TI(440, y0 + 22, 'x(t+1) ≈ K · x(t)', 16, INK2)
+    mx0, mx1 = 470, 680
     for bx, sgn in ((mx0, 1), (mx1, -1)):
-        out += L(bx, y0 + 60, bx, y0 + 156, INK, 1.5) + L(bx, y0 + 60, bx + 8 * sgn, y0 + 60, INK, 1.5) + L(bx, y0 + 156, bx + 8 * sgn, y0 + 156, INK, 1.5)
+        out += L(bx, y0 + 34, bx, y0 + 110, AXIS, 1.2) + L(bx, y0 + 34, bx + 7 * sgn, y0 + 34, AXIS, 1.2) + L(bx, y0 + 110, bx + 7 * sgn, y0 + 110, AXIS, 1.2)
     for i in range(3):
         for j in range(3):
-            out += T(mx0 + 42 + j * 74, y0 + 86 + i * 30, f"{w['K'][i][j]:.2f}".replace('-', '−'), 19, 400, INK, 'middle')
-    out += T(440, y0 + 180, 'least squares over all 255 pairs of steps', 14, 400, INK2)
-    out += arrow(712, y0 + 100, 770, y0 + 100)
-    lam = sorted(w['lam'], key=lambda z: (abs(z[1]) < 1e-6, -z[1]))  # pair first (upper, lower), then the real one
+            out += T(mx0 + 40 + j * 66, y0 + 56 + i * 24, f"{w['K'][i][j]:.2f}".replace('-', '−'), 15, 400, INK2, 'middle')
+    out += T(440, y0 + 128, 'least squares over all 255 pairs of steps', 13, 400, AXIS)
+    out += arrow(694, y0 + 70, 760, y0 + 70)
     def nm(n, size): return f'λ<tspan baseline-shift="sub" font-size="{round(size * 0.68, 1)}">{n}</tspan>'
     lam = [z for z in w['lam'] if abs(z[1]) < 1e-6] + [z for z in w['lam'] if z[1] > 1e-6] + [z for z in w['lam'] if z[1] < -1e-6]
     for k, (re_, im_) in enumerate(lam):
         r = math.hypot(re_, im_); f = abs(math.atan2(im_, re_)) * E3['fs'] / (2 * math.pi)
-        osc = abs(im_) > 1e-6; hot = osc and win == 'seizure'; col = ACC if hot else (SLATE if osc else INK2)
+        osc = abs(im_) > 1e-6; hot = osc and win == 'seizure'
         sign = '+' if im_ >= 0 else '−'
         val = f'{re_:.2f}' if not osc else f'{re_:.2f} {sign} {abs(im_):.2f}i'
-        yy = y0 + 62 + k * 44
-        out += T(800, yy, f'{nm(k + 1, 19)} = {val}', 19, 600 if hot else 400, ACC_T if hot else INK)
-        out += T(1000, yy, (f'{f:.1f} Hz, ' if osc else 'no rhythm, ') + f'persistence {r:.2f}', 15, 400, ACC_T if hot else INK2)
+        yy = y0 + 44 + k * 32
+        out += T(800, yy, f'{nm(k + 1, 17)} = {val}', 17, 600 if hot else 400, ACC_T if hot else INK2)
+        out += T(985, yy, (f'{f:.1f} Hz, ' if osc else 'no rhythm, ') + f'persistence {r:.2f}', 14, 400, ACC_T if hot else AXIS)
     return out
-g += '<g class="fragment fade-out" data-fragment-index="2">' + row3('before', 24, 'Before onset, 4 s of EEG', INK2) + '</g>'
-g += F(2, row3('seizure', 24, 'In the seizure, 4 s of EEG', ACC_T))
+g += '<g class="fragment fade-out" data-fragment-index="2">' + row3('before', 18, 'Before onset, 4 s of EEG', INK2) + '</g>'
+g += F(2, row3('seizure', 18, 'In the seizure, 4 s of EEG', ACC_T))
 slide('On real EEG: data, then K, then eigenvalues | 3 channels give a 3 × 3 matrix K, and K gives 3 eigenvalues', SVG(g), mark='The idea, worked',
-      html_=demo('trace3', 0, 52, 392, 162) + demo('move3', 0, 222, 1130, 248) + steps(4),
+      html_=demo('trace3', 0, 34, 392, 116) + demo('move3', 0, 158, 1130, 312) + steps(4),
       ref='CHB-MIT chb01 file 03, channels FP1-F7, FP2-F8, T8-P8, 1 to 25 Hz, 64 samples per second, DMD: K = X′ X⁺',
       notes=withbg('Let me make this concrete with real EEG. Take three channels and a four second window before the seizure. At every time point the three electrodes give three numbers, so the state is a vector of three numbers. Step two: find one three by three matrix K so that the next vector is approximately K times the current one, for all 255 pairs of neighboring time points. That is a least squares fit, and it is exactly what DMD does. Step three: a three by three matrix has three eigenvalues, lambda one, two and three. Click. Here they are on the unit circle. All three sit just inside, close to one. As before, the radius gives the persistence and the angle gives the frequency. Click. Let me zoom in near one. Lambda one sits on the axis: a real number, no oscillation, a slow drift. Lambda two and three are mirror images, one above and one below: together they are one rhythm, at about 0.6 hertz, with persistence 0.74, so it dies out fast. Click. Now the same recipe on four seconds inside the seizure. The numbers on top change, and on the circle two things happen. First, lambda two and three move outward: persistence goes up from 0.74 to 0.92, so the rhythm lasts about three and a half times longer before it dies out. Click. Second, they turn, the shaded wedge: the frequency goes up from 0.6 to 1.0 hertz. In the seizure, one rhythm takes over, keeps going, and speeds up a little. Lambda one barely moves.', BG5b))
 
