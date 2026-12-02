@@ -829,16 +829,16 @@ def _ladder():
               + f'<line x1="{x + 94}" y1="{y + 133}" x2="{x + 94}" y2="392" stroke="{ACC}" stroke-width="4"/>'
               + f'<path d="M{x + 82},384 L{x + 94},398 L{x + 106},384 z" fill="{ACC}"/></g>')
     return f'<svg viewBox="0 110 1024 290" style="width:900px;max-width:100%;height:auto;display:block;margin:0 auto">{g}</svg>'
-_det = [('Brain scan, 2011', 'PET while people heard their favorite music: dopamine rose in the striatum, in one part while they waited for the best moment, in another at the moment itself.', 'pet_scanner.jpg'),
-        ('Opioid scan, 2025', 'The first PET of the brain\'s opioid receptors during pleasurable music: the more chills a person had, the stronger the opioid signal in the reward hub.', 'pet_brain.jpg'),
-        ('Drug, both ways, 2019', '27 people, three sessions: a pill that raises dopamine, one that blocks it, or a placebo. Raising it made the music more pleasurable and people paid more for it. Blocking it lowered both.', 'pills_drug.jpg'),
-        ('Brain stimulation, 2018', 'Magnetic pulses over the left prefrontal cortex. One kind raised pleasure, skin conductance and the money paid for music. The other kind lowered all three.', 'tms_coil.jpg'),
-        ('Opioid blocker, 2017', 'Naltrexone, the drug that blocks opioids, in a double blind crossover: emotional responses to music became weaker, for happy and for sad music.', 'naltrexone.jpg')]
+_det = [('Brain scan, 2011', ['PET while people heard their favorite music', 'Dopamine rose before the best moment', 'and peaked at the moment itself'], 'pet_scanner.jpg'),
+        ('Opioid scan, 2025', ['First PET of opioid receptors during music', 'More chills, stronger opioid signal'], 'pet_brain.jpg'),
+        ('Drug, both ways, 2019', ['27 people, pill or placebo, three sessions', 'Dopamine up: more pleasure, paid more', 'Dopamine blocked: both went down'], 'pills_drug.jpg'),
+        ('Brain stimulation, 2018', ['Magnetic pulses over the left frontal lobe', 'One kind: pleasure and money up', 'The other kind: both down'], 'tms_coil.jpg'),
+        ('Opioid blocker, 2017', ['Naltrexone blocks opioids, double blind', 'Emotional response to music got weaker', 'Happy and sad music alike'], 'naltrexone.jpg')]
 _detail = '<div style="position:relative;height:150px;margin:2px 60px 0">' + ''.join(
     f'<div class="fragment {"fade-in-then-out" if k < 4 else "fade-in"}" data-fragment-index="{k + 1}" style="position:absolute;inset:0;display:flex;gap:16px;background:#FDEFE3;border-top:5px solid #F76902;border-radius:3px;padding:10px 14px;text-align:left">'
     + (f'<img src="figs/{im}" alt="" style="width:200px;height:126px;object-fit:cover;border-radius:3px;flex:0 0 200px;margin:0">' if os.path.exists(os.path.join(DECK, 'figs', im)) else '') +
     f'<div><div style="font:600 15px Fira Sans,sans-serif;letter-spacing:.04em;color:#C45200;text-transform:uppercase">{h}</div>'
-    f'<div style="font-family:et-book,Georgia,serif;font-size:21px;line-height:1.3;color:#1F1E1B;margin-top:4px">{d}</div></div></div>' for k, (h, d, im) in enumerate(_det)) + '</div>'
+    + '<ul style="margin:6px 0 0;padding:0;list-style:none">' + ''.join(f'<li style="font-family:et-book,Georgia,serif;font-size:21px;line-height:1.35;color:#1F1E1B;padding-left:18px;position:relative"><span style="position:absolute;left:0;top:11px;width:7px;height:7px;border-radius:50%;background:#F76902"></span>{x}</li>' for x in d) + '</ul></div></div>' for k, (h, d, im) in enumerate(_det)) + '</div>'
 S.append(sec(0, 'Musical pleasure has a volume knob, and we know three of its wires',
     _ladder() + _detail,
     ref(a('Salimpoor 2011', 'https://doi.org/10.1038/nn.2726'), a('Ferreri 2019', 'https://doi.org/10.1073/pnas.1811878116') + ': dopamine drugs move musical pleasure both ways', a('Mas-Herrero 2018', 'https://doi.org/10.1038/s41562-017-0241-z'), a('Mallik 2017', 'https://doi.org/10.1038/srep41952'), a('Putkinen 2025', 'https://doi.org/10.1007/s00259-025-07232-z')),
