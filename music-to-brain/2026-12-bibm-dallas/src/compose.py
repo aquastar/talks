@@ -196,55 +196,64 @@ def landmark(ch, step, h, question, notes):
 S = []
 def cover_art():
     import math, random
-    def bez(t, P):
-        (x0, y0), (x1, y1), (x2, y2), (x3, y3) = P
-        u = 1 - t
-        return (u**3*x0 + 3*u*u*t*x1 + 3*u*t*t*x2 + t**3*x3, u**3*y0 + 3*u*u*t*y1 + 3*u*t*t*y2 + t**3*y3)
-    P = [(0, 360), (150, 370), (260, 270), (372, 268)]
-    g = f'<g transform="translate(190,70) scale(.40)">{BRAIN}</g>'
+    random.seed(11)
+    BL = '#2F5F8A'
+    W, H = 760, 470
+    g = '<defs>'
+    g += '<linearGradient id="cvfade" x1="0" x2="1"><stop offset="0" stop-color="#FBFAF7" stop-opacity="1"/><stop offset=".18" stop-color="#FBFAF7" stop-opacity="0"/></linearGradient>'
+    g += '<clipPath id="cveeg"><rect x="608" y="70" width="137" height="250"/></clipPath>'
+    # the staff curves from the lower left into the auditory cortex
+    P = 'M -10,420 C 120,430 220,360 330,318'
     for k in range(5):
-        dy = (k - 2) * 10
-        pts = [bez(t / 60, P) for t in range(61)]
-        d = 'M' + ' L'.join(f'{x:.1f},{y + dy:.1f}' for x, y in pts)
-        g += f'<path d="{d}" fill="none" stroke="#ACA39A" stroke-width="1.4" stroke-opacity="{.9 - k * .05:.2f}"/>'
-    g += '<text x="4" y="372" font-size="62" fill="#5F5D50" font-family="serif">&#119070;</text>'
-    pos = [0, 0, 1, 2, 2, 1, 0, -1, -2, -2, -1, 0, 0, -1, -1]
-    for n, ps in enumerate(pos):
-        t = .14 + n * .056
-        x, y = bez(t, P)
-        y += 20 - ps * 5
-        op = max(.35, 1 - n * .045)
-        col = '#F76902' if n == len(pos) - 1 else '#1F1E1B'
-        g += f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="7" ry="5" transform="rotate(-22 {x:.1f} {y:.1f})" fill="{col}" fill-opacity="{op:.2f}"/>'
-        g += f'<line x1="{x + 6.3:.1f}" y1="{y - 1:.1f}" x2="{x + 6.3:.1f}" y2="{y - 34:.1f}" stroke="{col}" stroke-opacity="{op:.2f}" stroke-width="1.6"/>'
-        if ps <= -2:
-            g += f'<line x1="{x - 11:.1f}" y1="{y:.1f}" x2="{x + 11:.1f}" y2="{y:.1f}" stroke="#ACA39A" stroke-width="1.4"/>'
-        # playback highlight, one note every 0.5 s, loop of len(pos) * 0.5 s
-        L = len(pos) * 0.5; t0 = n * 0.5 / L; t1 = min(1, (n * 0.5 + 0.18) / L); t2 = min(1, (n * 0.5 + 0.6) / L)
-        kt = '0;' + (f'{t0:.4f};' if t0 > 0 else '') + f'{t1:.4f};{t2:.4f};1'
-        vals = '0;' + ('0;' if t0 > 0 else '') + '1;0;0'
-        g += (f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="12" ry="9" transform="rotate(-22 {x:.1f} {y:.1f})" fill="#F76902" opacity="0">'
-              f'<animate attributeName="opacity" values="{vals}" keyTimes="{kt}" dur="{L}s" repeatCount="indefinite"/></ellipse>')
-    g += ('<circle cx="350" cy="250" r="26" fill="#F76902" opacity="0">'
-          '<animate attributeName="opacity" values="0;.35;0" keyTimes="0;.3;1" dur="0.5s" repeatCount="indefinite"/></circle>')
-    random.seed(7)
-    per = 40
-    noise = [random.uniform(-3.5, 3.5) for _ in range(per // 2)]
-    pts = []
-    for i in range(0, 140 + 2 * per, 2):
-        ph = i % per
-        bump = -16 * math.exp(-((ph - 12) / 4) ** 2) + 9 * math.exp(-((ph - 22) / 5) ** 2)
-        pts.append(f'{420 + i:.1f},{70 + bump + noise[(ph // 2) % len(noise)]:.1f}')
-    g += ('<defs><clipPath id="eegclip"><rect x="420" y="30" width="140" height="80"/></clipPath></defs>'
-          f'<g clip-path="url(#eegclip)"><g><polyline points="{" ".join(pts)}" fill="none" stroke="#4C5B66" stroke-width="1.8"/>'
-          f'<animateTransform attributeName="transform" type="translate" from="0 0" to="-{per} 0" dur="0.5s" repeatCount="indefinite"/></g></g>'
-          '<text x="560" y="122" font-size="13" fill="#5F5D50" text-anchor="end" font-family="et-book,Georgia,serif">EEG</text>')
-    g += '<path d="M392,120 C400,100 410,88 420,72" fill="none" stroke="#4C5B66" stroke-width="1.4" stroke-dasharray="3 4"/>'
-    return svgfig(570, 420, g, 520)
+        dy = (k - 2) * 9
+        g += f'<path id="cvst{k}" d="M -10,{420 + dy} C 110,{430 + dy} 200,{350 + dy} 292,{300 + dy}" fill="none" stroke="#B9B4AA" stroke-width="1.3"/>'
+    g += '</defs>'
+    for k in range(5):
+        g += f'<use href="#cvst{k}"/>'
+    g += '<text x="2" y="440" font-size="58" fill="#5F5D50" font-family="FreeSerif,Apple Symbols,serif">\U0001D11E</text>'
+    # brain
+    g += f'<g transform="translate(150,52) scale(.42)">{BRAIN}</g>'
+    # notes travelling along the staff into the brain, one every 0.5 s
+    lines = [0, 1, 2, 3, 4, 2, 1, 3]
+    for i, ln in enumerate(lines):
+        col = '#F76902' if i in (3, 7) else '#1F1E1B'
+        g += (f'<g opacity="0"><ellipse cx="0" cy="0" rx="7.5" ry="5.5" transform="rotate(-22)" fill="{col}"/>'
+              f'<line x1="6.5" y1="-1" x2="6.5" y2="-30" stroke="{col}" stroke-width="1.8"/>'
+              f'<animateMotion dur="4s" begin="{i * 0.5}s" repeatCount="indefinite" rotate="0"><mpath href="#cvst{ln}"/></animateMotion>'
+              f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.85;1" dur="4s" begin="{i * 0.5}s" repeatCount="indefinite"/></g>')
+    # arrival: ripples in the auditory cortex
+    for k in range(2):
+        g += (f'<circle cx="300" cy="292" r="6" fill="none" stroke="#F76902" stroke-width="2.5" opacity="0">'
+              f'<animate attributeName="r" values="6;46" dur="1s" begin="{k * 0.5}s" repeatCount="indefinite"/>'
+              f'<animate attributeName="opacity" values=".9;0" dur="1s" begin="{k * 0.5}s" repeatCount="indefinite"/></circle>')
+    g += '<circle cx="300" cy="292" r="7" fill="#F76902"><animate attributeName="r" values="6;10;6" dur="0.5s" repeatCount="indefinite"/></circle>'
+    # signal leaves the brain to an EEG panel
+    g += f'<path d="M 330,110 C 420,60 520,70 576,92" fill="none" stroke="{BL}" stroke-width="1.6" stroke-dasharray="4 5"><animate attributeName="stroke-dashoffset" values="18;0" dur="0.6s" repeatCount="indefinite"/></path>'
+    g += f'<rect x="580" y="70" width="165" height="250" rx="10" fill="#fff" stroke="#E4E0D9"/>'
+    per = 38
+    chans = [('Fz', 1.0, 0.0), ('FCz', 1.25, 0.06), ('Cz', 0.9, 0.12), ('Pz', 0.55, 0.2), ('Oz', 0.3, 0.3)]
+    g += '<g clip-path="url(#cveeg)">'
+    for c, (name, amp, lag) in enumerate(chans):
+        y0 = 105 + c * 46
+        noise = [random.uniform(-2.5, 2.5) for _ in range(per // 2)]
+        pts = []
+        for i in range(0, 190 + 2 * per, 2):
+            ph = ((i % per) / per - lag) % 1
+            v = amp * (13 * math.exp(-((ph - 0.35) / 0.08) ** 2) - 6 * math.exp(-((ph - 0.2) / 0.06) ** 2)) + noise[(i % per) // 2]
+            pts.append(f'{612 + i},{y0 - v:.1f}')
+        col = '#F76902' if name == 'FCz' else BL
+        g += (f'<g><polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="{2 if name == "FCz" else 1.5}"/>'
+              f'<animateTransform attributeName="transform" type="translate" from="0 0" to="-{per} 0" dur="0.5s" repeatCount="indefinite"/></g>')
+    g += '</g>'
+    for c, (name, amp, lag) in enumerate(chans):
+        g += f'<text x="586" y="{109 + c * 46}" font-size="12" fill="{"#C45200" if name == "FCz" else "#8A8577"}" text-anchor="start" font-family="Fira Sans,sans-serif" font-weight="600">{name}</text>'
+    g += '<text x="662" y="342" font-size="14" fill="#5F5D50" text-anchor="middle" font-family="et-book,Georgia,serif">EEG, one response per note</text>'
+    g += f'<rect x="-10" y="0" width="{W}" height="{H}" fill="url(#cvfade)" pointer-events="none"/>'
+    return f'<svg viewBox="-10 0 {W} {H}" style="width:100%;height:auto;display:block" aria-label="Notes flow along a staff into the brain, and EEG responds to each note">{g}</svg>'
 
 S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBFAF7">
-  <div style="display:flex;align-items:center;gap:20px;margin:60px 40px 0 60px">
-  <div style="flex:1 1 auto;text-align:left">
+  <div style="position:relative;height:600px;margin:30px 0 0 40px">
+  <div style="position:absolute;left:0;top:60px;width:500px;text-align:left;z-index:2">
     <img src="figs/rit_logo_full.svg" alt="Rochester Institute of Technology" style="height:44px;display:block;margin:0 0 40px">
     <p style="font:600 15px Fira Sans,sans-serif;letter-spacing:.1em;color:{MUT};text-transform:uppercase;margin:0;white-space:nowrap">Keynote · AI4BioSig Workshop · IEEE BIBM 2026 · Dallas</p>
     <h1 style="font-family:et-book,Georgia,serif;font-weight:400;font-size:74px;line-height:1.05;color:{INK};margin:22px 0 0;text-transform:none;white-space:nowrap">The Music That<br>Plays the <span style="color:#F76902">Brain</span></h1>
@@ -252,9 +261,9 @@ S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBF
     <p style="font-family:et-book,Georgia,serif;font-size:26px;color:{INK};margin:0">Zhiqian Chen</p>
     <p style="font-family:et-book,Georgia,serif;font-size:20px;color:{MUT};margin:4px 0 0">Department of Computer Science<br>Golisano College of Computing and Information Sciences</p>
   </div>
-  <div style="flex:0 0 520px">{cover_art()}</div>
+  <div style="position:absolute;left:430px;right:-70px;top:20px;z-index:1">{cover_art()}</div>
   </div>
-  <aside class="notes">Open with sound, not with me. Go straight to the next slide. Cover art: the opening of Ode to Joy flows on a staff into the brain, and a brain signal comes out. Brain drawing: Gray, Anatomy of the Human Body, public domain, recolored.</aside>
+  <aside class="notes">Open with sound, not with me. Go straight to the next slide. Cover art, animated: notes travel along a staff into the hearing part of the brain, each arrival sends a ripple, and five EEG channels respond once per note, strongest at FCz, the spot from the Bach slide. Brain drawing: Gray, Anatomy of the Human Body, public domain, recolored.</aside>
 </section>''')
 
 S.append(sec(0, 'People with advanced dementia still sing the hymns of their youth',
