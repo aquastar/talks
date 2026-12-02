@@ -3,56 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Talks, Zhiqian Chen</title>
+<title>Talks | Zhiqian Chen</title>
 <style>
 @font-face{font-family:"et-book";src:url("graph-inside/2026-11-19-cs-colloquium/figs/fonts/etbook-roman-lf.woff") format("woff");font-weight:400}
 @font-face{font-family:"et-book";src:url("graph-inside/2026-11-19-cs-colloquium/figs/fonts/etbook-bold-lf.woff") format("woff");font-weight:700}
 @font-face{font-family:"et-book";src:url("graph-inside/2026-11-19-cs-colloquium/figs/fonts/etbook-italic.woff") format("woff");font-style:italic}
-:root{--bg:#FBFAF7;--ink:#1F1E1B;--ink2:#5F5D50;--rule:#D7D2CB;--accent:#C45200}
-@media (prefers-color-scheme: dark){:root{--bg:#1A1917;--ink:#EDEBE6;--ink2:#ACA39A;--rule:#3A3833;--accent:#F28A3C}}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 20px/1.5 "et-book",Georgia,serif}
-main{max-width:760px;margin:0 auto;padding:64px 16px}
-h1{font-weight:400;font-size:40px;margin:0 0 8px}
-p.sub{color:var(--ink2);margin:0 0 48px}
-ol{list-style:none;padding:0;margin:0 0 40px}
-h2{font-weight:400;font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin:0 0 4px}
-h2 a{color:var(--ink2)}
-li{padding:24px 0;border-top:1px solid var(--rule)}
-a{color:var(--ink);text-decoration:none}
-a:hover .t{color:var(--accent)}
-.t{font-size:25px;display:block}
-.m{color:var(--ink2);font-size:17px}
+:root{--accent:#C45200;--ink:#16202B;--muted:#4E5C6A;--line:#DCE5EE;--pill:#EAF0F6;--bg:#F7F9FC}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:et-book,Palatino,"Palatino Linotype",Georgia,serif;font-size:19.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.container{max-width:min(95vw,1600px);margin:0 auto;padding:20px 16px;box-sizing:border-box}
+.hero{margin:10px 0 18px}
+.hero h1{font-size:2rem;font-weight:400;margin:0 0 8px}
+.hero p{margin:0;color:var(--muted);max-width:780px}
+.hero a{color:#A84600}
+.talks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:1240px}
+.talk{display:grid;grid-template-columns:72px minmax(0,1fr) 220px;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.talk-year{font-size:.78rem;color:var(--muted);padding-top:2px}
+.talk-title{font-size:.9rem;font-weight:600;line-height:1.35}
+.talk-title a{color:var(--ink);text-decoration:none}
+.talk-title a:hover{color:#A84600}
+.talk-kind{font-weight:400;font-size:.66rem;color:var(--muted);border:1px solid #C9D4DF;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.talk-kind.draft{color:#A84600;border-color:#F2C29B;background:#FDF1E7}
+.talk-events{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
+.talk-event{font-size:.78rem;color:#2E3A47;padding:1px 8px;border-radius:999px;background:var(--pill);line-height:1.4}
+.talk-event a{color:inherit;text-decoration:none}
+.talk-event a:hover{text-decoration:underline}
+.talk-desc{font-size:.82rem;color:#2E3A47;margin-top:4px;line-height:1.55}
+.talk-thumb a{display:block;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#fff;aspect-ratio:16/9}
+.talk-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s}
+.talk-thumb a:hover img{transform:scale(1.03)}
+footer{color:var(--muted);font-size:.78rem;margin:28px 0 10px}
+@media(max-width:700px){.talk{grid-template-columns:1fr;gap:4px}.talk-thumb{max-width:300px;margin-top:6px}}
 </style>
 </head>
 <body>
-<main>
+<main class="container">
+<section class="hero">
 <h1>Talks</h1>
-<p class="sub">Zhiqian Chen, Department of Computer Science, Rochester Institute of Technology</p>
-<section>
-<h2><a href="koopman-seizure/">Koopman and seizures</a></h2>
-<ol>
-<li><a href="koopman-seizure/2026-12-02-bibm-dallas/"><span class="t">KSNet: Koopman Spectral Representations for EEG Seizure Prediction</span><span class="m">Paper talk, IEEE BIBM 2026, Dallas, December 2 2026 (draft)</span></a></li>
-</ol>
+<p>Every slide deck, including drafts of upcoming talks. Selected talks and tutorials, with abstracts, are on <a href="https://zhiqian.ai/talks">zhiqian.ai/talks</a>.</p>
 </section>
-<section>
-<h2><a href="music-to-brain/">Music and the brain</a></h2>
-<ol>
-<li><a href="music-to-brain/2026-12-bibm-dallas/"><span class="t">The Music That Plays the Brain</span><span class="m">Keynote, AI4BioSig Workshop at IEEE BIBM 2026, Dallas, December 2026 (upcoming, draft built from the CS colloquium)</span></a></li>
+<ol class="talks">
+<li class="talk">
+<div class="talk-year">2026</div>
+<div class="talk-body">
+<div class="talk-title"><a href="music-to-brain/2026-12-bibm-dallas/">The Music That Plays the Brain</a> <span class="talk-kind">Keynote</span> <span class="talk-kind draft">draft</span></div>
+<div class="talk-events"><span class="talk-event"><a href="music-to-brain/2026-12-bibm-dallas/">AI4BioSig Workshop, IEEE BIBM 2026 · Dec 2026 · Dallas, TX · upcoming</a></span></div>
+<div class="talk-desc">Reading music from the brain, modeling what the listening brain expects, and setting the music for one listener.</div>
+</div>
+<div class="talk-thumb"><a href="music-to-brain/2026-12-bibm-dallas/" aria-label="Open the slides for The Music That Plays the Brain"><img src="_thumbs/music.jpg" alt="Title slide of The Music That Plays the Brain" loading="lazy" width="640" height="360"></a></div>
+</li>
+<li class="talk">
+<div class="talk-year">2026</div>
+<div class="talk-body">
+<div class="talk-title"><a href="koopman-seizure/2026-12-02-bibm-dallas/">KSNet: Learning Interpretable Koopman Spectral Representations for EEG Seizure Prediction</a> <span class="talk-kind">Paper talk</span></div>
+<div class="talk-events"><span class="talk-event"><a href="koopman-seizure/2026-12-02-bibm-dallas/">IEEE BIBM 2026 · Dec 2, 2026 · Dallas, TX · upcoming</a></span></div>
+<div class="talk-desc">With Siji Chen, Yanshen Sun and Chang-Tien Lu. A learned Koopman operator turns EEG into rhythms that can be read before a seizure.</div>
+</div>
+<div class="talk-thumb"><a href="koopman-seizure/2026-12-02-bibm-dallas/" aria-label="Open the slides for KSNet"><img src="_thumbs/koopman.jpg" alt="Title slide of KSNet" loading="lazy" width="640" height="360"></a></div>
+</li>
+<li class="talk">
+<div class="talk-year">2026</div>
+<div class="talk-body">
+<div class="talk-title"><a href="graph-inside/2026-11-19-cs-colloquium/">Is There a Graph Inside Generative Models? Evidence from Language and Music</a> <span class="talk-kind">Talk</span></div>
+<div class="talk-events"><span class="talk-event"><a href="graph-inside/2026-11-19-cs-colloquium/">CS Department Colloquium · Nov 19, 2026 · Rochester Institute of Technology, Rochester, NY</a></span></div>
+<div class="talk-desc">Reading what a model knows as a graph shows what steering vectors miss, in language and music.</div>
+</div>
+<div class="talk-thumb"><a href="graph-inside/2026-11-19-cs-colloquium/" aria-label="Open the slides for Is There a Graph Inside Generative Models?"><img src="_thumbs/colloquium.jpg" alt="Title slide of Is There a Graph Inside Generative Models?" loading="lazy" width="640" height="360"></a></div>
+</li>
+<li class="talk">
+<div class="talk-year">2026</div>
+<div class="talk-body">
+<div class="talk-title"><a href="ai-literacy/2026-11-03-faculty-meeting/">AI Literacy Tutorial</a> <span class="talk-kind">Tutorial</span></div>
+<div class="talk-events"><span class="talk-event"><a href="ai-literacy/2026-11-03-faculty-meeting/">CS Faculty Meeting · Nov 3, 2026 · Rochester Institute of Technology, Rochester, NY</a></span></div>
+<div class="talk-desc">For CS faculty, from the AI Integration Committee.</div>
+</div>
+<div class="talk-thumb"><a href="ai-literacy/2026-11-03-faculty-meeting/" aria-label="Open the slides for AI Literacy Tutorial"><img src="_thumbs/ailit.jpg" alt="Title slide of AI Literacy Tutorial" loading="lazy" width="640" height="360"></a></div>
+</li>
+<li class="talk">
+<div class="talk-year">2026</div>
+<div class="talk-body">
+<div class="talk-title"><a href="graph-inside/2026-10-02-gccis-phd/">From Networks to Neural Networks: What Internal Structure Tells Us About Generative Models</a> <span class="talk-kind">Talk</span></div>
+<div class="talk-events"><span class="talk-event"><a href="graph-inside/2026-10-02-gccis-phd/">GCCIS PhD Colloquium Series · Oct 2, 2026 · Rochester Institute of Technology, Rochester, NY</a></span></div>
+<div class="talk-desc">How trained models get changed after release, and why exams miss what breaks inside.</div>
+</div>
+<div class="talk-thumb"><a href="graph-inside/2026-10-02-gccis-phd/" aria-label="Open the slides for From Networks to Neural Networks"><img src="_thumbs/gccis.jpg" alt="Title slide of From Networks to Neural Networks" loading="lazy" width="640" height="360"></a></div>
+</li>
 </ol>
-</section>
-<section>
-<h2><a href="graph-inside/">Is there a graph inside generative models?</a></h2>
-<ol>
-<li><a href="graph-inside/2026-11-19-cs-colloquium/"><span class="t">Is There a Graph Inside Generative Models? Evidence from Language and Music</span><span class="m">RIT CS Department Colloquium, November 19, 2026</span></a></li>
-<li><a href="graph-inside/2026-10-02-gccis-phd/"><span class="t">From Networks to Neural Networks</span><span class="m">RIT GCCIS PhD Colloquium Series, October 2, 2026</span></a></li>
-</ol>
-</section>
-<section>
-<h2><a href="ai-literacy/">AI literacy</a></h2>
-<ol>
-<li><a href="ai-literacy/2026-11-03-faculty-meeting/"><span class="t">AI Literacy for CS Faculty</span><span class="m">RIT CS faculty meeting, November 3, 2026</span></a></li>
-</ol>
-</section>
+<footer>&copy; 2026 Zhiqian Chen</footer>
 </main>
 </body>
 </html>
