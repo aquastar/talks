@@ -535,22 +535,33 @@ def _registry():
         g += f'<rect x="{x}" y="{280 - h:.0f}" width="46" height="{h:.0f}" fill="{SLATE}"/>' + T(x + 23, 272 - h, str(n_), 16, INK, 'middle') + T(x + 23, 304, str(y_), 16, MUT, 'middle')
     g += T(40, 340, 'music intervention studies registered, by start year', 17, MUT)
     return svgfig(600, 360, g, 600)
-_ing = [('Tempo, 72 beats per minute', 'paces walking'), ('Predictability, order 2 melody', 'easy to follow'),
-        ('Surprise, 1 unexpected note per phrase', 'a pleasure peak'), ('Timbre, piano and voice', 'familiar sound'), ('Loudness, 60 dB', 'comfortable')]
-_facts = ('<div class="fragment" data-fragment-index="1" style="position:absolute;right:40px;top:118px;width:500px;z-index:6;background:#fff;border:3px solid #111;padding:10px 16px 12px;'
-          'font-family:Helvetica,Arial,sans-serif;color:#111;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.18)">'
-          '<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 0 48 64" width="40" height="54" style="display:block;flex:0 0 40px"><rect x="10" y="2" width="28" height="10" rx="2" fill="#F76902"/><rect x="13" y="12" width="22" height="5" fill="#C45200"/><rect x="6" y="17" width="36" height="44" rx="6" fill="#fff" stroke="#111" stroke-width="3"/><rect x="10" y="26" width="28" height="26" rx="2" fill="#FDEFE3"/><ellipse cx="20" cy="45" rx="5" ry="3.8" fill="#111" transform="rotate(-20 20 45)"/><rect x="23.6" y="29" width="2.6" height="16" fill="#111"/><path d="M26.2,29 C30,31 33,32 31,37 C31,34 29,33 26.2,33 Z" fill="#111"/></svg><div style="font-size:34px;font-weight:800;letter-spacing:-.01em">Music Facts</div></div>'
-          '<div style="font-size:13px;font-style:italic;color:#C45200">imagined, the goal</div></div>'
-          '<div style="border-top:8px solid #111;margin:4px 0 4px"></div>'
-          '<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700"><span>Active ingredients (per 20 minute session)</span><span>Purpose</span></div>'
-          '<div style="border-top:1px solid #111;margin:3px 0 2px"></div>'
-          + ''.join(f'<div style="display:flex;font-size:15.5px;line-height:1.55"><span style="white-space:nowrap">{a_}</span><span style="flex:1;border-bottom:1.5px dotted #888;margin:0 6px 6px"></span><span style="white-space:nowrap">{b_}</span></div>' for a_, b_ in _ing)
-          + '<div style="border-top:4px solid #111;margin:6px 0 4px"></div>'
-          '<div style="font-size:15px;line-height:1.4"><b>Uses</b> one listener, one goal: walking, mood, sleep</div>'
-          '<div style="border-top:1px solid #111;margin:4px 0"></div>'
-          '<div style="font-size:15px;line-height:1.4"><b>Directions</b> 20 minutes a day. Adjust each ingredient weekly from the listener\'s brain and heart response.</div>'
-          '<div style="border-top:1px solid #111;margin:4px 0"></div>'
-          '<div style="font-size:15px;line-height:1.4"><b>Monitoring</b> EEG and heart rate at every session</div></div>')
+_ing = [('Tempo, 72 beats per minute', 'Walking pace'), ('Predictability, order 2 melody', 'Easy to follow'),
+        ('Surprise, 1 unexpected note per phrase', 'Pleasure peak'), ('Timbre, piano and voice', 'Familiar sound'), ('Loudness, 60 dB', 'Comfort')]
+def _fsec(head, body):
+    return (f'<div style="border-top:1px solid #111;margin:3px 0 2px"></div><div style="font-size:13.5px;line-height:1.35">'
+            f'<b style="font-size:15px">{head}</b> {body}</div>')
+_sq = '<span style="font-size:10px;vertical-align:1px">&#9632;</span> '
+_label = ('<div style="width:470px;background:#fff;border:2px solid #111;padding:6px 10px 8px;font-family:Helvetica,Arial,sans-serif;color:#111;text-align:left">'
+          '<div style="font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05">Music Facts</div>'
+          '<div style="border-top:6px solid #111;margin:3px 0 2px"></div>'
+          '<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;line-height:1.3"><span>Active ingredients <span style="font-weight:400">(in each 20 minute session)</span></span><span>Purpose</span></div>'
+          + ''.join(f'<div style="display:flex;font-size:13.5px;line-height:1.45"><span style="white-space:nowrap">{a_}</span><span style="flex:1;border-bottom:1.5px dotted #111;margin:0 4px 5px"></span><span style="white-space:nowrap">{b_}</span></div>' for a_, b_ in _ing)
+          + '<div style="border-top:3px solid #111;margin:4px 0 2px"></div><div style="font-size:13.5px;line-height:1.35"><b style="font-size:15px">Uses</b> one listener, one goal, such as ' + _sq + 'walking ' + _sq + 'mood ' + _sq + 'sleep</div>'
+          + _fsec('Warnings', 'Stop use and ask a music therapist if ' + _sq + 'the music causes distress ' + _sq + 'a song brings back painful memories')
+          + _fsec('Directions', _sq + 'listen 20 minutes a day ' + _sq + 'adjust each ingredient weekly from the listener&#39;s brain and heart response')
+          + _fsec('Other information', _sq + 'record EEG and heart rate at every session')
+          + _fsec('Inactive ingredients', 'lyrics, reverb, album art')
+          + '</div>')
+_bottle = ('<svg viewBox="0 0 120 170" width="104" height="148" style="display:block">'
+           '<rect x="22" y="4" width="76" height="26" rx="4" fill="#F76902"/><rect x="28" y="30" width="64" height="12" fill="#C45200"/>'
+           '<rect x="10" y="42" width="100" height="122" rx="14" fill="#fff" stroke="#111" stroke-width="4"/>'
+           '<rect x="20" y="66" width="80" height="70" rx="3" fill="#FDEFE3"/>'
+           '<ellipse cx="52" cy="118" rx="12" ry="9" fill="#111" transform="rotate(-20 52 118)"/><rect x="61" y="76" width="5" height="42" fill="#111"/>'
+           '<path d="M66,76 C76,81 84,84 79,98 C79,90 74,87 66,87 Z" fill="#111"/></svg>')
+_facts = ('<div class="fragment" data-fragment-index="1" style="position:absolute;right:36px;top:112px;z-index:6;display:flex;align-items:flex-start;gap:14px">'
+          '<div style="display:flex;flex-direction:column;align-items:center;margin-top:30px;background:#fff;border-radius:8px;padding:12px 12px 10px;box-shadow:0 10px 30px rgba(0,0,0,.18)">' + _bottle
+          + '<div style="font-family:et-book,Georgia,serif;font-size:16px;font-style:italic;color:#C45200;margin-top:6px;text-align:center">imagined,<br>the goal</div></div>'
+          + '<div style="box-shadow:0 10px 30px rgba(0,0,0,.18)">' + _label + '</div></div>')
 S.append(sec(1, 'Trials grew sixfold, but few define the music or record the brain',
     '<div style="display:flex;gap:26px;align-items:center;justify-content:center">' + _registry()
     + '<div style="width:330px">' + card('record EEG or HRV', '264 of 2,624', 'about 10% mention a brain or heart signal', w=300)
