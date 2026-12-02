@@ -282,7 +282,7 @@ def _hbstaff():
     x = x0
     for i, (m, d) in enumerate(mel):
         st = (m // 12 - 1) * 7 + LET[m % 12] - 30; y = LB - st * SP / 2
-        first = i < 3
+        first = i < 4
         grp = '' if first else ' class="fragment" data-fragment-index="1"'
         col = '#F76902' if first else '#1F1E1B'
         hollow = d >= 2
@@ -293,16 +293,15 @@ def _hbstaff():
         g += f'<g{grp}>{head}{stem}{flag}{dot}</g>'
         x += 34 + d * 44
         if i in (5,): g += f'<line x1="{x - 18}" y1="{LB - 4 * SP}" x2="{x - 18}" y2="{LB}" stroke="#8A8577" stroke-width="1.4" class="fragment" data-fragment-index="1"/>'
-    g += f'<text x="{x0 + 40}" y="{LB + 70}" font-size="20" fill="#C45200" font-family="et-book,Georgia,serif">three notes</text>'
+    g += f'<text x="{x0 + 40}" y="{LB + 70}" font-size="20" fill="#C45200" font-family="et-book,Georgia,serif">four notes</text>'
     return f'<svg viewBox="30 100 1110 210" style="width:1040px;height:auto;display:block;margin:10px auto 0">{g}</svg>'
-S.append(sec(0, 'Name this song from its first three notes',
+S.append(sec(0, 'Name this song from its first four notes',
     _hbstaff()
-    + '<div style="display:flex;gap:14px;justify-content:center;margin-top:12px">' + btn('the first three notes', 'hb_three.mp3', 'hb3')
+    + '<div style="display:flex;gap:14px;justify-content:center;margin-top:12px">' + btn('the first four notes', 'hb_four.mp3', 'hb3')
     + '<span class="fragment" data-fragment-index="1">' + btn('the whole line', 'hb_phrase.mp3', 'hbp') + '</span></div>'
-    + '<p class="fragment" data-fragment-index="1" style="text-align:center;font:600 34px et-book,Georgia,serif;color:#C45200;margin:14px 0 0">Happy Birthday</p>'
-    + keybox('Most of you needed three notes. Your brain had the rest of the song ready before it arrived.', 2, '.8em'),
+    + keybox('Four notes were enough. Your brain was already playing the rest before it arrived.', 2, '.8em'),
     '',
-    'Open with the room, not with me. Play the first three notes, only once. Ask: who knows this song? Hands up. Wait a beat. Click: the rest of the line appears, play it, Happy Birthday. Click: most of you needed three notes, your brain had the rest ready before it arrived. That readiness is the thread of the talk: the brain predicts music. Synthesized for the talk, the melody is in the public domain. Next slide: who keeps this when almost everything else is gone.'))
+    'Open with the room, not with me. Play the first four notes, only once. Ask: who knows this song? Let the room shout the name, the slide never prints it. Click: the rest of the line appears, play it. Click: four notes were enough, your brain was already playing the rest before it arrived. The point of the slide: hearing is not passive, the brain predicts the next note. That readiness is the thread of the talk: the brain predicts music. Synthesized for the talk, the melody is in the public domain. Next slide: who keeps this when almost everything else is gone.'))
 _dem = ('<div id="dembrain" data-brain="' + _brain_uri + '" style="position:relative;width:640px;margin:0 auto;aspect-ratio:760/520"><canvas style="width:100%;height:100%;display:block"></canvas></div>'
         '<span class="fragment demstep" data-fragment-index="1"></span><span class="fragment demstep" data-fragment-index="2"></span>')
 S.append(sec(0, 'Long known music is among the last things Alzheimer&#39;s takes',
@@ -809,9 +808,9 @@ S.append(sec(1, 'Trials grew sixfold, but few define the music or record the bra
     ref('ClinicalTrials.gov API, intervention = music, 2026-12-01: counts of studies whose record mentions EEG or HRV, or tempo, bpm or beats per minute, upper bounds'),
     'Click at the end: an imagined drug facts label for music, what this work aims for. Every ingredient is a setting a generator can hold, each with a dose and a purpose, adjusted from the listener\'s brain and heart response. It is a goal, not a product. The point is not that there are few trials or few successes, research fails often anyway. It is that the trials cannot add up: the music is not defined as a variable, and almost none measure the brain or body, so nobody can tell which part of the music did the work or for whom. The posted results count is weak evidence, since posting is mostly not required for behavioral trials, so say it only in passing: of 1,541 completed studies, 120, about 8 percent, posted results (registry query December 1, 2026). Our own count from the ClinicalTrials.gov registry, December 1, 2026. Studies with music as an intervention, by start year: 58 in 2014, 335 in 2025, about six times more. Of 2,621 in total, only 132 have posted results, about one in twenty. Only 264, about one in ten, mention EEG or heart rate variability. These are upper bounds, because music as a control or background also matches the query. The box is the conclusion of this part: music works, nobody knows the active ingredient, almost nobody records the brain. That is the opening for this room.'))
 def _ladder():
-    steps = [('Brain scan', ['dopamine released', 'at the peak'], 'PET, 2011', False), ('Opioid scan', ['first PET of the', 'opioid receptors'], '2025', False),
-             ('Drug, both ways', ['levodopa up,', 'risperidone down'], 'n = 27, 2019', True),
-             ('Brain stimulation', ['TMS turns pleasure', 'up or down'], '2018', True), ('Opioid blocker', ['naltrexone dulls', 'the emotion'], 'double blind, 2017', True)]
+    steps = [('Brain scan', ['reward chemical', 'peaks with music'], '2011', False), ('Brain scan', ['natural painkillers', 'track the chills'], '2025', False),
+             ('A pill', ['more reward chemical,', 'more pleasure'], '27 people, 2019', True),
+             ('Magnet on the head', ['turns pleasure', 'up or down'], '2018', True), ('Painkiller blocker', ['music moves', 'people less'], '2017', True)]
     XS = {0: 10, 1: 208, 2: 430, 3: 628, 4: 826}
     y = 150
     def box(k, h_, d_, w_, stroke, sw, fill):
@@ -819,7 +818,7 @@ def _ladder():
         return (f'<rect x="{x}" y="{y}" width="188" height="130" rx="5" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>'
                 + T(x + 94, y + 32, h_, 20, INK, 'middle', 600) + T(x + 94, y + 62, d_[0], 17, MUT, 'middle') + T(x + 94, y + 84, d_[1], 17, MUT, 'middle') + T(x + 94, y + 114, w_, 16, MUT, 'middle'))
     g = (T(203, 132, 'Seen in brain scans', 17, MUT, 'middle', 700) + f'<line x1="10" y1="140" x2="396" y2="140" stroke="#B9B4AA" stroke-width="2"/>'
-         + T(717, 132, 'Turned up or down in people, causal', 17, ACC, 'middle', 700) + f'<line x1="430" y1="140" x2="1014" y2="140" stroke="{ACC}" stroke-width="2"/>')
+         + T(717, 132, 'Turned up or down on purpose', 17, ACC, 'middle', 700) + f'<line x1="430" y1="140" x2="1014" y2="140" stroke="{ACC}" stroke-width="2"/>')
     for k, (h_, d_, w_, causal) in enumerate(steps):
         g += box(k, h_, d_, w_, ACC if causal else 'none', 2.5, TINT)
     for k, (h_, d_, w_, causal) in enumerate(steps):
@@ -829,11 +828,11 @@ def _ladder():
               + f'<line x1="{x + 94}" y1="{y + 133}" x2="{x + 94}" y2="392" stroke="{ACC}" stroke-width="4"/>'
               + f'<path d="M{x + 82},384 L{x + 94},398 L{x + 106},384 z" fill="{ACC}"/></g>')
     return f'<svg viewBox="0 110 1024 290" style="width:900px;max-width:100%;height:auto;display:block;margin:0 auto">{g}</svg>'
-_det = [('Brain scan, 2011', ['PET while people heard their favorite music', 'Dopamine rose before the best moment', 'and peaked at the moment itself'], 'pet_scanner.jpg'),
-        ('Opioid scan, 2025', ['First PET of opioid receptors during music', 'More chills, stronger opioid signal'], 'pet_brain.jpg'),
-        ('Drug, both ways, 2019', ['27 people, pill or placebo, three sessions', 'Dopamine up: more pleasure, paid more', 'Dopamine blocked: both went down'], 'pills_drug.jpg'),
-        ('Brain stimulation, 2018', ['Magnetic pulses over the left frontal lobe', 'One kind: pleasure and money up', 'The other kind: both down'], 'tms_coil.jpg'),
-        ('Opioid blocker, 2017', ['Naltrexone blocks opioids, double blind', 'Emotional response to music got weaker', 'Happy and sad music alike'], 'naltrexone.jpg')]
+_det = [('Brain scan, 2011', ['People lay in a scanner with their favorite music', 'Dopamine, the reward chemical, rose before the best part', 'and peaked at the best part itself'], 'pet_scanner.jpg'),
+        ('Brain scan, 2025', ['This time the scan tracked the brain&#39;s own painkillers', 'More chills, stronger signal'], 'pet_brain.jpg'),
+        ('A pill, both ways, 2019', ['27 people, a real pill or a sugar pill', 'More dopamine: more pleasure, paid more for songs', 'Less dopamine: both went down'], 'pills_drug.jpg'),
+        ('Magnet on the head, 2018', ['Painless magnetic pulses over the forehead', 'One setting: pleasure up, paid more', 'The other setting: both down'], 'tms_coil.jpg'),
+        ('Painkiller blocker, 2017', ['A pill that blocks the brain&#39;s own painkillers', 'Music moved people less', 'Happy and sad music alike'], 'naltrexone.jpg')]
 _detail = '<div style="position:relative;height:150px;margin:2px 60px 0">' + ''.join(
     f'<div class="fragment {"fade-in-then-out" if k < 4 else "fade-in"}" data-fragment-index="{k + 1}" style="position:absolute;inset:0;display:flex;gap:16px;background:#FDEFE3;border-top:5px solid #F76902;border-radius:3px;padding:10px 14px;text-align:left">'
     + (f'<img src="figs/{im}" alt="" style="width:200px;height:126px;object-fit:cover;border-radius:3px;flex:0 0 200px;margin:0">' if os.path.exists(os.path.join(DECK, 'figs', im)) else '') +
@@ -842,7 +841,7 @@ _detail = '<div style="position:relative;height:150px;margin:2px 60px 0">' + ''.
 S.append(sec(0, 'Musical pleasure has a volume knob, and we know three of its wires',
     _ladder() + _detail,
     ref(a('Salimpoor 2011', 'https://doi.org/10.1038/nn.2726'), a('Ferreri 2019', 'https://doi.org/10.1073/pnas.1811878116') + ': dopamine drugs move musical pleasure both ways', a('Mas-Herrero 2018', 'https://doi.org/10.1038/s41562-017-0241-z'), a('Mallik 2017', 'https://doi.org/10.1038/srep41952'), a('Putkinen 2025', 'https://doi.org/10.1007/s00259-025-07232-z')),
-    'Click through the five steps, each click shows what was done. Salimpoor 2011: PET shows dopamine released at the emotional peak of music. Ferreri 2019, PNAS, 27 people, double blind, three sessions: levodopa raised pleasure and how much people would pay for music, risperidone lowered both. Mas-Herrero 2018: magnetic stimulation of left prefrontal cortex turned pleasure, skin conductance and willingness to pay up or down against sham. Mallik 2017: the opioid blocker naltrexone dulled emotional responses to music. Putkinen 2025: the first PET of mu opioid receptors during pleasurable music, binding tracked the number of chills (do not say music releases opioids, the direction needs the full paper). Every step read out with skin conductance or heart rate, signals this room records every day. Photos in the detail cards: PET scanner as before. Levodopa tablets: Sue Snell, Wellcome Collection, CC BY 4.0. TMS session: Adindva1, via Wikimedia Commons, CC BY-SA 4.0. Naltrexone: Mahamaya1, via Wikimedia Commons, CC BY-SA 3.0. PET brain slice: National Cancer Institute, public domain, a glucose PET shown for illustration, not the opioid tracer of the 2025 study.'))
+    'Say it plainly: dopamine (DOE puh meen) is the reward chemical, opioids are the brain\'s own painkillers. Click through the five steps, each click shows what was done. Salimpoor 2011: PET shows dopamine released at the emotional peak of music. Ferreri 2019, PNAS, 27 people, double blind, three sessions: levodopa raised pleasure and how much people would pay for music, risperidone lowered both. Mas-Herrero 2018: magnetic stimulation of left prefrontal cortex turned pleasure, skin conductance and willingness to pay up or down against sham. Mallik 2017: the opioid blocker naltrexone dulled emotional responses to music. Putkinen 2025: the first PET of mu opioid receptors during pleasurable music, binding tracked the number of chills (do not say music releases opioids, the direction needs the full paper). Every step read out with skin conductance or heart rate, signals this room records every day. Photos in the detail cards: PET scanner as before. Levodopa tablets: Sue Snell, Wellcome Collection, CC BY 4.0. TMS session: Adindva1, via Wikimedia Commons, CC BY-SA 4.0. Naltrexone: Mahamaya1, via Wikimedia Commons, CC BY-SA 3.0. PET brain slice: National Cancer Institute, public domain, a glucose PET shown for illustration, not the opioid tracer of the 2025 study.'))
 def _bodybars():
     from math import erf, sqrt
     pct = lambda d: round(50 * (1 + erf(d / sqrt(2))))
@@ -1302,7 +1301,7 @@ def _backups(main, *bs):
         k = main.rstrip().rfind('</section>')
         return main[:k] + '\n'.join(bs) + '\n' + main[k:]
     return stack(main, *bs)
-OPEN = ['__cover__', 'Name this song from its first three', 'Long known music is among the last', 'Listeners do not hear which note', 'Change one chord', 'Imagine a march',
+OPEN = ['__cover__', 'Name this song from its first four', 'Long known music is among the last', 'Listeners do not hear which note', 'Change one chord', 'Imagine a march',
         'Musical pleasure has a volume knob', 'A music generator is a language model', 'Do music generation models encode music theory?']
 new = [_setch(_find(t), 0) for t in OPEN]
 _k = [k for k, t in enumerate(OPEN) if t.startswith('A music generator is a language model')][0]
