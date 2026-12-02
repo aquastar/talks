@@ -639,9 +639,9 @@ def _recap():
     return out + '</div>'
 S.append(sec(5, 'Read the brain, model its guesses, write the music',
     _recap()
-    + '<div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px">'
-      + open(os.path.join(DECK, 'figs', 'qr_talks.svg')).read().split('?>', 1)[-1].replace('width="162" height="162"', 'width="140" height="140" viewBox="0 0 162 162" role="img" aria-label="QR code to zhiqian.ai/talks"', 1) +
-      '<a href="https://zhiqian.ai/talks" style="font:400 26px et-book,Georgia,serif;color:#1F1E1B;text-decoration:none">zhiqian.ai/talks</a></div>',
+    + '<div style="display:flex;align-items:center;justify-content:center;gap:24px;margin-top:10px">'
+      + open(os.path.join(DECK, 'figs', 'qr_talks.svg')).read().split('?>', 1)[-1].replace('width="162" height="162"', 'width="230" height="230" viewBox="0 0 162 162" role="img" aria-label="QR code to zhiqian.ai/talks"', 1) +
+      '<a href="https://zhiqian.ai/talks" style="font:400 36px et-book,Georgia,serif;color:#1F1E1B;text-decoration:none">zhiqian.ai/talks</a></div>',
     '',
     'Three steps, one line each, click by click. Read: music can be read from the brain and the body, a song played back from electrodes, fMRI for the gist, EEG for timing, a wristband for the heart. Model: the listening brain predicts the next few notes, pleasure peaks in the learning zone, it looks back about eight notes, and a music model&#39;s surprise tracks EEG. Write: the music itself becomes the dial, one setting moves a tune between comfort, learning and panic, EEG can tell real Bach from a model, and the next step is a loop that learns what to change. Leave the QR up for questions.'))
 
