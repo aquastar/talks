@@ -254,18 +254,22 @@ def cover_art():
 import base64 as _b64
 _brain_uri = 'data:image/svg+xml;base64,' + _b64.b64encode(open(os.path.join(DECK, 'figs', 'brain-lateral.svg'), 'rb').read()).decode()
 S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBFAF7">
-  <div style="position:relative;height:600px;margin:30px 0 0 40px">
-  <div style="position:absolute;left:0;top:60px;width:500px;text-align:left;z-index:2">
-    <img src="figs/rit_logo_full.svg" alt="Rochester Institute of Technology" style="height:44px;display:block;margin:0 0 40px">
-    <p style="font:600 15px Fira Sans,sans-serif;letter-spacing:.1em;color:{MUT};text-transform:uppercase;margin:0;white-space:nowrap">Keynote · AI4BioSig Workshop · IEEE BIBM 2026 · Dallas</p>
-    <h1 style="font-family:et-book,Georgia,serif;font-weight:400;font-size:74px;line-height:1.05;color:{INK};margin:22px 0 0;text-transform:none;white-space:nowrap">The Music That<br>Plays the <span style="color:#F76902">Brain</span></h1>
-    <div style="width:120px;height:3px;background:#F76902;margin:30px 0 24px"></div>
-    <p style="font-family:et-book,Georgia,serif;font-size:26px;color:{INK};margin:0">Zhiqian Chen</p>
-    <p style="font-family:et-book,Georgia,serif;font-size:20px;color:{MUT};margin:4px 0 0">Department of Computer Science<br>Golisano College of Computing and Information Sciences</p>
+  <div style="position:relative;height:660px">
+  <div style="position:absolute;left:24px;top:70px;width:640px;text-align:left">
+    <p style="font:400 14px/1 et-book,Georgia,serif;letter-spacing:.16em;color:{MUT};text-transform:uppercase;margin:0 0 26px">Keynote · AI4BioSig Workshop · IEEE BIBM 2026 · Dallas</p>
+    <h1 style="font-family:et-book,Georgia,serif;font-weight:400;margin:0;text-transform:none;letter-spacing:0;color:{INK};text-align:left">
+      <span style="display:block;font-size:44px;line-height:1.15">The Music That Plays the</span>
+      <span style="display:block;font-size:168px;line-height:.95;color:#0F8C8C;margin:4px 0 0 -8px">Brain</span></h1>
+    <div style="width:120px;height:3px;background:#0F8C8C;margin:30px 0 22px"></div>
+    <p style="font-family:et-book,Georgia,serif;font-size:24px;color:{INK};margin:0;font-weight:600">Zhiqian Chen</p>
+    <p style="font-family:et-book,Georgia,serif;font-size:19px;color:{MUT};margin:4px 0 0;line-height:1.4">Department of Computer Science<br>Golisano College of Computing and Information Sciences</p>
+    <img src="figs/rit_logo_full.svg" alt="Rochester Institute of Technology" style="height:38px;display:block;margin:30px 0 0">
   </div>
-  <div id="coverart" data-brain="{_brain_uri}" style="position:absolute;left:430px;right:-70px;top:20px;z-index:1;aspect-ratio:760/470"><canvas style="width:100%;height:100%;display:block"></canvas></div>
+  <div id="covereeg" style="position:absolute;left:716px;top:24px;width:480px;aspect-ratio:520/600"><canvas style="width:100%;height:100%;display:block"></canvas></div>
+  <p style="position:absolute;left:730px;top:592px;width:480px;margin:0;font:400 14px/1.45 et-book,Georgia,serif;color:{MUT};text-align:left">Real EEG of 19 listeners hearing Home on the Range, averaged.<br>Scalp map at each moment: teal more positive, indigo more negative.</p>
   </div>
-  <aside class="notes">Open with sound, not with me. Go straight to the next slide. Cover art, animated: notes flow along a staff into a brain drawn in dots, each note sends a glowing wave across the cortex, and EEG lines stream out with one response per note. Brain drawing: Gray, Anatomy of the Human Body, public domain, recolored. Brain drawing: Gray, Anatomy of the Human Body, public domain, recolored.</aside>
+  <script type="application/json" id="covereegdata">''' + open(os.path.join(DECK, 'figs', 'cover-eeg.json')).read() + f'''</script>
+  <aside class="notes">Open with sound, not with me. The picture on the right is real: the EEG of 19 listeners hearing Home on the Range, averaged, from the OpenNeuro song familiarity data. The scalp map follows the song, the playhead runs along the melody, teal notes are the ones MusicGen found surprising, and the trace at the bottom is FCz, the spot that comes back later in the talk. Go straight to the next slide.</aside>
 </section>''')
 
 S.append(sec(0, 'People with advanced dementia still sing the hymns of their youth',
@@ -1489,7 +1493,7 @@ Reveal.on('fragmentshown',function(e){if(e.fragment.classList.contains('ffstep')
 Reveal.on('fragmenthidden',function(e){if(e.fragment.classList.contains('ffstep'))post(pos(e));});})();
 </script>
 '''
-tail = tail.replace('</body>', '<script src="figs/cover-anim.js?v=' + _ver('cover-anim.js') + '"></script>\n' + FFJS + ANIMJS + PZJS + KJS + LJS + '<script src="figs/wb3d-music.js?v=' + _ver('wb3d-music.js') + '"></script>\n</body>', 1)
+tail = tail.replace('</body>', '<script src="figs/cover-eeg.js?v=' + _ver('cover-eeg.js') + '"></script>\n' + FFJS + ANIMJS + PZJS + KJS + LJS + '<script src="figs/wb3d-music.js?v=' + _ver('wb3d-music.js') + '"></script>\n</body>', 1)
 tail = tail.replace("var CHN={'0':'Overview','1':'Part 1. Language','2':'Part 2. Music','3':'Part 3. Beyond','4':'Close'};", "var CHN={'0':'Opening','2':'Part 1. Read','3':'Part 2. Model','4':'Part 3. Write','5':'Close'};", 1)
 tail = tail.replace("Reveal.configure({keyboard:{27:function(){toggle();}", "window.toggleGrid=toggle;Reveal.configure({keyboard:{27:function(){toggle();}", 1)
 assert 'window.toggleGrid' in tail and "'5':'Close'" in tail
