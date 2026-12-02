@@ -561,7 +561,34 @@ S.append(sec(4, 'Close the loop: the brain\'s response chooses the next phrase',
     + keybox('From a playlist to a ' + kw('controller') + '.', 1, '.9em'),
     ref('Sound: a mock up. ' + a('Responder preprint, medRxiv 2025', 'https://www.medrxiv.org/content/10.1101/2025.11.12.25340010v1.full.pdf'), a('Chan et al. 2025', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12552893/')),
     'Vision. The sound is a mock up of the same piece moving through three settings. Read the response, set the dial, play the next phrase. InTandem already does it with steps instead of EEG, and in sleep stimulation and 40 Hz the people who respond can be told apart by their EEG. Click: from a playlist to a controller. Photo: Flexagoon, Wikimedia Commons, CC0.', st='Vision'))
-S.append(oldk('One day a music therapy could read like a prescription', 4))
+def _rx():
+    BL='#2F5F8A'
+    def card(title, sub, rows, hot):
+        bd = '3px solid #F76902' if hot else '2px solid #D7D2CB'
+        out = (f'<div style="flex:1;background:#fff;border:{bd};border-radius:10px;padding:14px 18px;text-align:left;font-family:et-book,Georgia,serif">'
+               f'<div style="font:600 13px Fira Sans,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:{"#C45200" if hot else "#5F5D50"}">{title}</div>'
+               f'<div style="font-size:15px;color:#5F5D50;margin-bottom:8px">{sub}</div>')
+        for k, v, tag in rows:
+            out += (f'<div style="display:flex;align-items:baseline;gap:10px;padding:6px 0;border-top:1px solid #F1EDE7">'
+                    f'<span style="flex:0 0 110px;font-size:16px;color:#5F5D50">{k}</span><span style="flex:1;font-size:19px;color:#1F1E1B">{v}</span>'
+                    + (f'<span style="font:600 12px Fira Sans,sans-serif;color:#C45200;background:#FDE3CF;border-radius:999px;padding:2px 8px;white-space:nowrap">{tag}</span>' if tag else '')
+                    + '</div>')
+        return out + '</div>'
+    left = card('a trial today reports', 'a typical music arm', [('music', 'her favorite playlist', ''), ('length', '30 min, 3 times a week', ''), ('measured', 'a mood scale, after 6 weeks', '')], False)
+    right = card('a dose could report', 'an imagined example, listener aged 81', [
+        ('tempo', '72 beats per minute', 'the beat'),
+        ('surprise', 'one unexpected note per phrase', 'learning zone'),
+        ('timbre', 'piano and voice', ''),
+        ('length', '20 min, after lunch', ''),
+        ('adjust', 'each week, from her EEG and heart rate', 'the loop')], True)
+    return ('<div style="display:flex;gap:18px;align-items:stretch;margin:8px 40px 0">' + left
+            + '<div style="flex:0 0 40px;align-self:center;font-size:34px;color:#F76902;text-align:center">&#8594;</div>'
+            + '<div class="fragment" data-fragment-index="1" style="flex:1.35;display:flex">' + right + '</div></div>')
+S.append(sec(4, 'From a playlist to a dose: what a music prescription could say',
+    _rx() + keybox('Every line is a setting a generator can hold, and the brain can check.', 2, '.6em'),
+    ref('Imagined example, not a treatment claim. Tags point back to the slides that support each line'),
+    'Close Part 3 by turning everything into one page. Left: what a music trial reports today, a favorite playlist, a session length, a mood scale weeks later, so nobody can say which part of the music worked. Click: what a dose could report instead. Each orange tag points back to evidence in this talk. Tempo: the beat that made patients walk faster. Surprise: the learning zone, one unexpected note per phrase, as in the Ode to Joy dial. Adjust: the closed loop, each week from her EEG and heart rate. Timbre and length are simple settings. The listener is imagined, this is a picture of how trials could report music, not a treatment claim. Click: every line is something a generator can hold steady and the brain can check. It is also the Music Facts label from the opening, now filled in.'))
+
 S.append(colk('Our plan: a graph from inside MusicGen', 4))
 S.append(sec(4, 'Three experiments you could run next month with these stimuli',
     row(ptile('eeg_experiment.jpg', 'An EEG experiment', w=300, h=130), ptile('photo_wearable.jpg', 'A heart rate band', w=300, h=130), ptile('older_adults_choir.jpg', 'Older adults singing', w=300, h=130), top=0)
@@ -1202,7 +1229,7 @@ new.append(sec(4, 'Part 3. Write: close the loop, the brain tunes the generator'
     ref('Vision, not yet done for music. Closest published loop: ' + a('Li et al., Sleep Medicine 2025', 'https://doi.org/10.1016/j.sleep.2025.106693') + ', a hand written rule from EEG to tempo and volume'),
     'Both halves lit, the loop closes. Left, the listener. Right, a music generator. Top, it plays a phrase. Bottom, the EEG response goes back. Click: read, is she surprised, bored or lost, the same grid as before. Reading the brain state fast and in an interpretable form is its own problem: our paper at this BIBM, KSNet, learns a Koopman operator that turns EEG into rhythms and predicts seizures from them, the same kind of readout a music loop would need, though not yet tested on music. Click: update, the gap between her response and the goal nudges the generator, not a hand written rule but its weights, watch the connections change. The card shows her response settling into the learning zone round by round. Click: repeat, both sides adapt, she learns the music, the model learns her. Every published loop so far uses a fixed rule from one EEG number to tempo or volume, a loop that learns which part of the music to change has not been done. The animation is a schematic, not data. The rest of this part shows the pieces we already have.'))
 new.append(_retitle(S[w0], 'Part 4. Write: vision and language', 'Vision and language'))
-rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('Steered along the brain', 'Our first generator aimed', 'Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A steady beat in music made', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
+rest = [x for x in S[w0 + 1:] if not _t(x).startswith(('From a playlist to a dose', 'Steered along the brain', 'Our first generator aimed', 'Our plan: a graph from inside', 'Three experiments you could run', 'Turn one dial inside MusicGen', 'A neural generator plays the same three', 'One dial moves the same tune', 'Research grade devices', 'A steady beat in music made', 'Close the loop on EEG', 'Prediction: the more natural', 'Music lowers pain after', 'Famous small trials', 'Trials grew sixfold', 'Musical pleasure has a', 'The body reads music', 'We like music most when'))]
 pred = _find('Prediction: the more natural')
 for x in rest:
     if _t(x).startswith('Close the loop: the brain\'s response'):
@@ -1212,7 +1239,7 @@ for x in rest:
         x = _backups(_find('One dial moves the same tune'), x, _find('Turn one dial inside MusicGen'), _find('A neural generator plays the same three'))
         new.append(x)
         x = _find('Our first generator aimed')
-    if _t(x).startswith('One day a music therapy'):
+    if _t(x).startswith('From a playlist to a dose'):
         x = _backups(x, pred)
     new.append(x)
 S = new
