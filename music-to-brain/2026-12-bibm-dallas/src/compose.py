@@ -530,7 +530,56 @@ def _probe_add(x):
     x = x.replace('x="590" y="414"', 'x="590" y="436"', 1).replace('x="590" y="446"', 'x="590" y="468"', 1)
     return x
 S.append(_probe_add(colk('Inside a music generator, music theory has a shape', 3)))
-S.append(oldk("A music AI's layers line up", 3))
+def _layers():
+    BL = '#2F5F8A'
+    g = ('<style>@keyframes lyA{0%{opacity:0}4%{opacity:1}42%{opacity:1}48%{opacity:0}100%{opacity:0}}'
+         '@keyframes lyB{0%{opacity:0}50%{opacity:0}54%{opacity:1}92%{opacity:1}98%{opacity:0}100%{opacity:0}}'
+         '.lyA{opacity:0;animation:lyA 6s infinite}.lyB{opacity:0;animation:lyB 6s infinite}</style>')
+    XS = [70 + 34 * k for k in range(13)]
+    NY = [70 + 30 * i for i in range(5)]
+    for k in range(12):
+        for y1 in NY:
+            for y2 in NY:
+                g += f'<line x1="{XS[k]}" y1="{y1}" x2="{XS[k + 1]}" y2="{y2}" stroke="#E4E0D9" stroke-width=".6"/>'
+    for k, x in enumerate(XS):
+        for y in NY:
+            g += f'<circle cx="{x}" cy="{y}" r="7" fill="#fff" stroke="{SLATE}" stroke-width="1.8"/>'
+        g += T(x, 214, str(k), 13, MUT, 'middle')
+    g += T(XS[6], 236, 'music model, layer', 15, MUT, 'middle')
+    g += T(XS[0] - 4, 44, 'sound in', 14, MUT, 'start') + T(XS[12] + 4, 44, 'deeper', 14, MUT, 'end')
+    # highlights
+    def hl(ks, col, cls):
+        o = f'<g class="{cls}">' + f'<rect x="{XS[ks[0]] - 16}" y="50" width="{XS[ks[-1]] - XS[ks[0]] + 32}" height="160" rx="10" fill="{col}" opacity=".12"/>'
+        for k in ks:
+            for y in NY: o += f'<circle cx="{XS[k]}" cy="{y}" r="7" fill="{col}"/>'
+        return o
+    BX, BY, BW, BH = 650, 40, 380, 260
+    A = (BX + 0.53 * BW, BY + 0.56 * BH); Bs = [(BX + 0.34 * BW, BY + 0.62 * BH), (BX + 0.74 * BW, BY + 0.70 * BH)]
+    gA = hl([1, 2, 3], BL, 'lyA') + f'<path d="M{XS[2]},48 C{XS[2]},0 {A[0]:.0f},0 {A[0]:.0f},{A[1] - 14:.0f}" fill="none" stroke="{BL}" stroke-width="2.5" stroke-dasharray="6 5"/>'
+    gA += f'<circle cx="{A[0]:.0f}" cy="{A[1]:.0f}" r="24" fill="{BL}" opacity=".3"/><circle cx="{A[0]:.0f}" cy="{A[1]:.0f}" r="11" fill="{BL}"/>'
+    gA += T(BX + BW / 2, BY + BH + 30, 'early layers  ↔  primary auditory cortex, first stop for sound', 17, BL, 'middle', 700) + '</g>'
+    gB = hl([9, 10, 11], ACC, 'lyB')
+    for b in Bs:
+        gB += f'<path d="M{XS[10]},48 C{XS[10]},0 {b[0]:.0f},0 {b[0]:.0f},{b[1] - 14:.0f}" fill="none" stroke="{ACC}" stroke-width="2.5" stroke-dasharray="6 5"/>'
+        gB += f'<circle cx="{b[0]:.0f}" cy="{b[1]:.0f}" r="24" fill="{ACC}" opacity=".3"/><circle cx="{b[0]:.0f}" cy="{b[1]:.0f}" r="11" fill="{ACC}"/>'
+    gB += T(BX + BW / 2, BY + BH + 30, 'late layers  ↔  areas further out, musical structure', 17, ACC, 'middle', 700) + '</g>'
+    g += f'<image href="{_brain_uri}" x="{BX}" y="{BY}" width="{BW}" height="{BH}"/>' + gA + gB
+    # curves aligned to the layer columns
+    early = [0.42, 0.62, 0.68, 0.72, 0.57, 0.5, 0.37, 0.28, 0.25, 0.26, 0.32, 0.27, 0.37]
+    far = [0.08, 0.23, 0.2, 0.23, 0.32, 0.46, 0.65, 0.68, 0.8, 0.86, 0.92, 0.89, 0.88]
+    Y = lambda v: 390 - v * 120
+    g += f'<line x1="{XS[0]}" y1="{Y(0)}" x2="{XS[12]}" y2="{Y(0)}" stroke="#B9B4AA"/>' + T(XS[0] - 10, Y(0.9), 'fit', 14, MUT, 'end')
+    g += f'<polyline points="{" ".join(f"{x},{Y(v):.0f}" for x, v in zip(XS, early))}" fill="none" stroke="{BL}" stroke-width="3"/>'
+    g += f'<polyline points="{" ".join(f"{x},{Y(v):.0f}" for x, v in zip(XS, far))}" fill="none" stroke="{ACC}" stroke-width="3"/>'
+    g += T(XS[3], Y(0.72) - 10, 'primary auditory cortex', 14, BL, 'middle', 700) + T(XS[12] + 8, Y(0.88) + 4, 'further out', 14, ACC, 'start', 700)
+    g += T(XS[6], 412, 'how well each layer predicts the electrodes, redrawn, approximate', 13, MUT, 'middle')
+    g += T(BX + BW, BY + BH + 52, 'brain spots: schematic', 12, MUT, 'end')
+    return g
+S.append(sec(3, "A music AI's layers line up with the auditory cortex, from the ear outward",
+    svgfig(1100, 420, _layers(), 1040).replace('viewBox="0 0 1100 420"', 'viewBox="0 -10 1100 430"', 1)
+    + keybox('Sound details first, musical structure later: ' + kw('in the model and in the brain') + '.', None, '.2em'),
+    ref('Mischler, Li, Bickel, Mehta, Mesgarani, Nat Commun 2025: music model layers map onto the auditory cortex hierarchy, piano music, 20 EEG listeners and 6 intracranial patients'),
+    'Mischler and Mesgarani, Nature Communications 2025. People heard classical piano, 20 with EEG and 6 epilepsy patients with electrodes inside the brain, the curves come from the electrodes. The same music went through a music Transformer, and for each electrode they asked which layer predicts it best. The animation pairs them. Blue: the early layers, 1 to 3, best predict electrodes in primary auditory cortex, the first stop for sound from the ear. Orange: the late layers, around 10, best predict electrodes further out. The curves under the network share its layer axis: blue peaks early, orange keeps rising. So the model and the brain both go from sound details to musical structure. The brain spots are schematic. If asked: in our own EEG work the best layer is in the middle, about layer 2 to 3 in small models and layer 8 in MIDI-LLM, with the last layers near zero, so the best depth depends on the model and the measurement. That is why the next slides read the middle layer.'))
 S.append(colk('Predict the next word well, and you predict the brain', 3))
 S.append(oldk('Averaged over hundreds of notes', 3))
 S.append(demo_slide())
