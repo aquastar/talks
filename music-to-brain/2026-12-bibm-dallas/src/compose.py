@@ -1142,12 +1142,38 @@ def _fusion():
             a_ = random.uniform(0, 2 * math.pi); d = r * math.sqrt(random.random())
             out += f'<circle cx="{cx + d * math.cos(a_):.0f}" cy="{cy + d * math.sin(a_) * 0.8:.0f}" r="5" fill="{col}" opacity=".75"/>'
         return out
-    J, F, U = (110, 210), (470, 210), (290, 120)
+    J, F = (110, 210), (470, 210)
+    # training as gradient descent on (dJ - dF)^2 + lam (dJ + dF): equal distances, both shrinking
+    P = [450.0, 82.0]; lam, lr = 60, 0.012; tr = [tuple(P)]
+    for _ in range(600):
+        dJ, dF = math.dist(P, J), math.dist(P, F)
+        uJ = ((P[0] - J[0]) / dJ, (P[1] - J[1]) / dJ); uF = ((P[0] - F[0]) / dF, (P[1] - F[1]) / dF)
+        gr = [2 * (dJ - dF) * (uJ[i] - uF[i]) + lam * (uJ[i] + uF[i]) for i in range(2)]
+        P = [P[i] - lr * gr[i] for i in range(2)]; tr.append(tuple(P))
+    fr = tr[::10]
+    D = '7s'
+    vals = lambda f: ';'.join(f(x, y) for x, y in fr)
+    A = lambda attr, f: f'<animate class="fgrun" attributeName="{attr}" values="{vals(f)}" dur="{D}" begin="indefinite" fill="freeze"/>'
+    x0, y0 = fr[0]
+    seg = [0.0]
+    for k in range(1, len(fr)): seg.append(seg[-1] + math.dist(fr[k - 1], fr[k]))
+    L = seg[-1]
     g += cloud(*J, BL) + cloud(*F, GR) + T(J[0], 290, 'jazz', 19, BL, 'middle', 700) + T(F[0], 290, 'folk', 19, GR, 'middle', 700)
-    g += f'<g class="fragment" data-fragment-index="1">' + cloud(*U, ACC, 18, 34) + T(U[0], 62, 'FusionGAN', 19, ACC, 'middle', 700)
-    g += f'<line x1="{J[0] + 40}" y1="{J[1] - 26}" x2="{U[0] - 30}" y2="{U[1] + 18}" stroke="{ACC}" stroke-width="2.5" stroke-dasharray="7 5"/>'
-    g += f'<line x1="{F[0] - 40}" y1="{F[1] - 26}" x2="{U[0] + 30}" y2="{U[1] + 18}" stroke="{ACC}" stroke-width="2.5" stroke-dasharray="7 5"/>'
-    g += T(175, 140, 'd', 20, ACC, 'middle', 700) + T(405, 140, 'd', 20, ACC, 'middle', 700) + T(U[0], 230, 'equally far from both parents', 14, ACC, 'middle', 600) + '</g>'
+    g += '<g class="fragment" data-fragment-index="1">'
+    g += (f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in fr)}" fill="none" stroke="{ACC}" stroke-width="2" stroke-dasharray="{L:.0f}" stroke-dashoffset="{L:.0f}" opacity=".45">'
+          f'<animate class="fgrun" attributeName="stroke-dashoffset" values="{";".join(f"{L - v:.0f}" for v in seg)}" dur="{D}" begin="indefinite" fill="freeze"/></polyline>')
+    for C in (J, F):
+        g += (f'<line x1="{C[0]}" y1="{C[1]}" x2="{x0:.0f}" y2="{y0:.0f}" stroke="{ACC}" stroke-width="2.5" stroke-dasharray="7 5">'
+              + A('x2', lambda x, y: f'{x:.1f}') + A('y2', lambda x, y: f'{y:.1f}') + '</line>')
+        g += (f'<text x="{(C[0] + x0) / 2:.0f}" y="{(C[1] + y0) / 2 - 8:.0f}" font-size="20" fill="{ACC}" text-anchor="middle" font-weight="700" font-family="et-book,Georgia,serif">d'
+              + A('x', lambda x, y, C=C: f'{(C[0] + x) / 2:.1f}') + A('y', lambda x, y, C=C: f'{(C[1] + y) / 2 - 8:.1f}') + '</text>')
+    random.seed(9)
+    g += (f'<g transform="translate({x0:.0f},{y0:.0f})"><animateTransform class="fgrun" attributeName="transform" type="translate" values="{vals(lambda x, y: f"{x:.1f},{y:.1f}")}" dur="{D}" begin="indefinite" fill="freeze"/>'
+          + cloud(0, 0, ACC, 18, 30) + T(0, -40, 'FusionGAN', 19, ACC, 'middle', 700) + '</g>')
+    g += (T(x0, y0 + 52, 'random start', 15, MUT, 'middle', 600).replace('<text ', '<text class="fgstart" ', 1))
+    g += (f'<text x="290" y="290" font-size="15" fill="{ACC}" text-anchor="middle" font-weight="600" font-family="et-book,Georgia,serif" opacity="0">equally far from both, and close to both'
+          f'<animate class="fgrun" attributeName="opacity" values="0;0;0;1" keyTimes="0;.7;.85;1" dur="{D}" begin="indefinite" fill="freeze"/></text>')
+    g += '</g>'
     return f'<svg viewBox="0 0 580 340" style="width:580px;height:auto;display:block">{g}</svg>'
 def _fusionzones():
     rows = [('copy one parent', 'familiar, nothing new', 'comfort zone', '#2F5F8A', '#DCE6EF'),
@@ -1162,10 +1188,10 @@ def _fusionzones():
                 f'<div style="font:17px et-book,Georgia,serif;color:#5F5D50">{d}</div></div>')
     return out + '</div>'
 S.append(sec(4, 'Our first generator aimed at the learning zone: fuse two styles',
-    '<div style="display:flex;gap:40px;align-items:flex-start;justify-content:center;margin-top:4px"><div style="position:relative;width:580px;height:340px">' + _fusion() + ''.join(f'<div{fr} style="position:absolute;left:{x}px;top:{y}px;width:180px"><iframe data-src="{u}" width="180" height="20" scrolling="no" frameborder="no" allow="autoplay" style="border:0;display:block" title="{lab}"></iframe></div>' for lab, x, y, fr, u in [('jazz', 20, 304, '', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/jazz&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false'), ('FusionGAN', 200, 244, ' class="fragment" data-fragment-index="1"', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/fusion&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false'), ('folk', 380, 304, '', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/folk&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false')]) + '</div>' + _fusionzones() + '</div>'
+    '<div style="display:flex;gap:40px;align-items:flex-start;justify-content:center;margin-top:-6px"><div style="position:relative;width:580px;height:372px"><div style="position:absolute;left:0;top:32px">' + _fusion() + '</div>' + ''.join(f'<div{fr} style="position:absolute;left:{x}px;top:{y}px;width:180px"><iframe data-src="{u}" width="180" height="20" scrolling="no" frameborder="no" allow="autoplay" style="border:0;display:block" title="{lab}"></iframe></div>' for lab, x, y, fr, u in [('jazz', 20, 336, '', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/jazz&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false'), ('FusionGAN', 200, 0, ' class="fragment" data-fragment-index="1"', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/fusion&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false'), ('folk', 380, 336, '', 'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chen-zhiqian/folk&amp;color=%23f76902&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=false&amp;show_reposts=false&amp;show_teaser=false&amp;visual=false')]) + '</div>' + _fusionzones() + '</div>'
     + keybox('Listeners heard it as a fusion a little more often than a plain GAN: a small margin, a first step.', 3, '.5em'),
     ref(a('Chen, Wu, Lu, Lerch, Lu, ICDM 2017', 'https://ieeexplore.ieee.org/document/8215561') + ': FusionGAN, learning to fuse music genres with generative adversarial dual learning'),
-    'Our own earlier generator, and the reason I care about the learning zone. New musical styles are usually fusions: two parents, one combination nobody had made. FusionGAN, ICDM 2017, takes jazz melodies and folk melodies, each a cloud on this map. Click: it learns a third style in between, kept equally far from both parents by a Wasserstein distance, with three generator and judge pairs, one per parent and one for the fusion, trained together by dual learning. Click: say the rule first, the best music is something we can predict plus a little change, then the callback, that is the learning zone in generator terms. Copying one parent is the comfort zone, random notes are the panic zone, a fusion has familiar parts and is new as a whole. Play the three short clips on the map, jazz and folk under their clouds, the FusionGAN player appears with its cloud, they stream from SoundCloud so the room needs internet, about 10 to 14 seconds each. Click: say it honestly, listeners heard it as a fusion slightly more often than a plain GAN, a small margin. The map is a schematic, not the paper data.'))
+    'Our own earlier generator, and the reason I care about the learning zone. New musical styles are usually fusions: two parents, one combination nobody had made. FusionGAN, ICDM 2017, takes jazz melodies and folk melodies, each a cloud on this map. Click: watch it train. The fusion starts at a random place. The loss keeps its distance to the two parents equal, and pulls both distances down, so the cloud first slides onto the line of equal distance, then walks down it, and stops in the middle. The distance is a Wasserstein distance, and the model has three generator and judge pairs, one per parent and one for the fusion, trained together by dual learning. Click: say the rule first, the best music is something we can predict plus a little change, then the callback, that is the learning zone in generator terms. Copying one parent is the comfort zone, random notes are the panic zone, a fusion has familiar parts and is new as a whole. Play the three short clips on the map, jazz and folk under their clouds, the FusionGAN player appears with its cloud, they stream from SoundCloud so the room needs internet, about 10 to 14 seconds each. Click: say it honestly, listeners heard it as a fusion slightly more often than a plain GAN, a small margin. The map is a schematic, not the paper data.'))
 def _gait():
     X = lambda v, x0, mx: x0 + v / mx * 230
     g = T(10, 24, "Parkinson's, 15 patients, 3 weeks", 16, INK, 'start', 700) + T(10, 44, 'change in walking speed', 13, MUT, 'start')
@@ -1636,7 +1662,8 @@ FFJS = '''<script>
 (function(){function post(k){var s=Reveal.getCurrentSlide(),f=s&&s.querySelector('iframe.ffh');if(f&&f.contentWindow)f.contentWindow.postMessage({ffstep:k},'*');}
 function pos(e){return Array.prototype.indexOf.call(Reveal.getCurrentSlide().querySelectorAll('.ffstep'),e.fragment)+1;}
 Reveal.on('fragmentshown',function(e){if(e.fragment.classList.contains('ffstep'))post(pos(e)+1);});
-Reveal.on('fragmenthidden',function(e){if(e.fragment.classList.contains('ffstep'))post(pos(e));});})();
+Reveal.on('fragmenthidden',function(e){if(e.fragment.classList.contains('ffstep'))post(pos(e));});
+Reveal.on('fragmentshown',function(e){var r=e.fragment.querySelectorAll('.fgrun');if(r.length){r.forEach(function(x){try{x.beginElement();}catch(_){}});var t=e.fragment.querySelector('.fgstart');if(t){t.style.transition='opacity .6s';t.style.opacity=1;setTimeout(function(){t.style.opacity=0;},1200);}}});})();
 </script>
 '''
 tail = tail.replace('</body>', '<script src="figs/cover-eeg.js?v=' + _ver('cover-eeg.js') + '"></script>\n<script src="figs/dementia-anim.js?v=' + _ver('dementia-anim.js') + '"></script>\n' + FFJS + ANIMJS + PZJS + KJS + LJS + '<script src="figs/wb3d-music.js?v=' + _ver('wb3d-music.js') + '"></script>\n</body>', 1)
