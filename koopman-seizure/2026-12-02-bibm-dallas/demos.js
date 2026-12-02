@@ -433,8 +433,8 @@
       txt(g, 'drag the orange dot', cx, cy + R + 34, 15, C.ink2, 'center');
       var rx = 410;
       var dk = -Math.log(lam.r), fate = lam.r < 0.995 ? 'keeps ' + Math.round(lam.r * 100) + '% each step: fades' : lam.r > 1.005 ? 'above 1: it grows' : 'lasts forever';
-      txt(g, 'persistence  r = ' + lam.r.toFixed(2), rx, 40, 22, C.accT, 'left', 600); txt(g, Math.abs(dk) < 0.005 ? 'lasts forever' : fate, rx + 250, 40, 21, C.ink);
-      txt(g, 'frequency  θ = ' + lam.a.toFixed(2), rx, 74, 22, C.slate, 'left', 600); txt(g, '= ' + (lam.a * 256 / (2 * Math.PI)).toFixed(1) + ' Hz at 256 samples/s', rx + 250, 74, 21, C.ink);
+      txt(g, 'persistence', rx, 40, 20, C.accT); txt(g, 'r = ' + lam.r.toFixed(2), rx + 112, 41, 27, C.accT, 'left', 700); txt(g, Math.abs(dk) < 0.005 ? 'lasts forever' : fate, rx + 250, 40, 20, C.ink2);
+      txt(g, 'frequency', rx, 76, 20, C.slate); txt(g, 'θ = ' + lam.a.toFixed(2), rx + 112, 77, 27, C.slate, 'left', 700); txt(g, '= ' + (lam.a * 256 / (2 * Math.PI)).toFixed(1) + ' Hz at 256 samples/s', rx + 250, 76, 20, C.ink2);
       // the matrix behind it: a generic 2 by 2 K (a rotation and scaling seen in skewed coordinates), so its entries do not show the eigenvalue directly
       var ka = lam.r * Math.cos(lam.a), kb = lam.r * Math.sin(lam.a), mx0 = 950, mx1 = W - 24;
       var S = [[1, 0.6], [0.2, 1]], dS = 0.88, Si = [[1 / dS, -0.6 / dS], [-0.2 / dS, 1 / dS]], M = [[ka, -kb], [kb, ka]];
@@ -451,12 +451,9 @@
       if (many > 0.5) txt(g, 'here K is 6 by 6: 6 eigenvalues', mx1, 112, 17, C.accT, 'right', 600);
       else {
         var rs = lam.r.toFixed(2), as = lam.a.toFixed(2);
-        function seq(ps, x, y, size) { ps.forEach(function (p) { txt(g, p[0], x, y, size, p[1], 'left', p[2] || 400); g.font = (p[2] || 400) + ' ' + size + 'px ' + FONT; var m = g.measureText && g.measureText(p[0]); x += (m && m.width) || p[0].length * size * 0.47; }); }
-        seq([['in K:  ', C.ink2], [f2(ka), C.ink, 600], [' = ', C.ink], [rs, C.accT, 600], [' × cos ', C.ink], [as, C.slate, 600],
-             ['      ', C.ink], [f2(Math.abs(kb)), C.ink, 600], [' = ', C.ink], [rs, C.accT, 600], [' × sin ', C.ink], [as, C.slate, 600]], rx, 116, 19);
-        seq([['eig(K) = ', C.ink2], [f2(ka) + ' ± ' + f2(Math.abs(kb)) + 'i', C.ink, 600], ['  =  ', C.ink], [rs, C.accT, 600], [' × e^(± ', C.ink], [as, C.slate, 600], [' i)', C.ink]], rx, 148, 19);
+        txt(g, f2(ka) + ' = ' + rs + '·cos ' + as + ',   ' + f2(Math.abs(kb)) + ' = ' + rs + '·sin ' + as + ',   so eig(K) = ' + rs + '·e^(±' + as + 'i)', rx, 118, 16, C.axis);
       }
-      var x0 = rx, x1 = W - 20, yM = H / 2 + 84, amp = (H - 130) / 2 - 52;
+      var x0 = rx, x1 = W - 20, yM = H / 2 + 72, amp = (H - 130) / 2 - 42;
       line(g, x0, yM, x1, yM, C.rule, 1);
       txt(g, many > 0.5 ? 'several eigenvalues: the signal is the sum of their modes' : 'this mode over time: r to the power k, times cos(θk)', x0, yM - amp - 4, 17, C.ink2);
       var kmax = Math.min(N, sweep);
