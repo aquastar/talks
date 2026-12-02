@@ -71,6 +71,10 @@ def card(head, big, sub, frag=None, w=250, dim=False):
             f'<div style="font-family:et-book,Georgia,serif;font-size:21px;line-height:1.3;color:{MUT}">{sub}</div></div>')
 def ptile(src, alt, w=250, h=170):
     return f'<div style="flex:1 1 {w}px;max-width:{w + 40}px;margin:8px"><img src="figs/{src}" alt="{alt}" style="width:100%;height:{h}px;object-fit:cover;border-radius:4px;display:block"></div>'
+def techtag(name, what, cost, w=190):
+    return (f'<div style="width:{w}px;background:#FDEFE3;border-left:6px solid #F76902;border-radius:4px;padding:5px 12px;text-align:left;font-family:et-book,Georgia,serif;box-sizing:border-box">'
+            f'<div style="font-size:36px;font-weight:700;color:#C45200;line-height:1">{name}</div>'
+            f'<div style="font-size:16px;color:#1F1E1B;line-height:1.25;margin-top:3px">{what}</div><div style="font-size:15px;color:#5F5D50;line-height:1.25">{cost}</div></div>')
 def row(*cards, top=40):
     return f'<div style="display:flex;justify-content:center;flex-wrap:wrap;margin:{top}px 30px 0">{"".join(cards)}</div>'
 def two(left, right, lw=560):
@@ -373,23 +377,24 @@ S.append(sec(1, 'What works sets the music from a body signal, in a closed loop'
 S.append(landmark(2, 'read', 'Part 2. Read: can we hear the music in the brain?',
     'Few trials treat the music itself as a variable. Before we set it, can we even ' + kw('see') + ' it in the brain?',
     'Landmark. We are at Read, the bottom arrow: from brain activity back to the music. Start with the most famous example, then the state of the art and the one control everyone should show.'))
-_steps = row(ptile('ecog_grid_illustration.png', 'An electrode grid on the brain surface', w=170, h=150), card('1 · Who', '29 patients', 'with epilepsy, electrodes on the brain surface for surgery planning', w=170),
+_steps = row('<div style="display:flex;flex-direction:column;gap:6px;margin:8px">' + techtag('ECoG', 'on the brain itself', 'needs surgery', 180) + '<img src="figs/ecog_grid_illustration.png" alt="An electrode grid on the brain surface" style="width:180px;height:62px;object-fit:cover;border-radius:4px;display:block"></div>', card('1 · Who', '29 patients', 'with epilepsy, electrodes on the brain surface for surgery planning', w=170),
               card('2 · Listen', 'one song', 'Another Brick in the Wall, Part 1, about 3 minutes', w=170),
               card('3 · Learn', 'brain to sound', 'a model maps electrode activity to the song\'s spectrogram', w=170),
               card('4 · Play back', 'audio', 'the spectrogram is turned back into sound', w=170), top=6).replace('font-size:46px','font-size:30px').replace('font-size:21px','font-size:18px')
 S.append(sec(2, 'Pink Floyd, played back from electrodes on the brains of 29 patients',
-    _steps + two(img('bellier_spec_orig.png', 440, 'Spectrogram of the song as heard').replace('max-height:340px;object-fit:cover', 'height:auto') + '<div style="height:6px"></div>' + img('bellier_spec_recon.png', 440, 'Spectrogram decoded from the brain').replace('max-height:340px;object-fit:cover', 'height:auto'),
+    _steps + two(img('bellier_spec_orig.png', 420, 'Spectrogram of the song as heard').replace('max-height:340px;object-fit:cover', 'height:auto') + '<div style="height:6px"></div>' + img('bellier_spec_recon.png', 420, 'Spectrogram decoded from the brain').replace('max-height:340px;object-fit:cover', 'height:auto'),
         pbtn('heard', 'bellier_original.mp3', 'pf_heard') + '<br>' + pbtn('decoded from the brain', 'bellier_nonlinear.mp3', 'pf_dec')
-        + line('Rhythm and melody survive. The decoder learned only this one song.', 20, MUT, 14), lw=440),
+        + line('Rhythm and melody survive. The decoder learned only this one song.', 20, MUT, 14), lw=420),
     ref(a('Bellier et al., PLoS Biology 2023', 'https://doi.org/10.1371/journal.pbio.3002176') + ': a song reconstructed from intracranial recordings with nonlinear decoding'),
     'How it was done, left to right. Twenty nine epilepsy patients had electrode grids on the brain surface to plan surgery. They listened to Another Brick in the Wall, Part 1. A model learned to predict the song spectrogram from the electrode activity, and the predicted spectrogram was turned back into audio. Play the heard clip, then the decoded one. Honest line: it was trained and tested on this one song. Spectrograms from Bellier et al. 2023, CC BY.'))
 S.append(colk('The brain keeps enough of the music to rebuild it', 2))
 S.append(sec(2, 'From fMRI, an AI composer makes music that matches what people heard',
     img('denk2023_fig1.png', 1060, 'Brain2Music pipeline: music, fMRI, linear regression, music embedding, MusicLM, reconstruction').replace('max-height:340px;object-fit:cover', 'max-height:200px;object-fit:contain;margin:0 auto')
-    + two(btn('what they heard', 'b2m_heard1.mp3', 'b2a') + '<br>' + btn('made from their brain scan', 'b2m_recon1.mp3', 'b2b')
-          + line('5 people in a scanner, 540 clips across 10 genres.', 19, MUT, 10),
+    + two('<div style="display:flex;gap:14px;align-items:center">' + techtag('fMRI', 'a brain scanner', 'no surgery, but slow', 160)
+          + '<div>' + pbtn('what they heard', 'b2m_heard1.mp3', 'b2a', 290) + '<br>' + pbtn('made from their brain scan', 'b2m_recon1.mp3', 'b2b', 290) + '</div></div>'
+          + line('5 people in a scanner, 540 clips across 10 genres.', 19, MUT, 8),
           line('<b>85%</b> of generated clips sit closer to the clip that was heard than to another clip (chance 50%), measured in the music embedding.', 21, INK, 0)
-          + line('Genre, instruments and mood carry over. Timing and tempo often do not.', 20, MUT, 10), lw=430)
+          + line('Genre, instruments and mood carry over. Timing and tempo often do not.', 20, MUT, 10), lw=490)
     + '<div class="fragment" data-fragment-index="1" style="display:grid;grid-template-columns:150px 1fr 1fr;gap:6px 14px;margin:18px 60px 0;font-family:et-book,Georgia,serif;text-align:left;font-size:19px;align-items:center">'
       '<div></div><div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;color:#5F5D50;text-transform:uppercase">Last slide: electrodes on the brain</div><div style="font:600 14px Fira Sans,sans-serif;letter-spacing:.04em;color:#C45200;text-transform:uppercase">This slide: fMRI, no surgery</div>'
       '<div style="color:#5F5D50">What comes back</div><div>the sound itself, blurred</div><div>new music with the same gist</div>'
