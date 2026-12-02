@@ -272,6 +272,48 @@ S.append(f'''<section class="title full" data-ch="0" data-background-color="#FBF
   <aside class="notes">Open with sound, not with me. The picture on the right is real: the EEG of 19 listeners hearing Home on the Range, averaged, from the OpenNeuro song familiarity data. The scalp map follows the song, the playhead runs along the melody, orange notes are the ones MusicGen found surprising, and the trace at the bottom is FCz, the spot that comes back later in the talk. Go straight to the next slide.</aside>
 </section>''')
 
+
+def _hbstaff():
+    mel=[(67,.75),(67,.25),(69,1),(67,1),(72,1),(71,2),(67,.75),(67,.25),(69,1),(67,1),(74,1),(72,2)]
+    LET=[0,0,1,1,2,3,3,4,4,5,5,6]
+    LB, SP, x0 = 230, 18, 150
+    g = ''.join(f'<line x1="40" y1="{LB - k * SP}" x2="1120" y2="{LB - k * SP}" stroke="#8A8577" stroke-width="1.4"/>' for k in range(5))
+    g += f'<text x="44" y="{LB + 22}" font-size="118" fill="#1F1E1B" font-family="FreeSerif,Apple Symbols,serif">\U0001D11E</text>'
+    x = x0
+    for i, (m, d) in enumerate(mel):
+        st = (m // 12 - 1) * 7 + LET[m % 12] - 30; y = LB - st * SP / 2
+        first = i < 3
+        grp = '' if first else ' class="fragment" data-fragment-index="1"'
+        col = '#F76902' if first else '#1F1E1B'
+        hollow = d >= 2
+        head = (f'<ellipse cx="{x}" cy="{y}" rx="12" ry="8.5" transform="rotate(-20 {x} {y})" fill="{"#FBFAF7" if hollow else col}" stroke="{col}" stroke-width="{3 if hollow else 0}"/>')
+        stem = f'<line x1="{x + 11}" y1="{y - 2}" x2="{x + 11}" y2="{y - 62}" stroke="{col}" stroke-width="2.4"/>'
+        flag = (f'<path d="M{x + 11},{y - 62} q 14,10 10,28" fill="none" stroke="{col}" stroke-width="2.4"/>' if d == .25 else '')
+        dot = (f'<circle cx="{x + 22}" cy="{y - 4}" r="3" fill="{col}"/>' if d == .75 else '')
+        g += f'<g{grp}>{head}{stem}{flag}{dot}</g>'
+        x += 34 + d * 44
+        if i in (5,): g += f'<line x1="{x - 18}" y1="{LB - 4 * SP}" x2="{x - 18}" y2="{LB}" stroke="#8A8577" stroke-width="1.4" class="fragment" data-fragment-index="1"/>'
+    g += f'<text x="{x0 + 40}" y="{LB + 70}" font-size="20" fill="#C45200" font-family="et-book,Georgia,serif">three notes</text>'
+    return f'<svg viewBox="30 100 1110 210" style="width:1040px;height:auto;display:block;margin:10px auto 0">{g}</svg>'
+S.append(sec(0, 'Name this song from its first three notes',
+    _hbstaff()
+    + '<div style="display:flex;gap:14px;justify-content:center;margin-top:12px">' + btn('the first three notes', 'hb_three.mp3', 'hb3')
+    + '<span class="fragment" data-fragment-index="1">' + btn('the whole line', 'hb_phrase.mp3', 'hbp') + '</span></div>'
+    + '<p class="fragment" data-fragment-index="1" style="text-align:center;font:600 34px et-book,Georgia,serif;color:#C45200;margin:14px 0 0">Happy Birthday</p>'
+    + keybox('Most of you needed three notes. Your brain had the rest of the song ready before it arrived.', 2, '.8em'),
+    '',
+    'Open with the room, not with me. Play the first three notes, only once. Ask: who knows this song? Hands up. Wait a beat. Click: the rest of the line appears, play it, Happy Birthday. Click: most of you needed three notes, your brain had the rest ready before it arrived. That readiness is the thread of the talk: the brain predicts music. Synthesized for the talk, the melody is in the public domain. Next slide: who keeps this when almost everything else is gone.'))
+_dem = ('<div id="dembrain" data-brain="' + _brain_uri + '" style="position:relative;width:640px;margin:0 auto;aspect-ratio:760/520"><canvas style="width:100%;height:100%;display:block"></canvas></div>'
+        '<span class="fragment demstep" data-fragment-index="1"></span><span class="fragment demstep" data-fragment-index="2"></span>')
+S.append(sec(0, 'Long known music is among the last things Alzheimer&#39;s takes',
+    '<div style="display:flex;gap:20px;align-items:center;margin-top:-6px">'
+    + '<div style="flex:0 0 660px">' + _dem + '</div>'
+    + '<div style="flex:1;text-align:left;font-family:et-book,Georgia,serif">'
+      '<div class="fragment" data-fragment-index="1" style="font-size:20px;color:#5F5D50;line-height:1.35">Damage spreads out from the temporal lobe.</div>'
+      '<div class="fragment" data-fragment-index="2" style="font-size:22px;color:#1F1E1B;line-height:1.35;margin-top:16px">The regions holding long known music shrink less. Many people still sing the songs of their youth.</div>'
+      '<div class="fragment" data-fragment-index="3" style="font-size:22px;color:#C45200;line-height:1.35;margin-top:16px;font-weight:600">What if we could choose the song for one of them, and watch her brain answer?</div></div></div>',
+    ref(a('Jacobsen et al., Brain 2015', 'https://doi.org/10.1093/brain/awv135') + ': regions encoding long known music show relatively little atrophy and lost metabolism in Alzheimer&#39;s'),
+    'The dotted brain is healthy. Click: Alzheimer damage spreads, roughly from the medial temporal lobe outward, the dots fade. Click: one patch stays lit. Jacobsen and colleagues, Brain 2015, located where long known music is stored, the caudal anterior cingulate and the ventral pre supplementary motor area, on the inner surface of the brain, so its place on this outside view is only rough. In Alzheimer patients these regions showed relatively little atrophy and loss of glucose metabolism, compared with the rest of the cortex. That fits what families see: people who have lost much of their memory still sing the songs of their youth. Say it as relatively spared, not untouched. The spread animation is a schematic. Click: the question of the talk. What if we could choose the song for one of them, and watch her brain answer?'))
 S.append(sec(0, 'People with advanced dementia still sing the hymns of their youth',
     two(img('older_adults_choir.jpg', 520, 'Older adults singing together'),
         line('Music still reaches a brain that has lost so much else.', 26, INK, 0)
@@ -1247,7 +1289,7 @@ def _backups(main, *bs):
         k = main.rstrip().rfind('</section>')
         return main[:k] + '\n'.join(bs) + '\n' + main[k:]
     return stack(main, *bs)
-OPEN = ['__cover__', 'People with advanced dementia', 'Listeners do not hear which note', 'Change one chord', 'Imagine a march',
+OPEN = ['__cover__', 'Name this song from its first three', 'Long known music is among the last', 'Listeners do not hear which note', 'Change one chord', 'Imagine a march',
         'Musical pleasure has a volume knob', 'A music generator is a language model', 'Do music generation models encode music theory?']
 new = [_setch(_find(t), 0) for t in OPEN]
 _k = [k for k, t in enumerate(OPEN) if t.startswith('A music generator is a language model')][0]
@@ -1493,7 +1535,7 @@ Reveal.on('fragmentshown',function(e){if(e.fragment.classList.contains('ffstep')
 Reveal.on('fragmenthidden',function(e){if(e.fragment.classList.contains('ffstep'))post(pos(e));});})();
 </script>
 '''
-tail = tail.replace('</body>', '<script src="figs/cover-eeg.js?v=' + _ver('cover-eeg.js') + '"></script>\n' + FFJS + ANIMJS + PZJS + KJS + LJS + '<script src="figs/wb3d-music.js?v=' + _ver('wb3d-music.js') + '"></script>\n</body>', 1)
+tail = tail.replace('</body>', '<script src="figs/cover-eeg.js?v=' + _ver('cover-eeg.js') + '"></script>\n<script src="figs/dementia-anim.js?v=' + _ver('dementia-anim.js') + '"></script>\n' + FFJS + ANIMJS + PZJS + KJS + LJS + '<script src="figs/wb3d-music.js?v=' + _ver('wb3d-music.js') + '"></script>\n</body>', 1)
 tail = tail.replace("var CHN={'0':'Overview','1':'Part 1. Language','2':'Part 2. Music','3':'Part 3. Beyond','4':'Close'};", "var CHN={'0':'Opening','2':'Part 1. Read','3':'Part 2. Model','4':'Part 3. Write','5':'Close'};", 1)
 tail = tail.replace("Reveal.configure({keyboard:{27:function(){toggle();}", "window.toggleGrid=toggle;Reveal.configure({keyboard:{27:function(){toggle();}", 1)
 assert 'window.toggleGrid' in tail and "'5':'Close'" in tail
