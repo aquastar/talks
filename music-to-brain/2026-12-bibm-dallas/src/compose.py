@@ -425,13 +425,29 @@ S.append(sec(3, 'Change one chord, and the brain flags it within 200 ms, trained
     'Play both. Everyone hears the odd one. What the curve is: EEG averaged over many trials, the voltage at right frontal electrodes after the last chord, an event related potential. Down means more negative voltage, by convention such a component is called a negativity, so the ERAN is a negative dip, largest over the right front of the head, F4 and F8 in the 10-20 system, hence right anterior. It is not the same spot as FCz later in the talk: FCz is top center, where a positive response to surprising notes in melodies peaks about 0.16 s. Both are EEG, two different components. How to read the size: the ERAN is a dip in microvolts, plotted downward. Its latency says how fast the brain flags the chord, about 150 to 200 ms. Its depth says how strongly the chord broke the prediction: Koelsch 2000 found it deeper when the Neapolitan came at the end of the cadence, where the expectation for the home chord is strongest, than in the middle, and Koelsch 2002 found it deeper in musicians, whose predictions are sharper. Koelsch and colleagues 2000: an unexpected chord at the end of a cadence evokes the early right anterior negativity, about 150 to 200 milliseconds after the chord, in nonmusicians too. The drawing is a schematic of the paper\'s finding, not data. Cadences synthesized for the talk in the style of Koelsch 2000. Bridge: expectation is not only for chords, it is for time too.'))
 march = [t for t in OLDS if title(t).startswith('Try it: imagine a march')][0]
 march_svg = padvb(re.search(r'<svg class="fig".*?</svg>', march, re.S).group(0))
+def _beatrows():
+    def spec(peaks, last):
+        X = lambda f: 20 + f / 3.0 * 440
+        g = f'<line x1="20" y1="62" x2="460" y2="62" stroke="#B9B4AA" stroke-width="1.5"/>'
+        for f, new in peaks:
+            col = ACC if new else SLATE
+            g += f'<line x1="{X(f):.0f}" y1="62" x2="{X(f):.0f}" y2="{14 if new else 18}" stroke="{col}" stroke-width="{5 if new else 4}" stroke-linecap="round"/>' + T(X(f), 10, f'{f} Hz', 14, col, 'middle', 700 if new else 400)
+        if last:
+            for f in (0, 1, 2, 3): g += T(X(f), 82, f'{f}', 13, MUT, 'middle')
+            g += T(240, 100, 'EEG frequency, Hz (schematic of the finding)', 13, MUT, 'middle')
+        return f'<svg viewBox="0 0 480 {104 if last else 70}" style="width:480px;height:auto;display:block">{g}</svg>'
+    rows = [('the beat, 2.4 per second', 'beat_plain.mp3', 'bt0', 'just listen', [(2.4, False)], 'The EEG locks on to the beat: 2.4 Hz.'),
+            ('hear it as a march', 'beat_march.mp3', 'bt1', 'one two, one two', [(1.2, True), (2.4, False)], 'A new peak at 1.2 Hz, every second beat.'),
+            ('hear it as a waltz', 'beat_waltz.mp3', 'bt2', 'one two three', [(0.8, True), (1.6, True), (2.4, False)], 'New peaks at 0.8 and 1.6 Hz, every third beat.')]
+    out = '<div style="display:flex;flex-direction:column;gap:6px;margin:8px 40px 0">'
+    for i, (lab, f_, c_, cue, peaks, txt) in enumerate(rows):
+        out += ('<div style="display:flex;align-items:flex-start;gap:20px">'
+                f'<div style="flex:0 0 230px;text-align:left;padding-top:16px">' + btn(lab, f_, c_).replace('min-width:200px', 'min-width:220px') + f'<div style="font:italic 16px et-book,Georgia,serif;color:#5F5D50;margin:2px 0 0 8px">{cue}</div></div>'
+                + spec(peaks, i == 2)
+                + f'<div style="flex:1;text-align:left;font:19px/1.35 et-book,Georgia,serif;color:#1F1E1B;padding-top:22px">{txt}</div></div>')
+    return out + '<div style="font:18px et-book,Georgia,serif;color:#5F5D50;text-align:center;margin-top:2px">The sound never changed. Try it now, in your head.</div></div>'
 S.append(sec(3, 'Imagine a march, and the brain adds a beat the sound does not have',
-    two(march_svg.replace('<svg class="fig"', '<svg class="fig" style="width:600px;max-width:100%"', 1),
-        btn('the beat, 2.4 per second', 'beat_plain.mp3', 'bt0') + btn('hear it as a march', 'beat_march.mp3', 'bt1') + btn('hear it as a waltz', 'beat_waltz.mp3', 'bt2')
-        + line('The sound: a steady pulse, 2.4 beats per second. The EEG locks on: a peak at 2.4 Hz.', 20, INK, 10)
-        + line('Imagine a march, one two, one two: a new peak at 1.2 Hz.', 20, INK, 12)
-        + line('Imagine a waltz, one two three: new peaks at 0.8 and 1.6 Hz.', 20, INK, 12)
-        + line('The sound never changed. Try it now, in your head.', 20, MUT, 16), lw=600)
+    _beatrows()
     + keybox('Listening is ' + kw('predicting') + '. To measure it note by note, we need a model of it.', None, '.6em'),
     ref(a('Nozaradan et al., J Neurosci 2011', 'https://doi.org/10.1523/JNEUROSCI.0411-11.2011')),
     'Audience moment, with sound. Play the plain beat and ask the room to hear it as a march, one two, one two. Then play the march version, accents every second beat, and the waltz version, accents every third, to help them feel it, then play the plain beat again and ask them to keep the march in their heads. In the experiment the sound had no accents at all, the accents are only a teaching aid here. Nozaradan and colleagues 2011, frequency tagging: listening to a 2.4 Hz pulse, the EEG spectrum has a peak at 2.4 Hz. Imagining a march adds a peak at 1.2 Hz, a waltz adds 0.8 and 1.6 Hz. The meter exists only in the brain. Schematic of the paper\'s finding. Bridge: the brain predicts. To measure prediction note by note we need a model of it, and the simplest model is a graph.'))
